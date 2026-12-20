@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Bell, Bitcoin, ChevronRight, CircleDollarSign, Clock3, Download, Gauge, House, Landmark, LockKeyhole, LogOut, Moon, Pencil, Plane, Plus, Search, Settings, ShieldCheck, SlidersHorizontal, TrendingUp, UserRound, X } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, BatteryMedium, Bell, Bitcoin, ChevronRight, CircleDollarSign, Clock3, Download, Gauge, House, Landmark, LockKeyhole, LogOut, Moon, Pencil, Plane, Plus, Search, Settings, ShieldCheck, Signal, SlidersHorizontal, TrendingUp, UserRound, Wifi, X } from "lucide-react";
 import { motion } from "framer-motion";
 import type { DashboardConfig, DashboardMetric, DashboardTemplate, EditableField } from "@/templates/dashboard-studio/types";
 
@@ -45,9 +45,9 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   const isWallet = template.id === "crypto-wallet";
   const isLight = isWallet || config.theme === "light";
   const appBackground = isWallet ? "#f5f4f6" : config.backgroundColor;
-  return <div className={`relative min-h-full font-sans ${isLight ? "text-[#202124]" : "text-white"}`} style={{ background: appBackground, colorScheme: isLight ? "light" : "dark" }}>
-    <div className="sticky top-0 z-20 flex h-9 items-center justify-between px-5 text-[11px] font-semibold backdrop-blur-xl" style={{ background: `${appBackground}ee` }}><span>9:41</span><span className="absolute left-1/2 top-2 h-5 w-20 -translate-x-1/2 rounded-full bg-black" /><span className="flex items-center gap-1"><span>▂▄▆</span><span>●</span><span className="rounded-md border border-current/35 px-1 text-[9px]">82</span></span></div>
-    <div className="min-h-[675px] pb-24">
+  return <div className={`relative h-full overflow-hidden font-sans ${isLight ? "text-[#202124]" : "text-white"}`} style={{ background: appBackground, colorScheme: isLight ? "light" : "dark" }}>
+    <div className="sticky top-0 z-20 flex h-11 items-center justify-between px-6 pt-1 text-[11px] font-semibold backdrop-blur-xl" style={{ background: `${appBackground}ee` }}><span className="min-w-14 text-center">9:41</span><span className="flex min-w-16 items-center justify-end gap-1"><Signal className="size-3.5" strokeWidth={2.5} /><Wifi className="size-3.5" strokeWidth={2.5} /><BatteryMedium className="size-4" strokeWidth={2.5} /></span></div>
+    <div className="h-[calc(100%-2.75rem)] overflow-y-auto pb-24 scrollbar-none">
       {active === "Dashboard" && (isWallet ? <MoneyHome template={template} config={config} editMode={editMode} onEditField={onEditField} onAction={setModal} onProfile={() => setActive("Profile")} /> : <AnalyticsHome template={template} config={config} editMode={editMode} onEditField={onEditField} onAction={setModal} onProfile={() => setActive("Profile")} />)}
       {active === "Activity" && <ActivityScreen template={template} config={config} isLight={isLight} onBack={() => setActive("Dashboard")} onAction={setModal} />}
       {active === "Profile" && <ProfileScreen template={template} config={config} isLight={isLight} editMode={editMode} onEditField={onEditField} onBack={() => setActive("Dashboard")} onSettings={() => setActive("Settings")} onAction={setModal} />}

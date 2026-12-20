@@ -65,7 +65,7 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
 
     <div className="flex min-h-[calc(100vh-4rem)]">
       <main className="min-w-0 flex-1 overflow-x-hidden p-3 sm:p-6 lg:p-8">
-        <div className="mx-auto max-w-[390px]"><div className={`mx-auto rounded-[2.8rem] border-[7px] bg-[#1b1d25] p-1 shadow-[0_40px_120px_-40px_#7c3aed66] transition ${editing ? "border-violet-500" : "border-[#1b1d25]"}`}><div className="relative overflow-hidden rounded-[2.25rem]"><div className="h-[760px] overflow-y-auto scrollbar-none"><DashboardRenderer template={template} config={config} editMode={editing} onEditField={chooseField} /></div></div></div></div>
+        <IPhoneFrame editing={editing} light={template.id === "crypto-wallet" || config.theme === "light"}><DashboardRenderer template={template} config={config} editMode={editing} onEditField={chooseField} /></IPhoneFrame>
       </main>
       <AnimatePresence>{editing && <motion.div initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 30, opacity: 0 }}><EditorPanel template={template} config={config} selectedField={selectedField} onSelectField={setSelectedField} onChange={(patch) => { if (!update(patch)) toast.error("That value is not valid"); }} onClose={() => { setEditing(false); setSelectedField(null); }} onReset={() => setConfirmReset(true)} /></motion.div>}</AnimatePresence>
     </div>
@@ -76,4 +76,17 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
 }
 
 function Modal({ title, description, onClose, children }: { title: string; description: string; onClose: () => void; children: React.ReactNode }) { return <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true"><motion.div initial={{ opacity: 0, scale: .97 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-md rounded-3xl border border-white/10 bg-[#11131a] p-6 shadow-2xl"><div className="flex items-start justify-between"><div><h2 className="text-lg font-semibold">{title}</h2><p className="mt-1 text-sm leading-relaxed text-white/45">{description}</p></div><button onClick={onClose} aria-label="Close"><X className="size-5 text-white/45" /></button></div><div className="mt-6 grid grid-cols-2 gap-2">{children}</div></motion.div></div>; }
+function IPhoneFrame({ editing, light, children }: { editing: boolean; light: boolean; children: React.ReactNode }) {
+  return <div className="relative mx-auto w-full max-w-[390px]" aria-label="iPhone preview">
+    <span className="absolute -left-[5px] top-28 h-7 w-1.5 rounded-l-md bg-[#31343c] shadow-inner" />
+    <span className="absolute -left-[5px] top-40 h-14 w-1.5 rounded-l-md bg-[#31343c] shadow-inner" />
+    <span className="absolute -left-[5px] top-56 h-14 w-1.5 rounded-l-md bg-[#31343c] shadow-inner" />
+    <span className="absolute -right-[5px] top-44 h-24 w-1.5 rounded-r-md bg-[#31343c] shadow-inner" />
+    <div className={`relative rounded-[3.55rem] border-[9px] bg-[#050506] p-[3px] shadow-[0_45px_140px_-45px_#7c3aed88,0_0_0_1px_#ffffff18] transition ${editing ? "border-violet-500" : "border-[#17191f]"}`}>
+      <div className="pointer-events-none absolute left-1/2 top-[13px] z-50 flex h-[31px] w-[112px] -translate-x-1/2 items-center justify-end rounded-full bg-black px-3 shadow-[inset_0_0_0_1px_#222]"><span className="size-2 rounded-full bg-[#111827] ring-1 ring-[#1e3a5f]" /></div>
+      <div className="relative overflow-hidden rounded-[2.85rem] bg-black"><div className="h-[780px]">{children}</div><div className={`pointer-events-none absolute bottom-2 left-1/2 z-50 h-[5px] w-32 -translate-x-1/2 rounded-full ${light ? "bg-black" : "bg-white/85"}`} /></div>
+      <span className="pointer-events-none absolute inset-[3px] rounded-[3rem] ring-1 ring-inset ring-white/10" />
+    </div>
+  </div>;
+}
 function PreviewSkeleton() { return <div className="min-h-screen animate-pulse bg-[#07080c] p-8"><div className="h-12 rounded-xl bg-white/5" /><div className="mx-auto mt-8 h-[760px] max-w-[390px] rounded-[3rem] bg-white/[.04]" /></div>; }
