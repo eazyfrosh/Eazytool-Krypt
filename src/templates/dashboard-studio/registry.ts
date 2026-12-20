@@ -85,7 +85,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     supportedThemes: ["dark", "light"], navigation: ["Wallet", "Pay", "Activity", "Profile"], primaryLabel: "Wallet balance",
     metrics: [{ label: "This week", factor: .14, format: "currency" }, { label: "Cashback", factor: .008, format: "currency" }, { label: "Payments", factor: .006, format: "number" }],
     items: [{ name: "Mellow Cafe", symbol: "MC", value: 18.40, change: 0, color: "#f97316" }, { name: "Dune Market", symbol: "DM", value: 76.20, change: 0, color: "#a78bfa" }, { name: "Cloud Mobile", symbol: "CM", value: 32, change: 0, color: "#38bdf8" }],
-    defaultConfig: config("Money, made simple", 3248.60, 482.10, 12.4, "#f97316", "#160d08", [18, 25, 22, 34, 28, 41, 38, 49]), editableFields: fields,
+    defaultConfig: { ...config("Social payments", 0, 25, 12.4, "#0798f4", "#f5f5f7", [18, 25, 22, 34, 28, 41, 38, 49]), theme: "light", profileName: "Jordan Pays" }, editableFields: fields,
   },
   {
     id: "crypto-exchange", name: "Crypto Exchange", appName: "Vertex X", category: "Trading",

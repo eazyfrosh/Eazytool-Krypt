@@ -80,3 +80,13 @@ test("crypto wallet includes balance, keypad payment and activity screens", asyn
   assert.match(renderer, /Unlimited data for \$40\/month/);
   assert.match(renderer, /walletNavigation/);
 });
+
+test("digital payments includes social feed, cards, crypto and profile screens", async () => {
+  const renderer = await readFile(rendererPath, "utf8");
+  assert.match(renderer, /function PaymentsHome/);
+  assert.match(renderer, /function PaymentsCards/);
+  assert.match(renderer, /function PaymentsCrypto/);
+  assert.match(renderer, /function PaymentsProfile/);
+  assert.match(renderer, /paymentsNavigation/);
+  assert.match(renderer, /Pay\/Request/);
+});
