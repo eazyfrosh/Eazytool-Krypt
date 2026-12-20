@@ -65,7 +65,7 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
 
     <div className="flex min-h-[calc(100vh-4rem)]">
       <main className="min-w-0 flex-1 overflow-x-hidden p-3 sm:p-6 lg:p-8">
-        <IPhoneFrame editing={editing} light={template.id === "crypto-wallet" || config.theme === "light"}><DashboardRenderer template={template} config={config} editMode={editing} onEditField={chooseField} /></IPhoneFrame>
+        <IPhoneFrame editing={editing} light={template.id !== "crypto-wallet" && config.theme === "light"}><DashboardRenderer template={template} config={config} editMode={editing} onEditField={chooseField} /></IPhoneFrame>
       </main>
       <AnimatePresence>{editing && <motion.div initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 30, opacity: 0 }}><EditorPanel template={template} config={config} selectedField={selectedField} onSelectField={setSelectedField} onChange={(patch) => { if (!update(patch)) toast.error("That value is not valid"); }} onClose={() => { setEditing(false); setSelectedField(null); }} onReset={() => setConfirmReset(true)} /></motion.div>}</AnimatePresence>
     </div>

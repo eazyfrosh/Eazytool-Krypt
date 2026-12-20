@@ -70,3 +70,13 @@ test("digital banking uses a reference-inspired balance and activity experience"
   assert.match(renderer, /Scan & pay/);
   for (const tab of ["Home", "Wallet", "Scan", "Activity", "More"]) assert.match(renderer, new RegExp(`label: "${tab}"`));
 });
+
+test("crypto wallet includes balance, keypad payment and activity screens", async () => {
+  const renderer = await readFile(rendererPath, "utf8");
+  assert.match(renderer, /function CryptoWalletHome/);
+  assert.match(renderer, /function CryptoPayScreen/);
+  assert.match(renderer, /function CryptoActivityScreen/);
+  assert.match(renderer, /Cash balance/);
+  assert.match(renderer, /Unlimited data for \$40\/month/);
+  assert.match(renderer, /walletNavigation/);
+});
