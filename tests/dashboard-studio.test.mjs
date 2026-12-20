@@ -63,7 +63,10 @@ test("digital banking uses a reference-inspired balance and activity experience"
   const renderer = await readFile(rendererPath, "utf8");
   assert.match(renderer, /function BankingHome/);
   assert.match(renderer, /Juniper balance/);
-  assert.match(renderer, /Juniper Credit/);
+  assert.match(renderer, /function BankingWallet/);
+  assert.match(renderer, /function BankingActivity/);
+  assert.match(renderer, /function BankingMore/);
   assert.match(renderer, /Recent activity/);
   assert.match(renderer, /Scan & pay/);
+  for (const tab of ["Home", "Wallet", "Scan", "Activity", "More"]) assert.match(renderer, new RegExp(`label: "${tab}"`));
 });

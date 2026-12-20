@@ -77,7 +77,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     supportedThemes: ["dark", "light"], navigation: ["Overview", "Spend", "Goals", "Cards"], primaryLabel: "Available balance",
     metrics: [{ label: "Spent this month", factor: .22, format: "currency" }, { label: "Saved", factor: .09, format: "currency" }, { label: "Budget used", factor: .0016, format: "percent" }],
     items: [{ name: "Housing", symbol: "HOME", value: 1850, change: 0, color: "#2dd4bf" }, { name: "Dining", symbol: "FOOD", value: 486, change: -4.8, color: "#fb7185" }, { name: "Transport", symbol: "MOVE", value: 310, change: 2.4, color: "#60a5fa" }],
-    defaultConfig: { ...config("Your money", 151.68, 472.50, 4.8, "#0878cc", "#f7f4f1", [68, 54, 61, 47, 58, 44, 51, 39]), theme: "light" }, editableFields: fields,
+    defaultConfig: { ...config("Hello", 1842.50, 3500, 4.8, "#0878e8", "#f3f6fa", [68, 54, 61, 47, 58, 44, 51, 39]), theme: "light", profileName: "Alex Carter" }, editableFields: fields,
   },
   {
     id: "digital-payments", name: "Digital Payments", appName: "Pico Pay", category: "Digital payments", isNew: true,

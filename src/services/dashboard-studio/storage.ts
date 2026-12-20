@@ -1,7 +1,7 @@
 import { dashboardConfigSchema, savedConfigurationsSchema } from "@/schemas/dashboard-studio";
 import type { DashboardConfig, SavedConfiguration } from "@/templates/dashboard-studio/types";
 
-const PREFIX = "eazytool.dashboard-studio.v3";
+const PREFIX = "eazytool.dashboard-studio.v4";
 
 export interface StudioStorageAdapter {
   loadDraft(templateId: string): DashboardConfig | null;
