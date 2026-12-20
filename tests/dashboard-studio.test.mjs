@@ -94,3 +94,13 @@ test("digital payments includes social feed, cards, crypto and profile screens",
   assert.match(renderer, /relative z-10 -mt-10/);
   assert.match(renderer, /relative z-20 mx-auto grid size-20/);
 });
+
+test("crypto exchange includes five mobile financial screens", async () => {
+  const renderer = await readFile(rendererPath, "utf8");
+  for (const screen of ["ExchangeHome", "ExchangeTransfer", "ExchangePlan", "ExchangeBenefits", "ExchangeMenu"]) assert.match(renderer, new RegExp(`function ${screen}`));
+  assert.match(renderer, /exchangeNavigation/);
+  assert.match(renderer, /Pay & transfer/);
+  assert.match(renderer, /Benefits & rewards/);
+  const registry = await readFile(registryPath, "utf8");
+  assert.match(registry, /id: "crypto-exchange"[\s\S]*?devices: \["mobile"\]/);
+});

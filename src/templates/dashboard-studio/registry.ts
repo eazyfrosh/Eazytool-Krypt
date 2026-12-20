@@ -88,12 +88,12 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     defaultConfig: { ...config("Social payments", 0, 25, 12.4, "#0798f4", "#f5f5f7", [18, 25, 22, 34, 28, 41, 38, 49]), theme: "light", profileName: "Jordan Pays" }, editableFields: fields,
   },
   {
-    id: "crypto-exchange", name: "Crypto Exchange", appName: "Vertex X", category: "Trading",
-    description: "Paper-trading terminal with demo markets, watchlists and orders.", devices: ["desktop"], version: 1,
-    supportedThemes: ["dark"], navigation: ["Markets", "Trade", "Portfolio", "Orders"], primaryLabel: "Paper portfolio",
+    id: "crypto-exchange", name: "Crypto Exchange", appName: "Northstar Financial", category: "Trading",
+    description: "Explore fictional accounts, transfers, planning, benefits and financial tools.", devices: ["mobile"], version: 1,
+    supportedThemes: ["light"], navigation: ["Accounts", "Pay & transfer", "Plan", "Benefits", "Menu"], primaryLabel: "Available balance",
     metrics: [{ label: "Day P&L", factor: .031, format: "currency" }, { label: "Open orders", factor: .00008, format: "number" }, { label: "Buying power", factor: .42, format: "currency" }],
     items: [{ name: "Aster / USD", symbol: "AST", value: 64218, change: 3.4, color: "#22c55e" }, { name: "Nova / USD", symbol: "NVA", value: 3482, change: -1.8, color: "#3b82f6" }, { name: "Lumen / USD", symbol: "LMN", value: 172, change: 8.1, color: "#eab308" }],
-    defaultConfig: config("Markets overview", 125680.42, 52680, 6.75, "#22c55e", "#080b0a", [38, 43, 39, 52, 49, 58, 54, 66]), editableFields: fields,
+    defaultConfig: { ...config("Accounts", 4820.55, 12300, 6.75, "#0876c9", "#f4f6f8", [38, 43, 39, 52, 49, 58, 54, 66]), theme: "light", profileName: "Eazy Jordan" }, editableFields: fields,
   },
   {
     id: "stock-portfolio", name: "Stock Portfolio", appName: "Northstar Invest", category: "Trading",
