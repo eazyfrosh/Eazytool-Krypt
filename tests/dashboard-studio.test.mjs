@@ -58,3 +58,12 @@ test("app actions navigate to contextual full screens", async () => {
   assert.match(renderer, /function actionMeta/);
   assert.match(renderer, /SIMULATED TRANSACTION · NO REAL FUNDS/);
 });
+
+test("digital banking uses a reference-inspired balance and activity experience", async () => {
+  const renderer = await readFile(rendererPath, "utf8");
+  assert.match(renderer, /function BankingHome/);
+  assert.match(renderer, /Juniper balance/);
+  assert.match(renderer, /Juniper Credit/);
+  assert.match(renderer, /Recent activity/);
+  assert.match(renderer, /Scan & pay/);
+});

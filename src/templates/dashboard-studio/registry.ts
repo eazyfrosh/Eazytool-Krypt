@@ -65,7 +65,7 @@ function config(
 const rawDashboardTemplates: DashboardTemplate[] = [
   {
     id: "crypto-wallet", name: "Crypto Wallet", appName: "Orbit Money", category: "Cryptocurrency", isNew: true,
-    description: "Track a fictional digital-asset portfolio, allocation and market activity.", devices: ["mobile", "desktop"], version: 1,
+    description: "Track a fictional digital-asset portfolio, allocation and market activity.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Home", "Assets", "Market", "Activity"], primaryLabel: "Portfolio balance",
     metrics: [{ label: "24h return", factor: .024, format: "currency" }, { label: "Assets", factor: .00017, format: "number" }, { label: "Allocation", factor: .00082, format: "percent" }],
     items: [{ name: "Aster", symbol: "AST", value: 48240, change: 5.2, color: "#8b5cf6" }, { name: "Nova", symbol: "NVA", value: 12780, change: 2.1, color: "#22d3ee" }, { name: "Lumen", symbol: "LMN", value: 6410, change: -1.3, color: "#f59e0b" }],
@@ -77,7 +77,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     supportedThemes: ["dark", "light"], navigation: ["Overview", "Spend", "Goals", "Cards"], primaryLabel: "Available balance",
     metrics: [{ label: "Spent this month", factor: .22, format: "currency" }, { label: "Saved", factor: .09, format: "currency" }, { label: "Budget used", factor: .0016, format: "percent" }],
     items: [{ name: "Housing", symbol: "HOME", value: 1850, change: 0, color: "#2dd4bf" }, { name: "Dining", symbol: "FOOD", value: 486, change: -4.8, color: "#fb7185" }, { name: "Transport", symbol: "MOVE", value: 310, change: 2.4, color: "#60a5fa" }],
-    defaultConfig: config("Good morning", 12840.25, 2840, 4.8, "#2dd4bf", "#071411", [68, 54, 61, 47, 58, 44, 51, 39]), editableFields: fields,
+    defaultConfig: { ...config("Your money", 151.68, 472.50, 4.8, "#0878cc", "#f7f4f1", [68, 54, 61, 47, 58, 44, 51, 39]), theme: "light" }, editableFields: fields,
   },
   {
     id: "digital-payments", name: "Digital Payments", appName: "Pico Pay", category: "Digital payments", isNew: true,
