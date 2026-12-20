@@ -40,6 +40,8 @@ test("editor includes undo, redo, reset and debounced persistence", async () => 
   assert.match(source, /onClick=\{undo\}/);
   assert.match(source, /onClick=\{redo\}/);
   assert.match(source, /reset\(template\.defaultConfig\)/);
+  assert.match(source, /aspect-\[390\/806\]/);
+  assert.match(source, /<div className="h-full min-h-0">/);
 });
 
 test("mobile apps include full navigation and tap-to-edit controls", async () => {
