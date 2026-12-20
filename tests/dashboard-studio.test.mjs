@@ -91,4 +91,6 @@ test("digital payments includes social feed, cards, crypto and profile screens",
   assert.match(renderer, /function PaymentsProfile/);
   assert.match(renderer, /paymentsNavigation/);
   assert.match(renderer, /Pay\/Request/);
+  assert.match(renderer, /relative z-10 -mt-10/);
+  assert.match(renderer, /relative z-20 mx-auto grid size-20/);
 });
