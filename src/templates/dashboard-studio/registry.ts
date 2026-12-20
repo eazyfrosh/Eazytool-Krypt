@@ -1,0 +1,154 @@
+import type { DashboardConfig, DashboardTemplate, EditableField } from "./types";
+
+const points = (values: number[]) =>
+  values.map((value, index) => ({
+    label: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"][index] ?? `${index + 1}`,
+    value,
+    secondary: Math.round(value * (0.58 + (index % 3) * 0.06)),
+  }));
+
+const fields: EditableField[] = [
+  { key: "profileName", label: "Profile name", type: "text" },
+  { key: "dashboardTitle", label: "Dashboard title", type: "text" },
+  { key: "primaryValue", label: "Primary value", type: "number", min: 0, max: 100000000 },
+  { key: "secondaryValue", label: "Secondary value", type: "number", min: 0, max: 100000000 },
+  { key: "growth", label: "Growth percentage", type: "range", min: -100, max: 500, step: 0.1 },
+  {
+    key: "currency",
+    label: "Display currency",
+    type: "select",
+    options: ["USD", "GBP", "EUR", "NGN", "CAD", "AUD"].map((value) => ({ label: value, value })),
+  },
+  { key: "accentColor", label: "Accent color", type: "color" },
+  { key: "backgroundColor", label: "Canvas color", type: "color" },
+  {
+    key: "dateRange",
+    label: "Date range",
+    type: "select",
+    options: ["7D", "30D", "90D", "1Y"].map((value) => ({ label: value, value })),
+  },
+  {
+    key: "chartStyle",
+    label: "Chart style",
+    type: "select",
+    options: ["area", "line", "bar"].map((value) => ({ label: `${value[0].toUpperCase()}${value.slice(1)}`, value })),
+  },
+  { key: "compact", label: "Compact layout", type: "toggle" },
+];
+
+function config(
+  title: string,
+  primaryValue: number,
+  secondaryValue: number,
+  growth: number,
+  accentColor: string,
+  backgroundColor: string,
+  data: number[],
+): DashboardConfig {
+  return {
+    profileName: "Alex Morgan",
+    dashboardTitle: title,
+    primaryValue,
+    secondaryValue,
+    growth,
+    currency: "USD",
+    accentColor,
+    backgroundColor,
+    theme: "dark",
+    dateRange: "30D",
+    chartStyle: "area",
+    compact: false,
+    chartData: points(data),
+  };
+}
+
+export const dashboardTemplates: DashboardTemplate[] = [
+  {
+    id: "crypto-wallet", name: "Crypto Wallet", appName: "Orbit Vault", category: "Cryptocurrency", isNew: true,
+    description: "Track a fictional digital-asset portfolio, allocation and market activity.", devices: ["mobile", "desktop"], version: 1,
+    supportedThemes: ["dark", "light"], navigation: ["Home", "Assets", "Market", "Activity"], primaryLabel: "Portfolio balance",
+    metrics: [{ label: "24h return", factor: .024, format: "currency" }, { label: "Assets", factor: .00017, format: "number" }, { label: "Allocation", factor: .00082, format: "percent" }],
+    items: [{ name: "Aster", symbol: "AST", value: 48240, change: 5.2, color: "#8b5cf6" }, { name: "Nova", symbol: "NVA", value: 12780, change: 2.1, color: "#22d3ee" }, { name: "Lumen", symbol: "LMN", value: 6410, change: -1.3, color: "#f59e0b" }],
+    defaultConfig: config("Your portfolio", 67430.80, 1248.21, 8.42, "#8b5cf6", "#090b12", [42, 47, 45, 52, 56, 54, 63, 68]), editableFields: fields,
+  },
+  {
+    id: "digital-banking", name: "Digital Banking", appName: "Juniper Bank", category: "Banking",
+    description: "Explore demo accounts, spending insights, savings goals and expenses.", devices: ["mobile"], version: 1,
+    supportedThemes: ["dark", "light"], navigation: ["Overview", "Spend", "Goals", "Cards"], primaryLabel: "Available balance",
+    metrics: [{ label: "Spent this month", factor: .22, format: "currency" }, { label: "Saved", factor: .09, format: "currency" }, { label: "Budget used", factor: .0016, format: "percent" }],
+    items: [{ name: "Housing", symbol: "HOME", value: 1850, change: 0, color: "#2dd4bf" }, { name: "Dining", symbol: "FOOD", value: 486, change: -4.8, color: "#fb7185" }, { name: "Transport", symbol: "MOVE", value: 310, change: 2.4, color: "#60a5fa" }],
+    defaultConfig: config("Good morning", 12840.25, 2840, 4.8, "#2dd4bf", "#071411", [68, 54, 61, 47, 58, 44, 51, 39]), editableFields: fields,
+  },
+  {
+    id: "digital-payments", name: "Digital Payments", appName: "Pico Pay", category: "Digital payments", isNew: true,
+    description: "A playful wallet with payment activity and category insights.", devices: ["mobile"], version: 1,
+    supportedThemes: ["dark", "light"], navigation: ["Wallet", "Pay", "Activity", "Profile"], primaryLabel: "Wallet balance",
+    metrics: [{ label: "This week", factor: .14, format: "currency" }, { label: "Cashback", factor: .008, format: "currency" }, { label: "Payments", factor: .006, format: "number" }],
+    items: [{ name: "Mellow Cafe", symbol: "MC", value: 18.40, change: 0, color: "#f97316" }, { name: "Dune Market", symbol: "DM", value: 76.20, change: 0, color: "#a78bfa" }, { name: "Cloud Mobile", symbol: "CM", value: 32, change: 0, color: "#38bdf8" }],
+    defaultConfig: config("Money, made simple", 3248.60, 482.10, 12.4, "#f97316", "#160d08", [18, 25, 22, 34, 28, 41, 38, 49]), editableFields: fields,
+  },
+  {
+    id: "crypto-exchange", name: "Crypto Exchange", appName: "Vertex X", category: "Trading",
+    description: "Paper-trading terminal with demo markets, watchlists and orders.", devices: ["desktop"], version: 1,
+    supportedThemes: ["dark"], navigation: ["Markets", "Trade", "Portfolio", "Orders"], primaryLabel: "Paper portfolio",
+    metrics: [{ label: "Day P&L", factor: .031, format: "currency" }, { label: "Open orders", factor: .00008, format: "number" }, { label: "Buying power", factor: .42, format: "currency" }],
+    items: [{ name: "Aster / USD", symbol: "AST", value: 64218, change: 3.4, color: "#22c55e" }, { name: "Nova / USD", symbol: "NVA", value: 3482, change: -1.8, color: "#3b82f6" }, { name: "Lumen / USD", symbol: "LMN", value: 172, change: 8.1, color: "#eab308" }],
+    defaultConfig: config("Markets overview", 125680.42, 52680, 6.75, "#22c55e", "#080b0a", [38, 43, 39, 52, 49, 58, 54, 66]), editableFields: fields,
+  },
+  {
+    id: "stock-portfolio", name: "Stock Portfolio", appName: "Northstar Invest", category: "Trading",
+    description: "Review fictional positions, allocation and historical performance.", devices: ["mobile", "desktop"], version: 1,
+    supportedThemes: ["dark", "light"], navigation: ["Portfolio", "Watchlist", "Discover", "Activity"], primaryLabel: "Portfolio value",
+    metrics: [{ label: "Total return", factor: .18, format: "currency" }, { label: "Positions", factor: .00011, format: "number" }, { label: "Dividends", factor: .012, format: "currency" }],
+    items: [{ name: "Arc Systems", symbol: "ARC", value: 184.20, change: 1.8, color: "#60a5fa" }, { name: "Meadow Labs", symbol: "MDW", value: 92.48, change: 4.1, color: "#34d399" }, { name: "Kite Energy", symbol: "KTE", value: 48.10, change: -2.2, color: "#fbbf24" }],
+    defaultConfig: config("Investment overview", 84320.18, 15280.40, 11.28, "#60a5fa", "#080d17", [32, 36, 41, 39, 48, 52, 59, 64]), editableFields: fields,
+  },
+  {
+    id: "business-revenue", name: "Business Revenue", appName: "Aperture Metrics", category: "Business analytics",
+    description: "Monitor demo revenue, growth, customers and channel performance.", devices: ["desktop"], version: 1,
+    supportedThemes: ["dark", "light"], navigation: ["Overview", "Revenue", "Customers", "Reports"], primaryLabel: "Total revenue",
+    metrics: [{ label: "Net revenue", factor: .78, format: "currency" }, { label: "Customers", factor: .024, format: "number" }, { label: "Growth", factor: .0001, format: "percent" }],
+    items: [{ name: "Direct sales", symbol: "DS", value: 84200, change: 12.4, color: "#a78bfa" }, { name: "Partners", symbol: "PT", value: 42100, change: 8.2, color: "#22d3ee" }, { name: "Marketplace", symbol: "MP", value: 28400, change: 4.7, color: "#f472b6" }],
+    defaultConfig: config("Revenue command center", 284680, 14820, 18.6, "#a78bfa", "#0c0914", [24, 31, 36, 44, 42, 53, 61, 72]), editableFields: fields,
+  },
+  {
+    id: "ecommerce", name: "E-commerce", appName: "Marble Commerce", category: "E-commerce",
+    description: "Understand orders, conversion, customers and product performance.", devices: ["desktop"], version: 1,
+    supportedThemes: ["dark", "light"], navigation: ["Overview", "Orders", "Products", "Customers"], primaryLabel: "Gross sales",
+    metrics: [{ label: "Orders", factor: .018, format: "number" }, { label: "AOV", factor: .00042, format: "currency" }, { label: "Conversion", factor: .000031, format: "percent" }],
+    items: [{ name: "Linen Weekender", symbol: "LW", value: 18400, change: 14.2, color: "#fb7185" }, { name: "Ceramic Set", symbol: "CS", value: 12820, change: 9.1, color: "#fbbf24" }, { name: "Studio Lamp", symbol: "SL", value: 9460, change: 6.8, color: "#818cf8" }],
+    defaultConfig: config("Store performance", 168420, 71420, 21.4, "#fb7185", "#140a0e", [28, 42, 37, 51, 48, 63, 68, 79]), editableFields: fields,
+  },
+  {
+    id: "social-media", name: "Social Media", appName: "Pulse Social", category: "Social media",
+    description: "Explore follower growth, engagement, audience and post analytics.", devices: ["mobile", "desktop"], version: 1,
+    supportedThemes: ["dark", "light"], navigation: ["Overview", "Content", "Audience", "Inbox"], primaryLabel: "Total followers",
+    metrics: [{ label: "Engagement", factor: .000047, format: "percent" }, { label: "Reach", factor: 2.8, format: "number" }, { label: "Posts", factor: .00074, format: "number" }],
+    items: [{ name: "Studio reveal", symbol: "01", value: 48200, change: 18.1, color: "#e879f9" }, { name: "Behind scenes", symbol: "02", value: 31900, change: 12.5, color: "#38bdf8" }, { name: "Weekly notes", symbol: "03", value: 18600, change: 8.2, color: "#a3e635" }],
+    defaultConfig: config("Social pulse", 128400, 358420, 14.2, "#e879f9", "#130817", [34, 38, 44, 50, 48, 59, 67, 76]), editableFields: fields,
+  },
+  {
+    id: "creator-analytics", name: "Creator Analytics", appName: "Frameflow", category: "Creator analytics", isNew: true,
+    description: "Track fictional views, subscriber growth, watch time and content.", devices: ["desktop"], version: 1,
+    supportedThemes: ["dark", "light"], navigation: ["Overview", "Content", "Audience", "Earnings"], primaryLabel: "Total views",
+    metrics: [{ label: "Watch hours", factor: .18, format: "number" }, { label: "Subscribers", factor: .044, format: "number" }, { label: "Demo earnings", factor: .0064, format: "currency" }],
+    items: [{ name: "Designing with light", symbol: "12:40", value: 98400, change: 22.1, color: "#f43f5e" }, { name: "My tiny studio", symbol: "08:14", value: 76200, change: 18.4, color: "#8b5cf6" }, { name: "Color study #4", symbol: "05:08", value: 58400, change: 9.8, color: "#06b6d4" }],
+    defaultConfig: config("Channel performance", 842600, 4280, 28.4, "#f43f5e", "#14080b", [26, 35, 32, 48, 53, 61, 69, 82]), editableFields: fields,
+  },
+  {
+    id: "subscription-analytics", name: "Subscription Analytics", appName: "Sustain HQ", category: "Business analytics",
+    description: "Model MRR, active subscribers, churn and revenue forecasts.", devices: ["desktop"], version: 1,
+    supportedThemes: ["dark", "light"], navigation: ["Overview", "Subscriptions", "Retention", "Forecast"], primaryLabel: "Monthly recurring revenue",
+    metrics: [{ label: "Annual run rate", factor: 12, format: "currency" }, { label: "Subscribers", factor: .028, format: "number" }, { label: "Churn", factor: .000036, format: "percent" }],
+    items: [{ name: "Professional", symbol: "PRO", value: 68400, change: 9.4, color: "#14b8a6" }, { name: "Starter", symbol: "START", value: 28900, change: 5.8, color: "#3b82f6" }, { name: "Enterprise", symbol: "ENT", value: 24100, change: 14.2, color: "#f59e0b" }],
+    defaultConfig: config("Subscription health", 121400, 4682, 9.8, "#14b8a6", "#071311", [36, 41, 45, 49, 54, 58, 64, 71]), editableFields: fields,
+  },
+];
+
+export const dashboardTemplateMap = new Map(dashboardTemplates.map((template) => [template.id, template]));
+
+export function getDashboardTemplate(id: string) {
+  return dashboardTemplateMap.get(id);
+}
+
+export const dashboardCategories = Array.from(new Set(dashboardTemplates.map((template) => template.category)));

@@ -1,0 +1,38 @@
+import { z } from "zod";
+
+export const chartPointSchema = z.object({
+  label: z.string().trim().min(1).max(24),
+  value: z.number().finite().min(-1_000_000_000).max(1_000_000_000),
+  secondary: z.number().finite().min(-1_000_000_000).max(1_000_000_000).optional(),
+});
+
+export const dashboardConfigSchema = z.object({
+  profileName: z.string().trim().min(1).max(48),
+  dashboardTitle: z.string().trim().min(1).max(72),
+  primaryValue: z.number().finite().min(0).max(100_000_000),
+  secondaryValue: z.number().finite().min(0).max(100_000_000),
+  growth: z.number().finite().min(-100).max(500),
+  currency: z.enum(["USD", "GBP", "EUR", "NGN", "CAD", "AUD"]),
+  accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  theme: z.enum(["dark", "light"]),
+  dateRange: z.enum(["7D", "30D", "90D", "1Y"]),
+  chartStyle: z.enum(["area", "line", "bar"]),
+  compact: z.boolean(),
+  chartData: z.array(chartPointSchema).min(2).max(24),
+});
+
+export const savedConfigurationSchema = z.object({
+  id: z.string().min(1).max(100),
+  name: z.string().trim().min(1).max(60),
+  templateId: z.string().min(1).max(80),
+  templateVersion: z.number().int().positive(),
+  config: dashboardConfigSchema,
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+});
+
+export const savedConfigurationsSchema = z.object({
+  version: z.literal(1),
+  items: z.array(savedConfigurationSchema).max(100),
+});

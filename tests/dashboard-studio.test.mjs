@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const registryPath = new URL("../src/templates/dashboard-studio/registry.ts", import.meta.url);
+const rendererPath = new URL("../src/components/dashboard-studio/dashboard-renderer.tsx", import.meta.url);
+const storagePath = new URL("../src/services/dashboard-studio/storage.ts", import.meta.url);
+
+test("registry contains ten unique dashboard templates", async () => {
+  const source = await readFile(registryPath, "utf8");
+  const ids = [...source.matchAll(/\bid: "([a-z-]+)", name:/g)].map((match) => match[1]);
+  assert.equal(ids.length, 10);
+  assert.equal(new Set(ids).size, 10);
+});
+
+test("rendered dashboards carry a persistent simulation label", async () => {
+  const source = await readFile(rendererPath, "utf8");
+  assert.match(source, /SIMULATION ONLY/);
+  assert.match(source, /NO REAL FUNDS/);
+});
+
+test("versioned local persistence validates drafts and saved configurations", async () => {
+  const source = await readFile(storagePath, "utf8");
+  assert.match(source, /dashboardConfigSchema\.safeParse/);
+  assert.match(source, /savedConfigurationsSchema\.safeParse/);
+  assert.match(source, /version: 1/);
+});
+
+test("collection exposes search, device and category filtering", async () => {
+  const source = await readFile(new URL("../src/components/dashboard-studio/collection-client.tsx", import.meta.url), "utf8");
+  assert.match(source, /haystack\.includes/);
+  assert.match(source, /template\.devices\.includes/);
+  assert.match(source, /template\.category === category/);
+});
+
+test("editor includes undo, redo, reset and debounced persistence", async () => {
+  const source = await readFile(new URL("../src/components/dashboard-studio/preview-studio.tsx", import.meta.url), "utf8");
+  assert.match(source, /window\.setTimeout/);
+  assert.match(source, /onClick=\{undo\}/);
+  assert.match(source, /onClick=\{redo\}/);
+  assert.match(source, /reset\(template\.defaultConfig\)/);
+});

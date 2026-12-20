@@ -1,0 +1,90 @@
+import type { ComponentType } from "react";
+
+export type DeviceType = "mobile" | "desktop";
+export type DashboardCategory =
+  | "Cryptocurrency"
+  | "Banking"
+  | "Digital payments"
+  | "Trading"
+  | "E-commerce"
+  | "Business analytics"
+  | "Social media"
+  | "Creator analytics";
+
+export type CurrencyCode = "USD" | "GBP" | "EUR" | "NGN" | "CAD" | "AUD";
+
+export interface ChartPoint {
+  label: string;
+  value: number;
+  secondary?: number;
+}
+
+export interface DashboardConfig {
+  profileName: string;
+  dashboardTitle: string;
+  primaryValue: number;
+  secondaryValue: number;
+  growth: number;
+  currency: CurrencyCode;
+  accentColor: string;
+  backgroundColor: string;
+  theme: "dark" | "light";
+  dateRange: "7D" | "30D" | "90D" | "1Y";
+  chartStyle: "area" | "line" | "bar";
+  compact: boolean;
+  chartData: ChartPoint[];
+}
+
+export type EditableField = {
+  key: keyof Omit<DashboardConfig, "chartData">;
+  label: string;
+  type: "text" | "number" | "select" | "color" | "toggle" | "range";
+  options?: { label: string; value: string }[];
+  min?: number;
+  max?: number;
+  step?: number;
+};
+
+export interface DashboardMetric {
+  label: string;
+  factor: number;
+  format: "currency" | "number" | "percent";
+}
+
+export interface DashboardItem {
+  name: string;
+  symbol: string;
+  value: number;
+  change: number;
+  color: string;
+}
+
+export interface DashboardTemplate {
+  id: string;
+  name: string;
+  appName: string;
+  description: string;
+  category: DashboardCategory;
+  devices: DeviceType[];
+  isNew?: boolean;
+  version: number;
+  supportedThemes: ("dark" | "light")[];
+  navigation: string[];
+  primaryLabel: string;
+  metrics: DashboardMetric[];
+  items: DashboardItem[];
+  defaultConfig: DashboardConfig;
+  editableFields: EditableField[];
+  previewComponent?: ComponentType<{ template: DashboardTemplate; config: DashboardConfig }>;
+  thumbnailComponent?: ComponentType<{ template: DashboardTemplate }>;
+}
+
+export interface SavedConfiguration {
+  id: string;
+  name: string;
+  templateId: string;
+  templateVersion: number;
+  config: DashboardConfig;
+  createdAt: string;
+  updatedAt: string;
+}
