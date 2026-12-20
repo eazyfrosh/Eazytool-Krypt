@@ -49,3 +49,12 @@ test("mobile apps include full navigation and tap-to-edit controls", async () =>
   assert.match(renderer, /Tap any outlined item to edit it/);
   assert.match(preview, /onEditField=\{chooseField\}/);
 });
+
+test("app actions navigate to contextual full screens", async () => {
+  const renderer = await readFile(rendererPath, "utf8");
+  assert.match(renderer, /function ActionScreen/);
+  assert.match(renderer, /isAddCash/);
+  assert.match(renderer, /isCashOut/);
+  assert.match(renderer, /function actionMeta/);
+  assert.match(renderer, /SIMULATED TRANSACTION · NO REAL FUNDS/);
+});
