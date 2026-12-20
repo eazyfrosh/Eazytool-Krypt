@@ -62,14 +62,14 @@ function config(
   };
 }
 
-export const dashboardTemplates: DashboardTemplate[] = [
+const rawDashboardTemplates: DashboardTemplate[] = [
   {
-    id: "crypto-wallet", name: "Crypto Wallet", appName: "Orbit Vault", category: "Cryptocurrency", isNew: true,
+    id: "crypto-wallet", name: "Crypto Wallet", appName: "Orbit Money", category: "Cryptocurrency", isNew: true,
     description: "Track a fictional digital-asset portfolio, allocation and market activity.", devices: ["mobile", "desktop"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Home", "Assets", "Market", "Activity"], primaryLabel: "Portfolio balance",
     metrics: [{ label: "24h return", factor: .024, format: "currency" }, { label: "Assets", factor: .00017, format: "number" }, { label: "Allocation", factor: .00082, format: "percent" }],
     items: [{ name: "Aster", symbol: "AST", value: 48240, change: 5.2, color: "#8b5cf6" }, { name: "Nova", symbol: "NVA", value: 12780, change: 2.1, color: "#22d3ee" }, { name: "Lumen", symbol: "LMN", value: 6410, change: -1.3, color: "#f59e0b" }],
-    defaultConfig: config("Your portfolio", 67430.80, 1248.21, 8.42, "#8b5cf6", "#090b12", [42, 47, 45, 52, 56, 54, 63, 68]), editableFields: fields,
+    defaultConfig: { ...config("Money", 525.90, 0, 4.5, "#111111", "#f5f4f6", [42, 47, 45, 52, 56, 54, 63, 68]), theme: "light" }, editableFields: fields,
   },
   {
     id: "digital-banking", name: "Digital Banking", appName: "Juniper Bank", category: "Banking",
@@ -144,6 +144,12 @@ export const dashboardTemplates: DashboardTemplate[] = [
     defaultConfig: config("Subscription health", 121400, 4682, 9.8, "#14b8a6", "#071311", [36, 41, 45, 49, 54, 58, 64, 71]), editableFields: fields,
   },
 ];
+
+export const dashboardTemplates: DashboardTemplate[] = rawDashboardTemplates.map((template) => ({
+  ...template,
+  devices: ["mobile"],
+  navigation: ["Dashboard", "Activity", "Profile", "Settings"],
+}));
 
 export const dashboardTemplateMap = new Map(dashboardTemplates.map((template) => [template.id, template]));
 

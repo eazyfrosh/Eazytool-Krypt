@@ -1,30 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { Bell, MoreHorizontal, Plus, Search, Sparkles, X } from "lucide-react";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Bell, Bitcoin, ChevronRight, CircleDollarSign, Clock3, Download, Gauge, House, Landmark, LockKeyhole, LogOut, Moon, Pencil, Plane, Plus, Search, Settings, ShieldCheck, SlidersHorizontal, TrendingUp, UserRound, X } from "lucide-react";
 import { motion } from "framer-motion";
-import type { DashboardConfig, DashboardMetric, DashboardTemplate } from "@/templates/dashboard-studio/types";
+import type { DashboardConfig, DashboardMetric, DashboardTemplate, EditableField } from "@/templates/dashboard-studio/types";
+
+type EditableKey = EditableField["key"];
+type RendererProps = { template: DashboardTemplate; config: DashboardConfig; editMode?: boolean; onEditField?: (field: EditableKey) => void };
 
 export function formatDashboardValue(value: number, currency: DashboardConfig["currency"]) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    notation: Math.abs(value) >= 1_000_000 ? "compact" : "standard",
-    maximumFractionDigits: Math.abs(value) >= 10_000 ? 0 : 2,
-  }).format(value);
+  return new Intl.NumberFormat("en-US", { style: "currency", currency, notation: Math.abs(value) >= 1_000_000 ? "compact" : "standard", maximumFractionDigits: Math.abs(value) >= 10_000 ? 0 : 2 }).format(value);
 }
 
 function formatMetric(metric: DashboardMetric, value: number, currency: DashboardConfig["currency"]) {
@@ -33,110 +19,93 @@ function formatMetric(metric: DashboardMetric, value: number, currency: Dashboar
   return new Intl.NumberFormat("en-US", { notation: value > 100_000 ? "compact" : "standard", maximumFractionDigits: 0 }).format(Math.abs(value));
 }
 
+function EditableTap({ field, editMode, onEditField, className = "", children }: { field: EditableKey; editMode: boolean; onEditField?: (field: EditableKey) => void; className?: string; children: React.ReactNode }) {
+  if (!editMode) return <div className={className}>{children}</div>;
+  return <button type="button" onClick={(event) => { event.stopPropagation(); onEditField?.(field); }} className={`group/edit relative w-full rounded-xl text-left outline outline-2 outline-violet-500/70 ${className}`} aria-label={`Edit ${field}`}>{children}<span className="absolute -right-2 -top-2 z-10 grid size-6 place-items-center rounded-full bg-violet-600 text-white shadow-lg"><Pencil className="size-3" /></span></button>;
+}
+
 function DashboardChart({ config }: { config: DashboardConfig }) {
-  const common = {
-    data: config.chartData,
-    margin: { top: 12, right: 4, bottom: 0, left: -28 },
-  };
-  const content = config.chartStyle === "bar" ? (
-    <BarChart {...common}>
-      <CartesianGrid stroke="currentColor" strokeOpacity={0.08} vertical={false} />
-      <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "currentColor", opacity: .45, fontSize: 11 }} />
-      <YAxis axisLine={false} tickLine={false} tick={{ fill: "currentColor", opacity: .35, fontSize: 10 }} />
-      <Tooltip contentStyle={{ background: "#11131a", border: "1px solid #ffffff1a", borderRadius: 12, fontSize: 12 }} />
-      <Bar dataKey="value" fill={config.accentColor} radius={[6, 6, 0, 0]} />
-    </BarChart>
-  ) : config.chartStyle === "line" ? (
-    <LineChart {...common}>
-      <CartesianGrid stroke="currentColor" strokeOpacity={0.08} vertical={false} />
-      <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "currentColor", opacity: .45, fontSize: 11 }} />
-      <YAxis axisLine={false} tickLine={false} tick={{ fill: "currentColor", opacity: .35, fontSize: 10 }} />
-      <Tooltip contentStyle={{ background: "#11131a", border: "1px solid #ffffff1a", borderRadius: 12, fontSize: 12 }} />
-      <Line dataKey="value" stroke={config.accentColor} strokeWidth={3} dot={false} activeDot={{ r: 5 }} />
-    </LineChart>
-  ) : (
-    <AreaChart {...common}>
-      <defs><linearGradient id={`chart-${config.accentColor.slice(1)}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={config.accentColor} stopOpacity={.5} /><stop offset="1" stopColor={config.accentColor} stopOpacity={0} /></linearGradient></defs>
-      <CartesianGrid stroke="currentColor" strokeOpacity={0.08} vertical={false} />
-      <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "currentColor", opacity: .45, fontSize: 11 }} />
-      <YAxis axisLine={false} tickLine={false} tick={{ fill: "currentColor", opacity: .35, fontSize: 10 }} />
-      <Tooltip contentStyle={{ background: "#11131a", border: "1px solid #ffffff1a", borderRadius: 12, fontSize: 12 }} />
-      <Area type="monotone" dataKey="value" stroke={config.accentColor} strokeWidth={3} fill={`url(#chart-${config.accentColor.slice(1)})`} />
-    </AreaChart>
-  );
+  const common = { data: config.chartData, margin: { top: 8, right: 3, bottom: 0, left: 3 } };
+  const axes = <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "currentColor", opacity: .4, fontSize: 9 }} />;
+  const tooltip = <Tooltip contentStyle={{ background: "#15171f", border: "1px solid #ffffff18", borderRadius: 12, fontSize: 11 }} />;
+  const content = config.chartStyle === "bar" ? <BarChart {...common}><CartesianGrid stroke="currentColor" strokeOpacity={.07} vertical={false} />{axes}{tooltip}<Bar dataKey="value" fill={config.accentColor} radius={[5, 5, 0, 0]} /></BarChart> : config.chartStyle === "line" ? <LineChart {...common}><CartesianGrid stroke="currentColor" strokeOpacity={.07} vertical={false} />{axes}{tooltip}<Line dataKey="value" stroke={config.accentColor} strokeWidth={3} dot={false} /></LineChart> : <AreaChart {...common}><defs><linearGradient id={`chart-${config.accentColor.slice(1)}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={config.accentColor} stopOpacity={.45} /><stop offset="1" stopColor={config.accentColor} stopOpacity={0} /></linearGradient></defs><CartesianGrid stroke="currentColor" strokeOpacity={.07} vertical={false} />{axes}{tooltip}<Area type="monotone" dataKey="value" stroke={config.accentColor} strokeWidth={3} fill={`url(#chart-${config.accentColor.slice(1)})`} /></AreaChart>;
   return <ResponsiveContainer width="100%" height="100%">{content}</ResponsiveContainer>;
 }
 
-export function DashboardRenderer({ template, config }: { template: DashboardTemplate; config: DashboardConfig }) {
-  const [active, setActive] = useState(template.navigation[0]);
+const navigation = [
+  { id: "Dashboard", label: "Home", icon: House },
+  { id: "Activity", label: "Activity", icon: Clock3 },
+  { id: "Profile", label: "Profile", icon: UserRound },
+  { id: "Settings", label: "Settings", icon: Settings },
+] as const;
+
+export function DashboardRenderer({ template, config, editMode = false, onEditField }: RendererProps) {
+  const [active, setActive] = useState<(typeof navigation)[number]["id"]>("Dashboard");
   const [modal, setModal] = useState<string | null>(null);
-  const isLight = config.theme === "light";
-  const metrics = useMemo(() => template.metrics.map((metric) => ({ ...metric, value: config.primaryValue * metric.factor })), [config.primaryValue, template.metrics]);
-  const surface = isLight ? "#ffffff" : "#11131a";
-  const muted = isLight ? "#f3f4f6" : "#ffffff0a";
-
-  return (
-    <div
-      className={`relative min-h-full overflow-hidden font-sans ${isLight ? "text-slate-950" : "text-white"}`}
-      style={{ background: config.backgroundColor, colorScheme: isLight ? "light" : "dark" }}
-    >
-      <div className="pointer-events-none absolute inset-0 opacity-40" style={{ background: `radial-gradient(circle at 80% -10%, ${config.accentColor}55, transparent 35%)` }} />
-      <div className="relative flex min-h-[650px]">
-        <aside className="hidden w-48 shrink-0 border-r border-current/10 p-5 md:block">
-          <div className="mb-10 flex items-center gap-2 font-semibold"><span className="grid size-8 place-items-center rounded-xl" style={{ background: config.accentColor }}><Sparkles className="size-4" /></span>{template.appName}</div>
-          <nav className="space-y-1">
-            {template.navigation.map((item) => <button key={item} onClick={() => setActive(item)} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition hover:bg-current/5" style={active === item ? { background: `${config.accentColor}22`, color: config.accentColor } : {}}><span className="size-1.5 rounded-full bg-current" />{item}</button>)}
-          </nav>
-          <div className="absolute bottom-5 left-5 rounded-lg border border-current/10 px-2.5 py-1.5 text-[9px] font-bold tracking-[.18em] opacity-60">SIMULATION ONLY</div>
-        </aside>
-
-        <main className={`min-w-0 flex-1 ${config.compact ? "p-3 md:p-4" : "p-4 md:p-7"}`}>
-          <header className="mb-6 flex items-center justify-between">
-            <div><p className="text-xs opacity-50">{active} / {config.dateRange}</p><h2 className="mt-1 text-xl font-semibold tracking-tight md:text-2xl">{config.dashboardTitle}</h2></div>
-            <div className="flex items-center gap-2"><button aria-label="Search" onClick={() => setModal("Search demo data")} className="grid size-9 place-items-center rounded-xl bg-current/5"><Search className="size-4" /></button><button aria-label="Notifications" onClick={() => setModal("You’re all caught up") } className="grid size-9 place-items-center rounded-xl bg-current/5"><Bell className="size-4" /></button><button onClick={() => setModal("Demo profile") } className="grid size-9 place-items-center rounded-full text-xs font-bold text-white" style={{ background: config.accentColor }}>{config.profileName.split(" ").map((part) => part[0]).join("").slice(0, 2)}</button></div>
-          </header>
-
-          <section className="mb-4 overflow-hidden rounded-3xl border border-current/10 p-5 md:p-6" style={{ background: surface }}>
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div><p className="text-xs opacity-50">{template.primaryLabel}</p><p className="mt-2 text-3xl font-semibold tracking-[-.04em] md:text-4xl">{template.category === "Social media" || template.category === "Creator analytics" ? new Intl.NumberFormat("en-US").format(config.primaryValue) : formatDashboardValue(config.primaryValue, config.currency)}</p><p className="mt-2 text-sm font-medium" style={{ color: config.growth >= 0 ? "#34d399" : "#fb7185" }}>{config.growth >= 0 ? "+" : ""}{config.growth.toFixed(2)}% <span className="font-normal opacity-60">in selected period</span></p></div>
-              <button onClick={() => setModal("Quick action")} className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-lg" style={{ background: config.accentColor }}><Plus className="size-4" /> Quick action</button>
-            </div>
-            <div className="mt-5 h-44 md:h-52"><DashboardChart config={config} /></div>
-          </section>
-
-          <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {metrics.map((metric, index) => <motion.div key={metric.label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .05 }} className="rounded-2xl border border-current/10 p-4" style={{ background: muted }}><p className="text-xs opacity-50">{metric.label}</p><p className="mt-2 text-lg font-semibold">{formatMetric(metric, metric.value, config.currency)}</p></motion.div>)}
-          </section>
-
-          <section className="mt-4 rounded-3xl border border-current/10 p-4 md:p-5" style={{ background: surface }}>
-            <div className="mb-3 flex items-center justify-between"><div><p className="font-semibold">{active === template.navigation[0] ? "Performance details" : active}</p><p className="text-xs opacity-45">Fictional demonstration data</p></div><button onClick={() => setModal("Display options")} aria-label="More options"><MoreHorizontal className="size-5 opacity-50" /></button></div>
-            <div className="divide-y divide-current/10">
-              {template.items.map((item) => <button key={item.name} onClick={() => setModal(`${item.name} details`)} className="flex w-full items-center gap-3 py-3 text-left"><span className="grid size-9 place-items-center rounded-xl text-[10px] font-bold text-white" style={{ background: item.color }}>{item.symbol.slice(0, 3)}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.name}</span><span className="text-xs opacity-40">{item.symbol}</span></span><span className="text-right"><span className="block text-sm font-medium">{item.value > 1000 ? new Intl.NumberFormat("en-US", { notation: "compact" }).format(item.value) : item.value.toLocaleString()}</span><span className={`text-xs ${item.change >= 0 ? "text-emerald-400" : "text-rose-400"}`}>{item.change >= 0 ? "+" : ""}{item.change}%</span></span></button>)}
-            </div>
-          </section>
-
-          <nav className="sticky bottom-3 mt-4 flex items-center justify-around rounded-2xl border border-current/10 p-2 backdrop-blur-xl md:hidden" style={{ background: `${surface}ee` }}>
-            {template.navigation.map((item) => <button key={item} onClick={() => setActive(item)} className="rounded-xl px-2 py-2 text-[10px] font-medium" style={active === item ? { background: `${config.accentColor}22`, color: config.accentColor } : { opacity: .55 }}>{item}</button>)}
-          </nav>
-          <div className="mt-5 text-center text-[9px] font-bold tracking-[.18em] opacity-50 md:hidden">SIMULATION ONLY · NO REAL FUNDS</div>
-        </main>
-      </div>
-
-      {modal && <div className="absolute inset-0 z-20 grid place-items-center bg-black/60 p-5 backdrop-blur-sm" role="dialog" aria-modal="true"><motion.div initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#11131a] p-6 text-white shadow-2xl"><div className="flex items-start justify-between"><div><p className="text-lg font-semibold">{modal}</p><p className="mt-1 text-sm text-white/50">This action is an interactive demonstration and does not affect real accounts or funds.</p></div><button onClick={() => setModal(null)} aria-label="Close modal"><X className="size-5" /></button></div><div className="mt-5 grid grid-cols-2 gap-2"><button onClick={() => setModal(null)} className="rounded-xl bg-white/5 px-4 py-2.5 text-sm">Cancel</button><button onClick={() => setModal(null)} className="rounded-xl px-4 py-2.5 text-sm font-medium text-white" style={{ background: config.accentColor }}>Done</button></div></motion.div></div>}
+  const isWallet = template.id === "crypto-wallet";
+  const isLight = isWallet || config.theme === "light";
+  const appBackground = isWallet ? "#f5f4f6" : config.backgroundColor;
+  return <div className={`relative min-h-full font-sans ${isLight ? "text-[#202124]" : "text-white"}`} style={{ background: appBackground, colorScheme: isLight ? "light" : "dark" }}>
+    <div className="sticky top-0 z-20 flex h-9 items-center justify-between px-5 text-[11px] font-semibold backdrop-blur-xl" style={{ background: `${appBackground}ee` }}><span>9:41</span><span className="absolute left-1/2 top-2 h-5 w-20 -translate-x-1/2 rounded-full bg-black" /><span className="flex items-center gap-1"><span>▂▄▆</span><span>●</span><span className="rounded-md border border-current/35 px-1 text-[9px]">82</span></span></div>
+    <div className="min-h-[675px] pb-24">
+      {active === "Dashboard" && (isWallet ? <MoneyHome template={template} config={config} editMode={editMode} onEditField={onEditField} onAction={setModal} onProfile={() => setActive("Profile")} /> : <AnalyticsHome template={template} config={config} editMode={editMode} onEditField={onEditField} onAction={setModal} onProfile={() => setActive("Profile")} />)}
+      {active === "Activity" && <ActivityScreen template={template} config={config} isLight={isLight} onBack={() => setActive("Dashboard")} onAction={setModal} />}
+      {active === "Profile" && <ProfileScreen template={template} config={config} isLight={isLight} editMode={editMode} onEditField={onEditField} onBack={() => setActive("Dashboard")} onSettings={() => setActive("Settings")} onAction={setModal} />}
+      {active === "Settings" && <SettingsScreen config={config} isLight={isLight} editMode={editMode} onEditField={onEditField} onBack={() => setActive("Profile")} onAction={setModal} />}
     </div>
-  );
+    <nav className={`absolute inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t px-2 pb-5 pt-2 backdrop-blur-xl ${isLight ? "border-black/5 bg-white/95" : "border-white/10 bg-[#101118]/95"}`} aria-label="App navigation">{navigation.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => setActive(id)} className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[9px] font-medium transition ${active === id ? "opacity-100" : "opacity-35"}`} style={active === id ? { color: isWallet ? "#111111" : config.accentColor } : {}}><Icon className="size-[19px]" /><span>{label}</span></button>)}</nav>
+    <div className={`absolute bottom-[78px] left-1/2 z-10 -translate-x-1/2 rounded-full px-3 py-1 text-[7px] font-bold tracking-[.16em] ${isLight ? "bg-black text-white" : "bg-white/10 text-white/60"}`}>SIMULATION ONLY · NO REAL FUNDS</div>
+    {editMode && <div className="absolute inset-x-3 top-11 z-30 rounded-xl bg-violet-600 px-3 py-2 text-center text-[10px] font-semibold text-white shadow-xl">Tap any outlined item to edit it</div>}
+    {modal && <DemoModal title={modal} onClose={() => setModal(null)} accent={config.accentColor} />}
+  </div>;
 }
+
+function MoneyHome({ template, config, editMode, onEditField, onAction, onProfile }: { template: DashboardTemplate; config: DashboardConfig; editMode: boolean; onEditField?: (field: EditableKey) => void; onAction: (value: string) => void; onProfile: () => void }) {
+  const tiles = [
+    { title: "Savings", value: formatDashboardValue(config.secondaryValue, config.currency), note: "Up to 4.5% demo interest", icon: Plane, color: "#47d7e9", field: "secondaryValue" as EditableKey },
+    { title: "Borrow", value: formatDashboardValue(0, config.currency), note: "Demo eligibility available", icon: Gauge, color: "#8ac8ff" },
+    { title: "Taxes", value: "Ready to file", note: "Explore a filing walkthrough", icon: Landmark, color: "#7030d8" },
+    { title: "Paychecks", value: "Direct deposit", note: "See an early-pay demo", icon: Download, color: "#00dd62" },
+    { title: "Bitcoin", value: formatDashboardValue(config.primaryValue * .18, config.currency), note: "Fictional BTC allocation", icon: Bitcoin, color: "#22d3ee" },
+    { title: "Stocks", value: formatDashboardValue(config.primaryValue * .31, config.currency), note: "Paper investments", icon: TrendingUp, color: "#8b00ef" },
+  ];
+  return <div className="px-4 pb-4"><header className="flex items-center justify-between pb-5 pt-6"><EditableTap field="dashboardTitle" editMode={editMode} onEditField={onEditField} className="max-w-[70%]"><h1 className="text-[28px] font-semibold tracking-[-.04em]">{config.dashboardTitle}</h1><p className="mt-0.5 text-[10px] font-medium uppercase tracking-[.14em] text-black/35">{template.appName}</p></EditableTap><button onClick={onProfile} className="grid size-12 place-items-center rounded-full bg-gradient-to-br from-[#f4b184] via-[#9d7b82] to-[#82919d] p-[3px] shadow-sm" aria-label="Open profile"><span className="grid size-full place-items-center rounded-full bg-white/30 text-xs font-bold text-white">{config.profileName.split(" ").map((part) => part[0]).join("").slice(0, 2)}</span></button></header>
+    <section className="rounded-[1.65rem] bg-white p-4 shadow-[0_10px_35px_-25px_#0004]"><div className="flex items-center justify-between"><p className="text-[15px] font-semibold">Cash balance</p><button onClick={() => onAction("Account & routing")} className="flex items-center gap-1 text-[13px] text-black/45">Account & routing <ChevronRight className="size-4" /></button></div><EditableTap field="primaryValue" editMode={editMode} onEditField={onEditField} className="mt-3"><p className="text-[42px] font-semibold leading-none tracking-[-.055em]">{formatDashboardValue(config.primaryValue, config.currency)}</p></EditableTap><div className="mt-8 grid grid-cols-2 gap-3"><button onClick={() => onAction("Add cash")} className="rounded-full bg-[#f4f3f5] py-3 text-[16px] font-semibold">Add Cash</button><button onClick={() => onAction("Cash out")} className="rounded-full bg-[#f4f3f5] py-3 text-[16px] font-semibold">Cash Out</button></div></section>
+    <section className="mt-4 grid grid-cols-2 gap-3">{tiles.map(({ title, value, note, icon: Icon, color, field }) => <button key={title} onClick={() => field && editMode ? onEditField?.(field) : onAction(title)} className={`min-h-[166px] rounded-[1.55rem] bg-white p-4 text-left shadow-[0_10px_35px_-28px_#0004] ${field && editMode ? "outline outline-2 outline-violet-500" : ""}`}><span className="flex items-center justify-between"><span className="text-[16px] font-semibold">{title}</span><ChevronRight className="size-4 text-black/15" /></span><span className="mt-3 grid size-11 place-items-center rounded-full text-white shadow-sm" style={{ background: color }}><Icon className="size-5" /></span><span className="mt-5 block text-[18px] font-semibold tracking-tight">{value}</span><span className="mt-1 block text-[12px] leading-snug text-black/50">{note}</span></button>)}</section></div>;
+}
+
+function AnalyticsHome({ template, config, editMode, onEditField, onAction, onProfile }: { template: DashboardTemplate; config: DashboardConfig; editMode: boolean; onEditField?: (field: EditableKey) => void; onAction: (value: string) => void; onProfile: () => void }) {
+  const isLight = config.theme === "light"; const surface = isLight ? "#ffffff" : "#ffffff0a";
+  const metrics = useMemo(() => template.metrics.map((metric) => ({ ...metric, value: config.primaryValue * metric.factor })), [config.primaryValue, template.metrics]);
+  const primary = template.category === "Social media" || template.category === "Creator analytics" ? new Intl.NumberFormat("en-US", { notation: "compact" }).format(config.primaryValue) : formatDashboardValue(config.primaryValue, config.currency);
+  return <div className="px-4 pb-4"><header className="flex items-center justify-between pb-5 pt-5"><div><p className="text-[10px] font-semibold uppercase tracking-[.16em] opacity-40">{template.appName}</p><EditableTap field="dashboardTitle" editMode={editMode} onEditField={onEditField} className="mt-1"><h1 className="text-[26px] font-semibold tracking-[-.04em]">{config.dashboardTitle}</h1></EditableTap></div><button onClick={onProfile} className="grid size-11 place-items-center rounded-full text-xs font-bold text-white" style={{ background: config.accentColor }}>{config.profileName.split(" ").map((part) => part[0]).join("").slice(0, 2)}</button></header>
+    <section className="overflow-hidden rounded-[1.7rem] border border-current/10 p-5" style={{ background: surface }}><div className="flex items-start justify-between"><div><p className="text-xs opacity-45">{template.primaryLabel}</p><EditableTap field="primaryValue" editMode={editMode} onEditField={onEditField} className="mt-2"><p className="text-[34px] font-semibold leading-none tracking-[-.055em]">{primary}</p></EditableTap><EditableTap field="growth" editMode={editMode} onEditField={onEditField} className="mt-3 inline-block w-auto"><p className={config.growth >= 0 ? "text-xs font-semibold text-emerald-400" : "text-xs font-semibold text-rose-400"}>{config.growth >= 0 ? "+" : ""}{config.growth.toFixed(1)}% this period</p></EditableTap></div><button onClick={() => onAction("Notifications")} className="grid size-9 place-items-center rounded-full bg-current/5"><Bell className="size-4" /></button></div><EditableTap field="chartStyle" editMode={editMode} onEditField={onEditField} className="mt-5"><div className="h-40"><DashboardChart config={config} /></div></EditableTap></section>
+    <section className="mt-3 grid grid-cols-3 gap-2">{metrics.map((metric, index) => <motion.button key={metric.label} onClick={() => onAction(metric.label)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .04 }} className="rounded-2xl border border-current/10 p-3 text-left" style={{ background: surface }}><span className="block text-[9px] leading-tight opacity-45">{metric.label}</span><span className="mt-2 block truncate text-[13px] font-semibold">{formatMetric(metric, metric.value, config.currency)}</span></motion.button>)}</section>
+    <section className="mt-3 rounded-[1.7rem] border border-current/10 p-4" style={{ background: surface }}><div className="mb-2 flex items-center justify-between"><div><p className="text-sm font-semibold">Highlights</p><p className="text-[10px] opacity-40">Fictional demonstration data</p></div><button onClick={() => onAction("Add item")} className="grid size-8 place-items-center rounded-full text-white" style={{ background: config.accentColor }}><Plus className="size-4" /></button></div>{template.items.map((item) => <button key={item.name} onClick={() => onAction(item.name)} className="flex w-full items-center gap-3 border-t border-current/10 py-3 text-left first:border-0"><span className="grid size-9 place-items-center rounded-xl text-[9px] font-bold text-white" style={{ background: item.color }}>{item.symbol.slice(0, 3)}</span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-medium">{item.name}</span><span className="text-[9px] opacity-40">{item.symbol}</span></span><span className="text-right"><span className="block text-xs font-semibold">{item.value > 1000 ? new Intl.NumberFormat("en-US", { notation: "compact" }).format(item.value) : item.value.toLocaleString()}</span><span className={item.change >= 0 ? "text-[9px] text-emerald-400" : "text-[9px] text-rose-400"}>{item.change >= 0 ? "+" : ""}{item.change}%</span></span></button>)}</section></div>;
+}
+
+function ScreenHeader({ title, onBack, isLight }: { title: string; onBack: () => void; isLight: boolean }) { return <header className="flex items-center gap-3 px-4 pb-5 pt-5"><button onClick={onBack} className={`grid size-9 place-items-center rounded-full ${isLight ? "bg-black/5" : "bg-white/5"}`}><ArrowLeft className="size-4" /></button><h1 className="text-xl font-semibold tracking-tight">{title}</h1></header>; }
+
+function ActivityScreen({ template, config, isLight, onBack, onAction }: { template: DashboardTemplate; config: DashboardConfig; isLight: boolean; onBack: () => void; onAction: (value: string) => void }) {
+  const rows = [...template.items, { name: "Balance adjustment", symbol: "SIM", value: config.secondaryValue, change: 0, color: config.accentColor }];
+  return <div><ScreenHeader title="Activity" onBack={onBack} isLight={isLight} /><div className="px-4"><div className={`flex items-center gap-2 rounded-2xl px-3 py-3 ${isLight ? "bg-white" : "bg-white/5"}`}><Search className="size-4 opacity-35" /><span className="text-xs opacity-40">Search simulated activity</span></div><div className="mt-5"><p className="mb-2 text-[10px] font-semibold uppercase tracking-widest opacity-35">Recent</p>{rows.concat(rows.slice(0, 2)).map((item, index) => <button key={`${item.name}-${index}`} onClick={() => onAction(`${item.name} activity`)} className={`mb-2 flex w-full items-center gap-3 rounded-2xl p-3 text-left ${isLight ? "bg-white" : "bg-white/5"}`}><span className="grid size-10 place-items-center rounded-full text-white" style={{ background: item.color }}>{index % 2 ? <ArrowDownLeft className="size-4" /> : <ArrowUpRight className="size-4" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.name}</span><span className="text-[10px] opacity-40">Demo · {index + 1} days ago</span></span><span className="text-sm font-semibold">{index % 2 ? "+" : "−"}{formatDashboardValue(Math.abs(item.value), config.currency)}</span></button>)}</div></div></div>;
+}
+
+function ProfileScreen({ template, config, isLight, editMode, onEditField, onBack, onSettings, onAction }: { template: DashboardTemplate; config: DashboardConfig; isLight: boolean; editMode: boolean; onEditField?: (field: EditableKey) => void; onBack: () => void; onSettings: () => void; onAction: (value: string) => void }) {
+  const rowClass = "flex w-full items-center gap-3 border-t border-current/10 px-1 py-4 text-left first:border-0";
+  return <div><ScreenHeader title="Profile" onBack={onBack} isLight={isLight} /><div className="px-4"><section className={`rounded-[1.7rem] p-5 text-center ${isLight ? "bg-white" : "bg-white/5"}`}><button onClick={() => editMode && onEditField?.("accentColor")} className={`mx-auto grid size-20 place-items-center rounded-full text-xl font-bold text-white ${editMode ? "outline outline-2 outline-violet-500 outline-offset-4" : ""}`} style={{ background: config.accentColor }}>{config.profileName.split(" ").map((part) => part[0]).join("").slice(0, 2)}</button><EditableTap field="profileName" editMode={editMode} onEditField={onEditField} className="mx-auto mt-4 max-w-56 text-center"><h2 className="text-xl font-semibold">{config.profileName}</h2></EditableTap><p className="mt-1 text-xs opacity-40">@{config.profileName.toLowerCase().replace(/\s/g, ".")} · demo profile</p><button onClick={() => onAction("Share profile")} className="mt-4 rounded-full px-5 py-2 text-xs font-semibold text-white" style={{ background: config.accentColor }}>Share profile</button></section><section className={`mt-4 rounded-[1.7rem] px-4 ${isLight ? "bg-white" : "bg-white/5"}`}><button onClick={() => onAction("Personal information")} className={rowClass}><UserRound className="size-5 opacity-50" /><span className="flex-1 text-sm">Personal information</span><ChevronRight className="size-4 opacity-25" /></button><button onClick={() => onAction("Privacy & security")} className={rowClass}><ShieldCheck className="size-5 opacity-50" /><span className="flex-1 text-sm">Privacy & security</span><ChevronRight className="size-4 opacity-25" /></button><button onClick={onSettings} className={rowClass}><Settings className="size-5 opacity-50" /><span className="flex-1 text-sm">App settings</span><ChevronRight className="size-4 opacity-25" /></button></section><p className="mt-5 text-center text-[9px] font-bold tracking-[.15em] opacity-35">{template.appName.toUpperCase()} · SIMULATED PROFILE</p></div></div>;
+}
+
+function SettingsScreen({ config, isLight, editMode, onEditField, onBack, onAction }: { config: DashboardConfig; isLight: boolean; editMode: boolean; onEditField?: (field: EditableKey) => void; onBack: () => void; onAction: (value: string) => void }) {
+  const [notifications, setNotifications] = useState(true); const [biometrics, setBiometrics] = useState(false); const rowClass = "flex w-full items-center gap-3 border-t border-current/10 py-4 text-left first:border-0";
+  return <div><ScreenHeader title="Settings" onBack={onBack} isLight={isLight} /><div className="px-4"><section className={`rounded-[1.7rem] px-4 ${isLight ? "bg-white" : "bg-white/5"}`}><button onClick={() => setNotifications((value) => !value)} className={rowClass}><Bell className="size-5 opacity-50" /><span className="flex-1"><span className="block text-sm">Notifications</span><span className="text-[10px] opacity-40">Demo alerts and summaries</span></span><Toggle value={notifications} accent={config.accentColor} /></button><button onClick={() => setBiometrics((value) => !value)} className={rowClass}><LockKeyhole className="size-5 opacity-50" /><span className="flex-1"><span className="block text-sm">Biometric lock</span><span className="text-[10px] opacity-40">Interface demonstration</span></span><Toggle value={biometrics} accent={config.accentColor} /></button></section><p className="mb-2 mt-5 px-2 text-[10px] font-semibold uppercase tracking-widest opacity-35">Appearance & display</p><section className={`rounded-[1.7rem] px-4 ${isLight ? "bg-white" : "bg-white/5"}`}><button onClick={() => editMode ? onEditField?.("theme") : onAction("Theme")} className={`${rowClass} ${editMode ? "outline outline-2 outline-violet-500" : ""}`}><Moon className="size-5 opacity-50" /><span className="flex-1 text-sm">Theme</span><span className="text-xs capitalize opacity-40">{config.theme}</span><ChevronRight className="size-4 opacity-25" /></button><button onClick={() => editMode ? onEditField?.("currency") : onAction("Currency")} className={`${rowClass} ${editMode ? "outline outline-2 outline-violet-500" : ""}`}><CircleDollarSign className="size-5 opacity-50" /><span className="flex-1 text-sm">Display currency</span><span className="text-xs opacity-40">{config.currency}</span><ChevronRight className="size-4 opacity-25" /></button><button onClick={() => editMode ? onEditField?.("accentColor") : onAction("Accent color")} className={`${rowClass} ${editMode ? "outline outline-2 outline-violet-500" : ""}`}><SlidersHorizontal className="size-5 opacity-50" /><span className="flex-1 text-sm">Accent color</span><span className="size-5 rounded-full border border-current/10" style={{ background: config.accentColor }} /><ChevronRight className="size-4 opacity-25" /></button></section><button onClick={() => onAction("Sign out unavailable in simulation")} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-400/15 py-3 text-sm text-rose-400"><LogOut className="size-4" />Sign out demo</button></div></div>;
+}
+
+function Toggle({ value, accent }: { value: boolean; accent: string }) { return <span className={`flex h-7 w-12 items-center rounded-full p-1 transition ${value ? "" : "bg-current/10"}`} style={value ? { background: accent } : {}}><span className={`size-5 rounded-full bg-white shadow transition ${value ? "translate-x-5" : ""}`} /></span>; }
+function DemoModal({ title, onClose, accent }: { title: string; onClose: () => void; accent: string }) { return <div className="absolute inset-0 z-50 flex items-end bg-black/45 p-3 backdrop-blur-sm" role="dialog" aria-modal="true"><motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="w-full rounded-[1.7rem] bg-[#15171f] p-5 text-white shadow-2xl"><div className="flex items-start justify-between"><div><p className="text-lg font-semibold">{title}</p><p className="mt-1 text-xs leading-relaxed text-white/45">Interactive demonstration only. No real account, funds, order or transaction is involved.</p></div><button onClick={onClose} className="grid size-8 place-items-center rounded-full bg-white/5"><X className="size-4" /></button></div><button onClick={onClose} className="mt-5 w-full rounded-xl py-3 text-sm font-semibold text-white" style={{ background: accent }}>Done</button></motion.div></div>; }
 
 export function DashboardThumbnail({ template }: { template: DashboardTemplate }) {
   const config = template.defaultConfig;
-  return (
-    <div className="relative h-full overflow-hidden p-4 text-white" style={{ background: config.backgroundColor }}>
-      <div className="absolute inset-0 opacity-50" style={{ background: `radial-gradient(circle at 70% 0%, ${config.accentColor}66, transparent 45%)` }} />
-      <div className="relative flex items-center justify-between"><div className="flex items-center gap-2 text-[10px] font-semibold"><span className="size-5 rounded-md" style={{ background: config.accentColor }} />{template.appName}</div><span className="rounded-full border border-white/10 px-2 py-1 text-[7px] tracking-wider text-white/50">SIMULATION</span></div>
-      <div className="relative mt-5 grid grid-cols-[1.45fr_.8fr] gap-3">
-        <div className="rounded-2xl border border-white/10 bg-white/[.05] p-3"><p className="text-[8px] text-white/45">{template.primaryLabel}</p><p className="mt-1 text-lg font-semibold">{formatDashboardValue(config.primaryValue, config.currency)}</p><div className="mt-4 flex h-14 items-end gap-1">{config.chartData.map((point) => <span key={point.label} className="flex-1 rounded-sm" style={{ height: `${20 + point.value}%`, maxHeight: "100%", background: `${config.accentColor}aa` }} />)}</div></div>
-        <div className="space-y-2">{template.metrics.slice(0, 3).map((metric, i) => <div key={metric.label} className="rounded-xl border border-white/10 bg-white/[.04] p-2"><p className="text-[6px] text-white/35">{metric.label}</p><p className="mt-1 text-[9px] font-semibold">{i === 0 ? `+${config.growth}%` : `${Math.round(config.secondaryValue / (i + 1)).toLocaleString()}`}</p></div>)}</div>
-      </div>
-    </div>
-  );
+  if (template.id === "crypto-wallet") return <div className="h-full bg-[#f5f4f6] p-4 text-[#202124]"><div className="flex items-center justify-between"><div><p className="text-lg font-semibold">Money</p><p className="text-[7px] uppercase tracking-wider text-black/35">{template.appName}</p></div><span className="size-8 rounded-full bg-gradient-to-br from-orange-300 to-slate-400" /></div><div className="mt-4 rounded-2xl bg-white p-3"><p className="text-[8px] font-semibold">Cash balance</p><p className="mt-1 text-2xl font-semibold tracking-tight">{formatDashboardValue(config.primaryValue, config.currency)}</p><div className="mt-4 grid grid-cols-2 gap-2"><span className="rounded-full bg-[#f4f3f5] py-2 text-center text-[8px] font-semibold">Add Cash</span><span className="rounded-full bg-[#f4f3f5] py-2 text-center text-[8px] font-semibold">Cash Out</span></div></div><div className="mt-2 grid grid-cols-2 gap-2">{["Savings", "Borrow", "Bitcoin", "Stocks"].map((item, index) => <div key={item} className="rounded-xl bg-white p-2"><p className="text-[8px] font-semibold">{item}</p><span className="mt-2 block size-6 rounded-full" style={{ background: ["#47d7e9", "#8ac8ff", "#22d3ee", "#8b00ef"][index] }} /></div>)}</div></div>;
+  return <div className="relative h-full overflow-hidden p-4 text-white" style={{ background: config.backgroundColor }}><div className="absolute inset-0 opacity-50" style={{ background: `radial-gradient(circle at 70% 0%, ${config.accentColor}66, transparent 45%)` }} /><div className="relative flex items-center justify-between"><div className="flex items-center gap-2 text-[10px] font-semibold"><span className="size-5 rounded-md" style={{ background: config.accentColor }} />{template.appName}</div><span className="rounded-full border border-white/10 px-2 py-1 text-[7px] tracking-wider text-white/50">MOBILE</span></div><div className="relative mt-5 rounded-2xl border border-white/10 bg-white/[.05] p-3"><p className="text-[8px] text-white/45">{template.primaryLabel}</p><p className="mt-1 text-lg font-semibold">{formatDashboardValue(config.primaryValue, config.currency)}</p><div className="mt-4 flex h-14 items-end gap-1">{config.chartData.map((point) => <span key={point.label} className="flex-1 rounded-sm" style={{ height: `${20 + point.value}%`, maxHeight: "100%", background: `${config.accentColor}aa` }} />)}</div></div><div className="relative mt-2 grid grid-cols-3 gap-2">{template.metrics.slice(0, 3).map((metric) => <div key={metric.label} className="rounded-xl border border-white/10 bg-white/[.04] p-2"><p className="text-[6px] text-white/35">{metric.label}</p><p className="mt-1 text-[9px] font-semibold">+{config.growth}%</p></div>)}</div></div>;
 }

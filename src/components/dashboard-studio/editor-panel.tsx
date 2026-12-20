@@ -6,18 +6,21 @@ import type { DashboardConfig, DashboardTemplate, EditableField } from "@/templa
 type EditorPanelProps = {
   template: DashboardTemplate;
   config: DashboardConfig;
+  selectedField: EditableField["key"] | null;
+  onSelectField: (field: EditableField["key"] | null) => void;
   onChange: (patch: Partial<DashboardConfig>) => void;
   onClose: () => void;
   onReset: () => void;
 };
 
-export function EditorPanel({ template, config, onChange, onClose, onReset }: EditorPanelProps) {
+export function EditorPanel({ template, config, selectedField, onSelectField, onChange, onClose, onReset }: EditorPanelProps) {
+  const selectedControl = selectedField ? template.editableFields.find((field) => field.key === selectedField) : null;
   return (
     <aside className="fixed inset-x-0 bottom-0 z-40 max-h-[82vh] overflow-y-auto rounded-t-3xl border-t border-white/10 bg-[#101118] text-white shadow-2xl lg:static lg:max-h-none lg:w-[22rem] lg:shrink-0 lg:rounded-none lg:border-l lg:border-t-0">
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#101118]/95 px-5 py-4 backdrop-blur"><div><p className="text-sm font-semibold">Customize dashboard</p><p className="text-[11px] text-white/40">Changes appear instantly</p></div><button onClick={onClose} aria-label="Close editor" className="grid size-8 place-items-center rounded-full bg-white/5"><X className="size-4" /></button></div>
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#101118]/95 px-5 py-4 backdrop-blur"><div><p className="text-sm font-semibold">Tap & edit</p><p className="text-[11px] text-white/40">Tap an outlined preview item</p></div><button onClick={onClose} aria-label="Close editor" className="grid size-8 place-items-center rounded-full bg-white/5"><X className="size-4" /></button></div>
       <div className="space-y-5 p-5">
-        <div className="rounded-2xl border border-violet-400/15 bg-violet-500/[.07] p-3 text-xs leading-relaxed text-violet-100/60"><span className="font-semibold text-violet-200">Simulation label protected.</span> It remains visible in every preview and cannot be edited.</div>
-        {template.editableFields.map((field) => <FieldControl key={field.key} field={field} config={config} onChange={onChange} />)}
+        <div className="rounded-2xl border border-violet-400/15 bg-violet-500/[.07] p-3 text-xs leading-relaxed text-violet-100/60"><span className="font-semibold text-violet-200">{selectedControl ? `Editing ${selectedControl.label}.` : "Choose an item."}</span> Changes appear instantly. The simulation label is protected.</div>
+        {selectedControl ? <><FieldControl field={selectedControl} config={config} onChange={onChange} /><button onClick={() => onSelectField(null)} className="w-full rounded-xl bg-white/5 py-2.5 text-xs text-white/55">Show all fields</button></> : <div className="grid grid-cols-2 gap-2">{template.editableFields.map((field) => <button key={field.key} onClick={() => onSelectField(field.key)} className="rounded-xl border border-white/10 bg-white/[.03] p-3 text-left text-xs text-white/65 transition hover:border-violet-400/50 hover:text-white">{field.label}</button>)}</div>}
         <button onClick={onReset} className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 py-3 text-sm text-white/60 transition hover:bg-white/5 hover:text-white"><RotateCcw className="size-4" />Restore defaults</button>
       </div>
     </aside>

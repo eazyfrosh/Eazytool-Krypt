@@ -7,13 +7,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { TemplateCard } from "./template-card";
 import { dashboardCategories, dashboardTemplates } from "@/templates/dashboard-studio/registry";
 import { useDashboardPreferences } from "@/stores/dashboard-preferences-store";
-import type { DashboardCategory, DeviceType } from "@/templates/dashboard-studio/types";
+import type { DashboardCategory } from "@/templates/dashboard-studio/types";
 
 type CollectionClientProps = { favoritesOnly?: boolean };
 
 export function CollectionClient({ favoritesOnly = false }: CollectionClientProps) {
   const [query, setQuery] = useState("");
-  const [device, setDevice] = useState<"all" | DeviceType>("all");
   const [category, setCategory] = useState<"all" | DashboardCategory>("all");
   const [tutorial, setTutorial] = useState(false);
   const hydrate = useDashboardPreferences((state) => state.hydrate);
@@ -25,10 +24,9 @@ export function CollectionClient({ favoritesOnly = false }: CollectionClientProp
   const templates = useMemo(() => dashboardTemplates.filter((template) => {
     const haystack = `${template.name} ${template.description} ${template.category} ${template.appName}`.toLowerCase();
     return (!favoritesOnly || favorites.includes(template.id)) &&
-      (device === "all" || template.devices.includes(device)) &&
       (category === "all" || template.category === category) &&
       (!query.trim() || haystack.includes(query.toLowerCase().trim()));
-  }), [category, device, favorites, favoritesOnly, query]);
+  }), [category, favorites, favoritesOnly, query]);
 
   return (
     <div className="dashboard-studio-root min-h-screen bg-[#07080c] text-white">
@@ -42,14 +40,14 @@ export function CollectionClient({ favoritesOnly = false }: CollectionClientProp
         <div className="mb-8 flex items-start gap-3 rounded-2xl border border-amber-300/15 bg-amber-300/[.06] p-4 text-sm text-amber-100/75"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-amber-300" /><p><strong className="font-semibold text-amber-200">SIMULATION ONLY</strong> — For entertainment, education and UI demonstrations. No real accounts, funds or transactions.</p></div>
 
         <div className="mb-8 space-y-4 border-y border-white/10 py-5">
-          <div className="flex flex-wrap gap-2">{(["all", "mobile", "desktop"] as const).map((item) => <button key={item} onClick={() => setDevice(item)} className={`rounded-full px-4 py-2 text-sm transition ${device === item ? "bg-white text-black" : "bg-white/[.04] text-white/50 hover:text-white"}`}>{item === "all" ? "All dashboards" : `${item[0].toUpperCase()}${item.slice(1)} dashboards`}</button>)}</div>
+          <div className="flex items-center gap-2"><span className="rounded-full bg-white px-4 py-2 text-sm font-medium text-black">Mobile app templates</span><span className="text-xs text-white/35">Every template includes Dashboard, Activity, Profile and Settings.</span></div>
           <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1"><button onClick={() => setCategory("all")} className={`shrink-0 rounded-full border px-3.5 py-2 text-xs transition ${category === "all" ? "border-violet-400/60 bg-violet-500/15 text-violet-200" : "border-white/10 text-white/45"}`}>All categories</button>{dashboardCategories.map((item) => <button key={item} onClick={() => setCategory(item)} className={`shrink-0 rounded-full border px-3.5 py-2 text-xs transition ${category === item ? "border-violet-400/60 bg-violet-500/15 text-violet-200" : "border-white/10 text-white/45"}`}>{item}</button>)}</div>
         </div>
 
         {favoritesOnly && hydrated && favorites.length === 0 ? <EmptyState title="No favorites yet" text="Heart a dashboard in the collection and it will appear here." /> : templates.length === 0 ? <EmptyState title="No dashboards found" text="Try a different search term or clear a filter." /> : <motion.div layout className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{templates.map((template) => <TemplateCard key={template.id} template={template} />)}</motion.div>}
       </div>
 
-      <AnimatePresence>{tutorial && <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true"><motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 18 }} className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#11131a] p-6 shadow-2xl"><div className="flex items-start justify-between"><div><p className="text-xs font-semibold uppercase tracking-widest text-violet-300">Quick start</p><h2 className="mt-2 text-2xl font-semibold">Make a dashboard yours</h2></div><button onClick={() => setTutorial(false)} aria-label="Close tutorial"><X className="size-5 text-white/50" /></button></div><ol className="mt-6 space-y-4">{["Choose any template from the collection.", "Switch device sizes, explore tabs and try its demo actions.", "Open Edit to change metrics, colors, currency and chart style.", "Save named versions locally, then find them on the Saved page."].map((step, index) => <li key={step} className="flex gap-3 text-sm text-white/60"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-violet-500/15 text-xs font-semibold text-violet-300">{index + 1}</span><span className="pt-1">{step}</span></li>)}</ol><button onClick={() => setTutorial(false)} className="mt-7 w-full rounded-xl bg-white py-3 text-sm font-medium text-black">Start exploring</button></motion.div></div>}</AnimatePresence>
+      <AnimatePresence>{tutorial && <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true"><motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 18 }} className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#11131a] p-6 shadow-2xl"><div className="flex items-start justify-between"><div><p className="text-xs font-semibold uppercase tracking-widest text-violet-300">Quick start</p><h2 className="mt-2 text-2xl font-semibold">Make a mobile app yours</h2></div><button onClick={() => setTutorial(false)} aria-label="Close tutorial"><X className="size-5 text-white/50" /></button></div><ol className="mt-6 space-y-4">{["Choose any mobile app template.", "Explore its Dashboard, Activity, Profile and Settings screens.", "Enable Edit, then tap an outlined item to edit that exact field.", "Save named versions locally, then find them on the Saved page."].map((step, index) => <li key={step} className="flex gap-3 text-sm text-white/60"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-violet-500/15 text-xs font-semibold text-violet-300">{index + 1}</span><span className="pt-1">{step}</span></li>)}</ol><button onClick={() => setTutorial(false)} className="mt-7 w-full rounded-xl bg-white py-3 text-sm font-medium text-black">Start exploring</button></motion.div></div>}</AnimatePresence>
     </div>
   );
 }

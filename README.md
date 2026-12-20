@@ -6,9 +6,10 @@ Every financial interface is clearly labeled as a simulation. The application do
 
 ## Features
 
-- Ten interactive dashboard templates
-- Mobile and desktop preview frames
-- Schema-driven live editing panel
+- Ten complete mobile app templates
+- Dashboard, Activity, Profile and Settings screens in every app
+- Reference-inspired light Money experience for the crypto wallet
+- Tap-to-edit preview controls with a focused editing sheet
 - Undo, redo and reset confirmation
 - Dark/light themes and multiple currencies
 - Search, category and device filters

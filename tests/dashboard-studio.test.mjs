@@ -26,11 +26,12 @@ test("versioned local persistence validates drafts and saved configurations", as
   assert.match(source, /version: 1/);
 });
 
-test("collection exposes search, device and category filtering", async () => {
+test("collection exposes search and category filtering for mobile templates", async () => {
   const source = await readFile(new URL("../src/components/dashboard-studio/collection-client.tsx", import.meta.url), "utf8");
   assert.match(source, /haystack\.includes/);
-  assert.match(source, /template\.devices\.includes/);
   assert.match(source, /template\.category === category/);
+  const registry = await readFile(registryPath, "utf8");
+  assert.match(registry, /devices: \["mobile"\]/);
 });
 
 test("editor includes undo, redo, reset and debounced persistence", async () => {
@@ -39,4 +40,12 @@ test("editor includes undo, redo, reset and debounced persistence", async () => 
   assert.match(source, /onClick=\{undo\}/);
   assert.match(source, /onClick=\{redo\}/);
   assert.match(source, /reset\(template\.defaultConfig\)/);
+});
+
+test("mobile apps include full navigation and tap-to-edit controls", async () => {
+  const renderer = await readFile(rendererPath, "utf8");
+  const preview = await readFile(new URL("../src/components/dashboard-studio/preview-studio.tsx", import.meta.url), "utf8");
+  for (const screen of ["Dashboard", "Activity", "Profile", "Settings"]) assert.match(renderer, new RegExp(screen));
+  assert.match(renderer, /Tap any outlined item to edit it/);
+  assert.match(preview, /onEditField=\{chooseField\}/);
 });
