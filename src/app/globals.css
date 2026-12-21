@@ -46,6 +46,53 @@ a {
   display: none;
 }
 
+/* Keep every simulated mobile app navbar on the same responsive rhythm. */
+nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"]) {
+  height: 74px;
+  align-items: start;
+  padding: 8px 4px 18px !important;
+}
+
+nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"]) > button {
+  min-width: 0;
+  height: 48px;
+  padding-inline: 2px;
+  gap: 3px;
+  overflow: visible;
+  line-height: 1;
+}
+
+nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"]) > button > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"]) > button > span:last-child:not(:first-child) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font-size: 7px !important;
+  font-weight: 600;
+  line-height: 9px !important;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+nav[aria-label="Wallet navigation"] > button {
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+}
+
+nav[aria-label="Wallet navigation"] > button > svg {
+  width: 19px;
+  height: 19px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -5,6 +5,7 @@ import test from "node:test";
 const registryPath = new URL("../src/templates/dashboard-studio/registry.ts", import.meta.url);
 const rendererPath = new URL("../src/components/dashboard-studio/dashboard-renderer.tsx", import.meta.url);
 const storagePath = new URL("../src/services/dashboard-studio/storage.ts", import.meta.url);
+const globalsPath = new URL("../src/app/globals.css", import.meta.url);
 
 test("registry contains ten unique dashboard templates", async () => {
   const source = await readFile(registryPath, "utf8");
@@ -90,7 +91,7 @@ test("digital payments includes social feed, cards, crypto and profile screens",
   assert.match(renderer, /function PaymentsCrypto/);
   assert.match(renderer, /function PaymentsProfile/);
   assert.match(renderer, /paymentsNavigation/);
-  assert.match(renderer, /Pay\/Request/);
+  assert.match(renderer, /id: "PayRequest", label: "Pay"/);
   assert.match(renderer, /relative z-10 -mt-10/);
   assert.match(renderer, /relative z-20 mx-auto grid size-20/);
 });
@@ -103,4 +104,15 @@ test("crypto exchange includes five mobile financial screens", async () => {
   assert.match(renderer, /Benefits & rewards/);
   const registry = await readFile(registryPath, "utf8");
   assert.match(registry, /id: "crypto-exchange"[\s\S]*?devices: \["mobile"\]/);
+});
+
+test("all mobile navbars share responsive icon and label rules", async () => {
+  const styles = await readFile(globalsPath, "utf8");
+  assert.match(styles, /nav\[aria-label\$="navigation"\]/);
+  assert.match(styles, /font-size: 7px !important/);
+  assert.match(styles, /text-overflow: ellipsis/);
+  assert.match(styles, /height: 74px/);
+  const renderer = await readFile(rendererPath, "utf8");
+  assert.match(renderer, /label: "Transfer"/);
+  assert.match(renderer, /label: "Pay"/);
 });

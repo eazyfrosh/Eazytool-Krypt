@@ -56,14 +56,14 @@ const walletNavigation = [
 const paymentsNavigation = [
   { id: "Dashboard", label: "Home", icon: House },
   { id: "Cards", label: "Cards", icon: CreditCard },
-  { id: "PayRequest", label: "Pay/Request", icon: Send },
+  { id: "PayRequest", label: "Pay", icon: Send },
   { id: "Crypto", label: "Crypto", icon: Bitcoin },
   { id: "Me", label: "Me", icon: UserRound },
 ] as const;
 
 const exchangeNavigation = [
   { id: "Dashboard", label: "Accounts", icon: House },
-  { id: "PayTransfer", label: "Pay & transfer", icon: ArrowRight },
+  { id: "PayTransfer", label: "Transfer", icon: ArrowRight },
   { id: "Plan", label: "Plan", icon: TrendingUp },
   { id: "Benefits", label: "Benefits", icon: Star },
   { id: "Menu", label: "Menu", icon: MoreHorizontal },

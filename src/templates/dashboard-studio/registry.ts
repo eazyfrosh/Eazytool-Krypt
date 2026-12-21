@@ -90,7 +90,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
   {
     id: "crypto-exchange", name: "Crypto Exchange", appName: "Northstar Financial", category: "Trading",
     description: "Explore fictional accounts, transfers, planning, benefits and financial tools.", devices: ["mobile"], version: 1,
-    supportedThemes: ["light"], navigation: ["Accounts", "Pay & transfer", "Plan", "Benefits", "Menu"], primaryLabel: "Available balance",
+    supportedThemes: ["light"], navigation: ["Accounts", "Transfer", "Plan", "Benefits", "Menu"], primaryLabel: "Available balance",
     metrics: [{ label: "Day P&L", factor: .031, format: "currency" }, { label: "Open orders", factor: .00008, format: "number" }, { label: "Buying power", factor: .42, format: "currency" }],
     items: [{ name: "Aster / USD", symbol: "AST", value: 64218, change: 3.4, color: "#22c55e" }, { name: "Nova / USD", symbol: "NVA", value: 3482, change: -1.8, color: "#3b82f6" }, { name: "Lumen / USD", symbol: "LMN", value: 172, change: 8.1, color: "#eab308" }],
     defaultConfig: { ...config("Accounts", 4820.55, 12300, 6.75, "#0876c9", "#f4f6f8", [38, 43, 39, 52, 49, 58, 54, 66]), theme: "light", profileName: "Eazy Jordan" }, editableFields: fields,
