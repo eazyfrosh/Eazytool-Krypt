@@ -31,7 +31,7 @@
   padding: clamp(10px, 2.8cqw, 12px) 4.65cqw 0;
   height: clamp(134px, 38.1cqw, 155px);
   background: var(--blue);
-  border-radius: 0 0 9cqw 9cqw;
+  border-radius: 0 0 min(9cqw, 40px) min(9cqw, 40px);
   color: white;
 }
 
@@ -46,7 +46,7 @@
 .toolbar .personal {
   min-width: clamp(98px, 28.5cqw, 116px);
   height: clamp(32px, 8.6cqw, 35px);
-  padding-inline: 3.7cqw;
+  padding-inline: min(3.7cqw, 16px);
   margin-right: auto;
   gap: 7px;
   background: #fff;
@@ -127,13 +127,13 @@
   display: grid;
   grid-template-columns: repeat(2, max-content);
   justify-content: center;
-  gap: 2.7cqw;
-  margin-block: 4.2cqw 3.9cqw;
+  gap: min(2.7cqw, 12px);
+  margin-block: min(4.2cqw, 18px) min(3.9cqw, 17px);
 }
 .actions button {
   min-height: clamp(35px, 9.6cqw, 39px);
-  gap: 1.9cqw;
-  padding: 0 4.9cqw;
+  gap: min(1.9cqw, 9px);
+  padding: 0 min(4.9cqw, 21px);
   background: var(--mist);
   border-radius: 999px;
   font-size: clamp(12px, 3.45cqw, 14px);
@@ -184,7 +184,7 @@
 
 .rewards, .wallet, .history {
   min-width: 0;
-  padding: 4cqw;
+  padding: min(4cqw, 18px);
   border-radius: clamp(15px, 4.65cqw, 19px);
   border: 1px solid #e6ebf1;
   background: white;
@@ -193,7 +193,7 @@
 .rewards, .debit, .history li {
   display: flex;
   align-items: center;
-  gap: 3.2cqw;
+  gap: min(3.2cqw, 14px);
   text-align: left;
   width: 100%;
 }
@@ -215,7 +215,7 @@
   font-weight: 800;
   font-size: clamp(11px, 3.45cqw, 14px);
 }
-.merchants i + i { margin-left: -3.3cqw; background: #e01f12; }
+.merchants i + i { margin-left: max(-14px, -3.3cqw); background: #e01f12; }
 .merchants i:last-child { background: #ca0000; }
 .copy { flex: 1; min-width: 0; }
 .copy strong { display: block; }
@@ -251,7 +251,7 @@
   border-radius: 999px;
   font-weight: 700;
 }
-.debit { margin-top: 4cqw; padding-top: 4cqw; border-top: 1px solid #e6ebf1; }
+.debit { margin-top: min(4cqw, 17px); padding-top: min(4cqw, 17px); border-top: 1px solid #e6ebf1; }
 .mark {
   display: grid;
   place-items: center;

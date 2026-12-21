@@ -45,6 +45,15 @@ test("editor includes undo, redo, reset and debounced persistence", async () => 
   assert.match(source, /<div className="h-full min-h-0">/);
 });
 
+test("mobile previews fill the viewport and keep the device frame on desktop", async () => {
+  const preview = await readFile(new URL("./preview-studio.tsx", rendererPath), "utf8");
+  assert.match(preview, /h-dvh flex-col/);
+  assert.match(preview, /h-full w-full lg:aspect-\[390\/806\] lg:h-auto lg:max-w-\[390px\]/);
+  assert.match(preview, /aria-label="Full screen"/);
+  assert.match(preview, /aria-label="Exit full screen"/);
+  assert.match(preview, /event.key === "Escape"/);
+});
+
 test("mobile apps include full navigation and tap-to-edit controls", async () => {
   const renderer = await readFile(rendererPath, "utf8");
   const preview = await readFile(new URL("../src/components/dashboard-studio/preview-studio.tsx", import.meta.url), "utf8");
