@@ -24,7 +24,7 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
   const canUndo = useDashboardStudioStore((state) => state.past.length > 0);
   const canRedo = useDashboardStudioStore((state) => state.future.length > 0);
   const [editing, setEditing] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [selectedField, setSelectedField] = useState<EditableKey | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
@@ -40,7 +40,7 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
   useEffect(() => {
     if (!expanded) return;
     function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setExpanded(false);
+      if (event.key === "Escape" && window.matchMedia("(width < 64rem)").matches) setExpanded(false);
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -115,7 +115,7 @@ function IPhoneFrame({ editing, light, children }: { editing: boolean; light: bo
 function PreviewSkeleton() {
   return (
     <div className="flex h-dvh flex-col animate-pulse bg-[#07080c] lg:h-auto lg:min-h-screen lg:p-8">
-      <div className="h-12 bg-white/5 lg:rounded-xl" />
+      <div className="hidden h-12 rounded-xl bg-white/5 lg:block" />
       <div className="w-full flex-1 bg-white/[.04] lg:mx-auto lg:mt-8 lg:h-[760px] lg:max-w-[390px] lg:flex-none lg:rounded-[3rem]" />
     </div>
   );
