@@ -114,6 +114,9 @@ test("all mobile navbars share responsive icon and label rules", async () => {
   assert.match(styles, /height: 74px/);
   assert.match(styles, /nav\[aria-label="Payments navigation"\]/);
   assert.match(styles, /margin-top: -29px/);
+  assert.match(styles, /Digital Payments profile hero/);
+  assert.match(styles, /content: "MI"/);
+  assert.match(styles, /background-image: url\("data:image\/svg\+xml/);
   const renderer = await readFile(rendererPath, "utf8");
   assert.match(renderer, /label: "Transfer"/);
   assert.match(renderer, /label: "Pay\/Request"/);
