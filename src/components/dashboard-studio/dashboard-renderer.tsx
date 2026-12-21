@@ -56,7 +56,7 @@ const walletNavigation = [
 const paymentsNavigation = [
   { id: "Dashboard", label: "Home", icon: House },
   { id: "Cards", label: "Cards", icon: CreditCard },
-  { id: "PayRequest", label: "Pay", icon: Send },
+  { id: "PayRequest", label: "Pay/Request", icon: Send },
   { id: "Crypto", label: "Crypto", icon: Bitcoin },
   { id: "Me", label: "Me", icon: UserRound },
 ] as const;

@@ -91,7 +91,7 @@ test("digital payments includes social feed, cards, crypto and profile screens",
   assert.match(renderer, /function PaymentsCrypto/);
   assert.match(renderer, /function PaymentsProfile/);
   assert.match(renderer, /paymentsNavigation/);
-  assert.match(renderer, /id: "PayRequest", label: "Pay"/);
+  assert.match(renderer, /id: "PayRequest", label: "Pay\/Request"/);
   assert.match(renderer, /relative z-10 -mt-10/);
   assert.match(renderer, /relative z-20 mx-auto grid size-20/);
 });
@@ -112,7 +112,9 @@ test("all mobile navbars share responsive icon and label rules", async () => {
   assert.match(styles, /font-size: 7px !important/);
   assert.match(styles, /text-overflow: ellipsis/);
   assert.match(styles, /height: 74px/);
+  assert.match(styles, /nav\[aria-label="Payments navigation"\]/);
+  assert.match(styles, /margin-top: -29px/);
   const renderer = await readFile(rendererPath, "utf8");
   assert.match(renderer, /label: "Transfer"/);
-  assert.match(renderer, /label: "Pay"/);
+  assert.match(renderer, /label: "Pay\/Request"/);
 });

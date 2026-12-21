@@ -93,6 +93,39 @@ nav[aria-label="Wallet navigation"] > button > svg {
   height: 19px;
 }
 
+/* Digital Payments uses a raised primary action, matching its five-tab wallet UI. */
+nav[aria-label="Payments navigation"] {
+  height: 82px;
+  padding: 9px 5px 18px !important;
+  overflow: visible;
+}
+
+nav[aria-label="Payments navigation"] > button {
+  height: 52px;
+  color: #008cf0;
+}
+
+nav[aria-label="Payments navigation"] > button:nth-child(3) {
+  height: 66px;
+  margin-top: -29px;
+  overflow: visible;
+}
+
+nav[aria-label="Payments navigation"] > button:nth-child(3) > span:first-child {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border-width: 4px;
+  box-shadow: 0 8px 20px rgb(0 140 240 / 28%);
+}
+
+nav[aria-label="Payments navigation"] > button:nth-child(3) > span:last-child {
+  overflow: visible;
+  font-size: 7px !important;
+  line-height: 9px !important;
+  text-overflow: clip;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
