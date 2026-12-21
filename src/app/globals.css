@@ -47,13 +47,13 @@ a {
 }
 
 /* Keep every simulated mobile app navbar on the same responsive rhythm. */
-nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"]) {
+nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"], [aria-label="Payments navigation"]) {
   height: 74px;
   align-items: start;
   padding: 8px 4px 18px !important;
 }
 
-nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"]) > button {
+nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"], [aria-label="Payments navigation"]) > button {
   min-width: 0;
   height: 48px;
   padding-inline: 2px;
@@ -62,13 +62,13 @@ nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"]) > button {
   line-height: 1;
 }
 
-nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"]) > button > svg {
+nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"], [aria-label="Payments navigation"]) > button > svg {
   width: 18px;
   height: 18px;
   flex: 0 0 auto;
 }
 
-nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"]) > button > span:last-child:not(:first-child) {
+nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"], [aria-label="Payments navigation"]) > button > span:last-child:not(:first-child) {
   display: block;
   width: 100%;
   min-width: 0;
@@ -93,112 +93,74 @@ nav[aria-label="Wallet navigation"] > button > svg {
   height: 19px;
 }
 
-/* Digital Payments uses a raised primary action, matching its five-tab wallet UI. */
+/* Keep the raised action, labels and simulation notice in separate rows. */
 nav[aria-label="Payments navigation"] {
-  height: 82px;
-  padding: 9px 5px 18px !important;
-  overflow: visible;
-}
-
-nav[aria-label="Payments navigation"] > button {
-  height: 52px;
-  color: #008cf0;
-}
-
-nav[aria-label="Payments navigation"] > button:nth-child(3) {
-  height: 66px;
-  margin-top: -29px;
-  overflow: visible;
-}
-
-nav[aria-label="Payments navigation"] > button:nth-child(3) > span:first-child {
-  width: 58px;
-  height: 58px;
-  flex: 0 0 58px;
-  border-width: 4px;
-  box-shadow: 0 8px 20px rgb(0 140 240 / 28%);
-}
-
-nav[aria-label="Payments navigation"] > button:nth-child(3) > span:last-child {
-  overflow: visible;
-  font-size: 7px !important;
-  line-height: 9px !important;
-  text-overflow: clip;
-}
-
-/* Digital Payments profile hero and overlapping identity control. */
-section.relative.z-0 > div:first-child > button:first-child {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 116px;
-  justify-content: center;
-  font-size: 0;
-}
-
-section.relative.z-0 > div:first-child > button:first-child::before {
-  content: "Personal";
-  font-size: 11px;
-  line-height: 1;
-}
-
-section.relative.z-0 > div:first-child > button:first-child::after {
-  content: "⌄";
-  font-size: 13px;
-  line-height: 0.75;
-}
-
-section.relative.z-0 > div:first-child > div > button:first-child {
-  position: relative;
-}
-
-section.relative.z-0 > div:first-child > div > button:first-child::after {
-  content: "8";
-  position: absolute;
-  top: -4px;
-  right: -3px;
+  container-type: inline-size;
   display: grid;
-  width: 15px;
-  height: 15px;
+  grid-template-columns: 1fr 1fr 1.22fr 1fr 1fr;
+  align-items: start;
+  height: 90px;
+  padding: 0 5px;
+  background: #fff;
+  border-top: 1px solid #e8ebef;
+}
+nav[aria-label="Payments navigation"] > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding-top: 9px;
+  color: #008cff;
+  font-size: clamp(8px, 2.82cqw, 11px);
+  line-height: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+nav[aria-label="Payments navigation"] > button[aria-current="page"] {
+  color: #0059b4;
+}
+.payments-icon {
+  display: grid;
   place-items: center;
-  border: 2px solid #0798f4;
-  border-radius: 999px;
-  background: #ef3340;
+  height: 28px;
+}
+.payments-me {
+  position: relative;
+  width: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4da1fa, #10cab7);
+  font-size: 11px;
+  font-weight: 800;
   color: white;
-  font-size: 7px;
-  font-weight: 800;
-  line-height: 1;
 }
-
-button.relative.z-20.mx-auto.grid.size-20 {
-  width: 96px;
-  height: 96px;
-  margin-top: -8px;
-  font-size: 0;
-}
-
-button.relative.z-20.mx-auto.grid.size-20::before {
-  content: "MI";
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-button.relative.z-20.mx-auto.grid.size-20::after {
+.payments-me::after {
   content: "";
   position: absolute;
-  right: -4px;
-  bottom: -3px;
-  width: 29px;
-  height: 29px;
-  border: 3px solid white;
-  border-radius: 9px;
-  background-color: white;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg fill='none' stroke='%23343a40' stroke-width='1.5'%3E%3Cpath d='M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2z'/%3E%3Cpath d='M4 4h2v2H4zM14 4h2v2h-2zM4 14h2v2H4zM12 12h2v2h-2zM16 12h2v3h-3v3h-3v-2h2v-2h-2z'/%3E%3C/g%3E%3C/svg%3E");
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 19px;
-  box-shadow: 0 4px 10px rgb(0 0 0 / 16%);
+  right: -2px;
+  top: -2px;
+  width: 10px;
+  height: 10px;
+  border: 1px solid white;
+  border-radius: 50%;
+  background: #ff3349;
+}
+nav[aria-label="Payments navigation"] > .payments-primary {
+  padding-top: 0;
+  margin-top: -12px;
+  gap: 3px;
+}
+.payments-primary .payments-icon {
+  width: 58px;
+  height: 58px;
+  border: 4px solid white;
+  border-radius: 50%;
+  color: white;
+  background: #008cff;
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 900;
+  box-shadow: 0 8px 20px rgb(0 140 240 / 28%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -89,11 +89,23 @@ test("digital payments includes social feed, cards, crypto and profile screens",
   assert.match(renderer, /function PaymentsHome/);
   assert.match(renderer, /function PaymentsCards/);
   assert.match(renderer, /function PaymentsCrypto/);
-  assert.match(renderer, /function PaymentsProfile/);
+  assert.match(renderer, /<PaymentsProfile /);
   assert.match(renderer, /paymentsNavigation/);
   assert.match(renderer, /id: "PayRequest", label: "Pay\/Request"/);
-  assert.match(renderer, /relative z-10 -mt-10/);
-  assert.match(renderer, /relative z-20 mx-auto grid size-20/);
+});
+
+test("payment profiles have editable initials, distinct controls and a working section selector", async () => {
+  const profile = await readFile(new URL("./payments-profile.tsx", rendererPath), "utf8");
+  const styles = await readFile(new URL("./payments-profile.module.css", rendererPath), "utf8");
+  assert.match(profile, /Personal <ChevronDown/);
+  assert.match(profile, /aria-label="Profile QR code"/);
+  assert.match(profile, /paymentInitials\(config\.profileName,/);
+  assert.match(profile, /onEditField\?\.\("profileName"\)/);
+  assert.match(profile, /aria-pressed=\{section === option\}/);
+  assert.match(profile, /setSection\(option\)/);
+  assert.match(profile, /aria-label="Transactions"/);
+  assert.match(styles, /container-type: inline-size/);
+  assert.doesNotMatch(styles + await readFile(globalsPath, "utf8"), /content:\s*"(?:MI|Personal)"/);
 });
 
 test("crypto exchange includes five mobile financial screens", async () => {
@@ -113,10 +125,8 @@ test("all mobile navbars share responsive icon and label rules", async () => {
   assert.match(styles, /text-overflow: ellipsis/);
   assert.match(styles, /height: 74px/);
   assert.match(styles, /nav\[aria-label="Payments navigation"\]/);
-  assert.match(styles, /margin-top: -29px/);
-  assert.match(styles, /Digital Payments profile hero/);
-  assert.match(styles, /content: "MI"/);
-  assert.match(styles, /background-image: url\("data:image\/svg\+xml/);
+  assert.match(styles, /\.payments-primary .payments-icon/);
+  assert.match(styles, /font-size: clamp\([^)]*cqw/);
   const renderer = await readFile(rendererPath, "utf8");
   assert.match(renderer, /label: "Transfer"/);
   assert.match(renderer, /label: "Pay\/Request"/);
