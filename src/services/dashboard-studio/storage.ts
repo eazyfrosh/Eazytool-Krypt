@@ -37,7 +37,15 @@ function write(key: string, value: unknown) {
 export const localStudioStorage: StudioStorageAdapter = {
   loadDraft(templateId) {
     const result = dashboardConfigSchema.safeParse(read(`draft.${templateId}`));
-    return result.success ? result.data : null;
+    if (!result.success) return null;
+    const draft = result.data;
+    // Opening a template auto-saves it. Replace only untouched v1 portfolio previews.
+    if (templateId === "stock-portfolio" && draft.dashboardTitle === "Investment overview" &&
+      draft.primaryValue === 84320.18 && draft.secondaryValue === 15280.40 && draft.growth === 11.28 &&
+      draft.profileName === "Alex Morgan" && draft.currency === "USD" && draft.theme === "dark" &&
+      draft.accentColor === "#60a5fa" && draft.backgroundColor === "#080d17" &&
+      draft.dateRange === "30D" && draft.chartStyle === "area" && !draft.compact) return null;
+    return draft;
   },
   saveDraft(templateId, config) {
     const result = dashboardConfigSchema.safeParse(config);

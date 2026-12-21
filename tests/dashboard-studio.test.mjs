@@ -119,6 +119,21 @@ test("payment profiles have editable initials, distinct controls and a working s
   assert.doesNotMatch(styles + await readFile(globalsPath, "utf8"), /content:\s*"(?:MI|Personal)"/);
 });
 
+test("stock portfolio opens a dedicated mobile simulation with four interactive views", async () => {
+  const portfolio = await readFile(new URL("./stock-portfolio.tsx", rendererPath), "utf8");
+  const registry = await readFile(registryPath, "utf8");
+  const renderer = await readFile(rendererPath, "utf8");
+  assert.match(renderer, /<StockPortfolio /);
+  assert.match(renderer, /<StockThumbnail /);
+  assert.match(registry, /navigation: \["Home", "Trade", "Predict", "Explore"\]/);
+  assert.match(portfolio, /SIMULATION ONLY · NO REAL FUNDS/);
+  assert.match(portfolio, /Search tokens/);
+  assert.match(portfolio, /Reverse swap/);
+  assert.match(portfolio, /Review Order/);
+  assert.match(portfolio, /Save demo pick/);
+  assert.match(portfolio, /"Trending", "Gainers", "Losers", "New"/);
+});
+
 test("crypto exchange includes five mobile financial screens", async () => {
   const renderer = await readFile(rendererPath, "utf8");
   for (const screen of ["ExchangeHome", "ExchangeTransfer", "ExchangePlan", "ExchangeBenefits", "ExchangeMenu"]) assert.match(renderer, new RegExp(`function ${screen}`));

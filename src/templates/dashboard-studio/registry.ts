@@ -96,12 +96,21 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     defaultConfig: { ...config("Accounts", 4820.55, 12300, 6.75, "#0876c9", "#f4f6f8", [38, 43, 39, 52, 49, 58, 54, 66]), theme: "light", profileName: "Eazy Jordan" }, editableFields: fields,
   },
   {
-    id: "stock-portfolio", name: "Stock Portfolio", appName: "Northstar Invest", category: "Trading",
-    description: "Review fictional positions, allocation and historical performance.", devices: ["mobile", "desktop"], version: 1,
-    supportedThemes: ["dark", "light"], navigation: ["Portfolio", "Watchlist", "Discover", "Activity"], primaryLabel: "Portfolio value",
-    metrics: [{ label: "Total return", factor: .18, format: "currency" }, { label: "Positions", factor: .00011, format: "number" }, { label: "Dividends", factor: .012, format: "currency" }],
-    items: [{ name: "Arc Systems", symbol: "ARC", value: 184.20, change: 1.8, color: "#60a5fa" }, { name: "Meadow Labs", symbol: "MDW", value: 92.48, change: 4.1, color: "#34d399" }, { name: "Kite Energy", symbol: "KTE", value: 48.10, change: -2.2, color: "#fbbf24" }],
-    defaultConfig: config("Investment overview", 84320.18, 15280.40, 11.28, "#60a5fa", "#080d17", [32, 36, 41, 39, 48, 52, 59, 64]), editableFields: fields,
+    id: "stock-portfolio", name: "Stock Portfolio", appName: "Northstar", category: "Trading",
+    description: "Explore a simulated token portfolio, swaps, predictions and market rankings.", devices: ["mobile"], version: 2,
+    supportedThemes: ["dark"], navigation: ["Home", "Trade", "Predict", "Explore"], primaryLabel: "Portfolio value",
+    metrics: [],
+    items: [
+      { name: "Ethereum", symbol: "ETH", value: 1894, change: 2.1, color: "#ffffff" },
+      { name: "Solana", symbol: "SOL", value: 77.42, change: 4.8, color: "#000000" },
+      { name: "Tether USD", symbol: "USDT", value: 1, change: -0.1, color: "#16a581" },
+      { name: "USD Coin", symbol: "USDC", value: 1, change: 0, color: "#0756c9" },
+      { name: "Moon Doge", symbol: "DOGE", value: .0031, change: 18.4, color: "#111111" },
+      { name: "Wizard Hat", symbol: "HAT", value: .0009, change: -6.2, color: "#111111" },
+    ],
+    defaultConfig: { ...config("Tokens", 500.21, .28, 1.23, "#aa9ff0", "#000000", [500, 500.21]), profileName: "GG.xyz MS1" },
+    editableFields: fields.filter(({ key }) => !["dateRange", "chartStyle", "compact"].includes(key))
+      .map(field => field.key === "growth" ? { ...field, step: .01 } : field),
   },
   {
     id: "business-revenue", name: "Business Revenue", appName: "Aperture Metrics", category: "Business analytics",
@@ -148,7 +157,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
 export const dashboardTemplates: DashboardTemplate[] = rawDashboardTemplates.map((template) => ({
   ...template,
   devices: ["mobile"],
-  navigation: ["Dashboard", "Activity", "Profile", "Settings"],
+  navigation: template.id === "stock-portfolio" ? template.navigation : ["Dashboard", "Activity", "Profile", "Settings"],
 }));
 
 export const dashboardTemplateMap = new Map(dashboardTemplates.map((template) => [template.id, template]));
