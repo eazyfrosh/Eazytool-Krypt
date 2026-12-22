@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { PaymentsProfile, paymentInitials } from "./payments-profile";
 import { StockPortfolio, StockThumbnail } from "./stock-portfolio";
 import { BusinessRevenue, RevenueThumbnail } from "./business-revenue";
+import { CommerceWallet, WalletThumbnail } from "./commerce-wallet";
 import type { DashboardConfig, DashboardMetric, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
 
 type EditableKey = EditableField["key"];
@@ -104,6 +105,9 @@ function PaymentsNavigation({ active, initials, onSelect }: {
 export function DashboardRenderer({ template, config, editMode = false, onEditField }: RendererProps) {
   const [active, setActive] = useState<AppScreen>("Dashboard");
   const [actionPage, setActionPage] = useState<string | null>(null);
+  if (template.id === "ecommerce") {
+    return <CommerceWallet template={template} config={config} editMode={editMode} onEditField={onEditField} />;
+  }
   if (template.id === "business-revenue") {
     return <BusinessRevenue template={template} config={config} editMode={editMode} onEditField={onEditField} />;
   }
@@ -346,6 +350,7 @@ function actionMeta(title: string, template: DashboardTemplate, config: Dashboar
 
 export function DashboardThumbnail({ template }: { template: DashboardTemplate }) {
   const config = template.defaultConfig;
+  if (template.id === "ecommerce") return <WalletThumbnail template={template} />;
   if (template.id === "business-revenue") return <RevenueThumbnail template={template} />;
   if (template.id === "stock-portfolio") return <StockThumbnail template={template} />;
   if (template.id === "crypto-wallet") return <div className="h-full bg-black p-4 text-white"><div className="flex items-center justify-between"><span className="grid size-8 place-items-center rounded-full bg-[#1c1c1f]"><WalletCards className="size-3.5" /></span><div className="flex gap-2"><span className="grid size-8 place-items-center rounded-full bg-[#1c1c1f]"><Search className="size-3.5" /></span><span className="grid size-8 place-items-center rounded-full bg-[#ff4e57]"><UserRound className="size-3.5" /></span></div></div><p className="mt-5 text-[10px] font-semibold">Cash balance</p><p className="mt-1 text-[32px] font-bold leading-none tracking-tight">{formatDashboardValue(config.primaryValue, config.currency)}</p><div className="mt-5 grid grid-cols-2 gap-2"><span className="rounded-full bg-[#1c1c1f] py-2 text-center text-[8px] font-semibold">Add money</span><span className="rounded-full bg-[#1c1c1f] py-2 text-center text-[8px] font-semibold">Withdraw</span></div><div className="mt-3 flex items-center gap-2 rounded-xl bg-[#171719] p-3"><span className="h-6 w-4 rounded border border-[#00e676]" /><span className="text-[8px] font-semibold">Orbit Green</span><span className="ml-auto text-[7px]">Earn status</span></div><p className="mt-4 text-[13px] font-bold">More for you</p><div className="mt-2 rounded-xl bg-[#171719] p-3"><p className="text-[7px]">Orbit Mobile</p><p className="mt-1 max-w-36 text-[15px] font-bold leading-tight">Unlimited data for $40/month</p><div className="mt-3 grid h-14 place-items-center rounded-lg bg-[#202023]"><Smartphone className="size-8 text-[#7566a6]" /></div></div></div>;

@@ -61,7 +61,7 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
     setEditing(true);
   }
 
-  const portfolio = ["stock-portfolio", "business-revenue"].includes(template.id);
+  const portfolio = ["stock-portfolio", "business-revenue", "ecommerce"].includes(template.id);
   const token = selectedField && typeof selectedField === "object" ? selectedField : null;
   const item = token && template.items.find(entry => entry.symbol === token.symbol);
   const closeEditor = () => { setEditing(false); setSelectedField(null); };

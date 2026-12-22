@@ -39,6 +39,13 @@ export const localStudioStorage: StudioStorageAdapter = {
     const result = dashboardConfigSchema.safeParse(read(`draft.${templateId}`));
     if (!result.success) return null;
     const draft = result.data;
+    if (templateId === "ecommerce" && draft.dailyCash === undefined) {
+      if (draft.dashboardTitle === "Store performance" && draft.primaryValue === 168420 &&
+        draft.secondaryValue === 71420 && draft.growth === 21.4 && draft.profileName === "Alex Morgan" &&
+        draft.currency === "USD" && draft.accentColor === "#fb7185" && draft.backgroundColor === "#140a0e" &&
+        draft.chartData.map(point => point.value).join() === "28,42,37,51,48,63,68,79") return null;
+      return { ...draft, theme: "light", backgroundColor: "#f2f2f7", dailyCash: 48.2, creditLimit: 6000 };
+    }
     if (templateId === "business-revenue" && (draft.theme === "dark" || draft.dashboardTitle === "Revenue command center")) {
       const original = draft.dashboardTitle === "Revenue command center" && draft.primaryValue === 284680 &&
         draft.secondaryValue === 14820 && draft.growth === 18.6 && draft.profileName === "Alex Morgan" &&

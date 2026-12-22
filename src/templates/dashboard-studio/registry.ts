@@ -136,12 +136,30 @@ const rawDashboardTemplates: DashboardTemplate[] = [
       .map(field => field.key === "growth" ? { ...field, step: .01 } : field),
   },
   {
-    id: "ecommerce", name: "E-commerce", appName: "Marble Commerce", category: "E-commerce",
-    description: "Understand orders, conversion, customers and product performance.", devices: ["desktop"], version: 1,
-    supportedThemes: ["dark", "light"], navigation: ["Overview", "Orders", "Products", "Customers"], primaryLabel: "Gross sales",
-    metrics: [{ label: "Orders", factor: .018, format: "number" }, { label: "AOV", factor: .00042, format: "currency" }, { label: "Conversion", factor: .000031, format: "percent" }],
-    items: [{ name: "Linen Weekender", symbol: "LW", value: 18400, change: 14.2, color: "#fb7185" }, { name: "Ceramic Set", symbol: "CS", value: 12820, change: 9.1, color: "#fbbf24" }, { name: "Studio Lamp", symbol: "SL", value: 9460, change: 6.8, color: "#818cf8" }],
-    defaultConfig: config("Store performance", 168420, 71420, 21.4, "#fb7185", "#140a0e", [28, 42, 37, 51, 48, 63, 68, 79]), editableFields: fields,
+    id: "ecommerce", name: "E-commerce", appName: "Wallet", category: "E-commerce",
+    description: "Explore card balances, spending categories, Daily Cash and recent purchases.", devices: ["mobile"], version: 2,
+    supportedThemes: ["light"], navigation: ["Wallet", "Card Balance", "Spending", "Daily Cash", "Transactions"], primaryLabel: "Card Balance",
+    metrics: [],
+    items: [
+      { name: "Shopping", symbol: "SHOP", value: 520, change: 0, color: "#ff2d55" },
+      { name: "Groceries", symbol: "CART", value: 410, change: 0, color: "#34c759" },
+      { name: "Food & Drink", symbol: "FOOD", value: 340, change: 0, color: "#ff9500" },
+      { name: "Transportation", symbol: "CAR", value: 180, change: 0, color: "#007aff" },
+      { name: "Entertainment", symbol: "FILM", value: 120, change: 0, color: "#af52de" },
+      { name: "Other", symbol: "OTHER", value: 90, change: 0, color: "#8e8e93" },
+    ],
+    defaultConfig: { ...config("Card Balance", 1240.55, 1660, 19.24, "#007aff", "#f2f2f7", [290,520,410,440]),
+      theme: "light", profileName: "A. Kepler", creditLimit: 6000, dailyCash: 48.20 },
+    editableFields: [
+      { key: "profileName", type: "text", label: "Cardholder" },
+      { key: "dashboardTitle", type: "text", label: "Balance label" },
+      { key: "primaryValue", type: "number", label: "Card balance", min: 0 },
+      { key: "secondaryValue", type: "number", label: "Monthly spending", min: 0 },
+      { key: "creditLimit", type: "number", label: "Credit limit", min: 0 },
+      { key: "dailyCash", type: "number", label: "Daily Cash", min: 0 },
+      { key: "growth", type: "number", label: "APR (%)", min: 0, max: 500 },
+      ...fields.filter(field => ["currency", "accentColor", "backgroundColor"].includes(field.key)),
+    ],
   },
   {
     id: "social-media", name: "Social Media", appName: "Pulse Social", category: "Social media",
@@ -172,7 +190,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
 export const dashboardTemplates: DashboardTemplate[] = rawDashboardTemplates.map((template) => ({
   ...template,
   devices: ["mobile"],
-  navigation: ["stock-portfolio", "business-revenue"].includes(template.id) ? template.navigation : ["Dashboard", "Activity", "Profile", "Settings"],
+  navigation: ["stock-portfolio", "business-revenue", "ecommerce"].includes(template.id) ? template.navigation : ["Dashboard", "Activity", "Profile", "Settings"],
 }));
 
 export const dashboardTemplateMap = new Map(dashboardTemplates.map((template) => [template.id, template]));

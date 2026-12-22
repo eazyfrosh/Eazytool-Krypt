@@ -14,6 +14,8 @@ export const tokenValuesSchema = z.object({
 });
 
 export const dashboardConfigSchema = z.object({
+  dailyCash: z.number().finite().min(0).max(100_000_000).optional(),
+  creditLimit: z.number().finite().min(0).max(100_000_000).optional(),
   tokens: z.record(z.string().regex(/^[A-Z0-9]{1,12}$/), tokenValuesSchema).optional(),
   profileName: z.string().trim().min(1).max(48),
   dashboardTitle: z.string().trim().min(1).max(72),

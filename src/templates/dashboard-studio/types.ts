@@ -20,6 +20,8 @@ export interface ChartPoint {
 }
 
 export interface DashboardConfig {
+  dailyCash?: number;
+  creditLimit?: number;
   tokens?: Record<string, TokenValues>;
   profileName: string;
   dashboardTitle: string;

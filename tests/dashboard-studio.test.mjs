@@ -26,6 +26,20 @@ test("business revenue has its own holdings, prices and portfolio totals", async
   assert.equal(portfolioItems(template.items, { ...config, tokens })[0].units, 2);
 });
 
+test("ecommerce wallet starts with matching monthly totals and preserves edited credit and rewards", async () => {
+  const { getDashboardTemplate } = await import("../src/templates/dashboard-studio/registry.ts");
+  const template = getDashboardTemplate("ecommerce");
+  const config = dashboardConfigSchema.parse(template.defaultConfig);
+  assert.deepEqual(template.navigation, ["Wallet", "Card Balance", "Spending", "Daily Cash", "Transactions"]);
+  assert.equal(template.items.reduce((sum, item) => sum + item.value, 0), config.secondaryValue);
+  assert.equal(config.chartData.reduce((sum, item) => sum + item.value, 0), config.secondaryValue);
+  assert.equal(config.creditLimit - config.primaryValue, 4759.45);
+  const edited = dashboardConfigSchema.parse({ ...config, creditLimit: 8000, dailyCash: 40.03 });
+  assert.equal(edited.creditLimit, 8000);
+  assert.equal(edited.dailyCash, 40.03);
+  assert.equal(dashboardConfigSchema.safeParse({ ...config, dailyCash: -1 }).success, false);
+});
+
 test("registry contains ten unique dashboard templates", async () => {
   const source = await readFile(registryPath, "utf8");
   const ids = [...source.matchAll(/\bid: "([a-z-]+)", name:/g)].map((match) => match[1]);
