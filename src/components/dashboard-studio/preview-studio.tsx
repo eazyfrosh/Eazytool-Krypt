@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, Edit3, Maximize2, Minimize2, Moon, Redo2, RotateCcw, Save, Sun, Undo2, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
@@ -11,6 +12,22 @@ import { useDashboardStudioStore } from "@/stores/dashboard-studio-store";
 import { localStudioStorage } from "@/services/dashboard-studio/storage";
 import { TokenEditor } from "./token-editor";
 import type { DashboardTemplate, EditTarget, SavedConfiguration } from "@/templates/dashboard-studio/types";
+
+const previewBrandLogos: Record<string, string> = {
+  "crypto-wallet": "/assets/brands/cashapp.svg",
+  "digital-banking": "/assets/brands/paypal.svg",
+  "digital-payments": "/assets/brands/venmo.svg",
+  "crypto-exchange": "/assets/brands/chase.svg",
+  "stock-portfolio": "/assets/brands/phantom.svg",
+  "business-revenue": "/assets/brands/coinbase.svg",
+  ecommerce: "/assets/brands/applepay.svg",
+};
+
+function PreviewBrandLogo({ templateId }: { templateId: string }) {
+  const src = previewBrandLogos[templateId];
+  if (!src) return null;
+  return <Image src={src} alt="" width={22} height={22} className="size-5 object-contain" aria-hidden="true" />;
+}
 
 export function PreviewStudio({ template }: { template: DashboardTemplate }) {
   const config = useDashboardStudioStore((state) => state.config);
@@ -70,7 +87,7 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
   return <div className="flex h-dvh flex-col overflow-hidden bg-[#07080c] text-white lg:block lg:h-auto lg:min-h-screen lg:overflow-visible">
     <header className={`sticky top-0 z-30 flex shrink-0 items-center justify-evenly gap-0.5 border-b border-white/10 bg-[#090a0f]/90 px-1 py-1.5 backdrop-blur-xl max-lg:[&>button]:flex-1 max-lg:[&>button]:justify-center max-lg:[&>button]:px-0 lg:min-h-16 lg:justify-start lg:gap-2 lg:px-5 lg:py-2 ${expanded ? "max-lg:hidden" : ""}`}>
       <Link href="/collection" aria-label="Collection" className="flex items-center justify-center max-lg:flex-1 gap-2 rounded-xl px-2 py-2 text-sm text-white/60 transition hover:bg-white/5 hover:text-white"><ArrowLeft className="size-4" /><span className="hidden lg:inline">Collection</span></Link>
-      <div className="mx-1 hidden h-6 w-px bg-white/10 lg:block" /><div className="mr-auto hidden min-[540px]:block"><p className="text-sm font-medium">{template.name}</p><p className="hidden text-[10px] uppercase tracking-wider text-white/35 sm:block">Interactive preview</p></div>
+      <div className="mx-1 hidden h-6 w-px bg-white/10 lg:block" /><div className="mr-auto hidden min-[540px]:block"><p className="flex items-center gap-2 text-sm font-medium"><PreviewBrandLogo templateId={template.id} />{template.name}</p><p className="hidden text-[10px] uppercase tracking-wider text-white/35 sm:block">Interactive preview</p></div>
       <button onClick={undo} disabled={!canUndo} aria-label="Undo" className="grid size-9 place-items-center rounded-xl text-white/50 enabled:hover:bg-white/5 enabled:hover:text-white disabled:opacity-25"><Undo2 className="size-4" /></button><button onClick={redo} disabled={!canRedo} aria-label="Redo" className="grid size-9 place-items-center rounded-xl text-white/50 enabled:hover:bg-white/5 enabled:hover:text-white disabled:opacity-25"><Redo2 className="size-4" /></button>
       <button onClick={() => setConfirmReset(true)} aria-label="Reset configuration" className="grid size-9 place-items-center rounded-xl text-white/50 hover:bg-white/5 hover:text-white"><RotateCcw className="size-4" /></button>
       {template.supportedThemes.length > 1 && template.id !== "crypto-wallet" && <button onClick={() => update({ theme: config.theme === "dark" ? "light" : "dark", backgroundColor: config.theme === "dark" ? "#f4f6f8" : template.defaultConfig.backgroundColor })} aria-label="Switch theme" className="grid size-9 place-items-center rounded-xl text-white/50 hover:bg-white/5 hover:text-white">{config.theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}</button>}
