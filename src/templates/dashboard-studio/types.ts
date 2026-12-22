@@ -57,6 +57,7 @@ export interface DashboardMetric {
 }
 
 export interface DashboardItem {
+  holding?: number;
   name: string;
   symbol: string;
   value: number;

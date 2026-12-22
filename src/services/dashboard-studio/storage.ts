@@ -39,6 +39,14 @@ export const localStudioStorage: StudioStorageAdapter = {
     const result = dashboardConfigSchema.safeParse(read(`draft.${templateId}`));
     if (!result.success) return null;
     const draft = result.data;
+    if (templateId === "business-revenue" && (draft.theme === "dark" || draft.dashboardTitle === "Revenue command center")) {
+      const original = draft.dashboardTitle === "Revenue command center" && draft.primaryValue === 284680 &&
+        draft.secondaryValue === 14820 && draft.growth === 18.6 && draft.profileName === "Alex Morgan" &&
+        !draft.tokens && draft.currency === "USD" && draft.accentColor === "#a78bfa" && ["#0c0914","#f4f6f8"].includes(draft.backgroundColor) &&
+        draft.chartData.map(point => point.value).join() === "24,31,36,44,42,53,61,72";
+      if (original) return null;
+      if (draft.theme === "dark") return { ...draft, theme: "light", backgroundColor: "#ffffff" };
+    }
     // Opening a template auto-saves it. Replace only untouched v1 portfolio previews.
     if (templateId === "stock-portfolio" && !draft.tokens && draft.dashboardTitle === "Investment overview" &&
       draft.primaryValue === 84320.18 && draft.secondaryValue === 15280.40 && draft.growth === 11.28 &&

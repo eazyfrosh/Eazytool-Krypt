@@ -113,12 +113,27 @@ const rawDashboardTemplates: DashboardTemplate[] = [
       .map(field => field.key === "growth" ? { ...field, step: .01 } : field),
   },
   {
-    id: "business-revenue", name: "Business Revenue", appName: "Aperture Metrics", category: "Business analytics",
-    description: "Monitor demo revenue, growth, customers and channel performance.", devices: ["desktop"], version: 1,
-    supportedThemes: ["dark", "light"], navigation: ["Overview", "Revenue", "Customers", "Reports"], primaryLabel: "Total revenue",
-    metrics: [{ label: "Net revenue", factor: .78, format: "currency" }, { label: "Customers", factor: .024, format: "number" }, { label: "Growth", factor: .0001, format: "percent" }],
-    items: [{ name: "Direct sales", symbol: "DS", value: 84200, change: 12.4, color: "#a78bfa" }, { name: "Partners", symbol: "PT", value: 42100, change: 8.2, color: "#22d3ee" }, { name: "Marketplace", symbol: "MP", value: 28400, change: 4.7, color: "#f472b6" }],
-    defaultConfig: config("Revenue command center", 284680, 14820, 18.6, "#a78bfa", "#0c0914", [24, 31, 36, 44, 42, 53, 61, 72]), editableFields: fields,
+    id: "business-revenue", name: "Business Revenue", appName: "Coinbase", category: "Business analytics",
+    description: "Explore a demo crypto balance, asset prices, trades and portfolio allocation.", devices: ["mobile"], version: 2,
+    supportedThemes: ["light"], navigation: ["Home", "Prices", "Buy / sell", "My assets", "More"], primaryLabel: "Your balance",
+    metrics: [],
+    items: [
+      { name: "Bitcoin", symbol: "BTC", value: 63180.24, change: 1.24, color: "#fb9216", holding: 9350.68 },
+      { name: "Ethereum", symbol: "ETH", value: 1904.08, change: 2.38, color: "#627eea", holding: 4569.79 },
+      { name: "Tether", symbol: "USDT", value: 1, change: .01, color: "#16a581", holding: 0 },
+      { name: "BNB", symbol: "BNB", value: 412.55, change: -.42, color: "#f5ba30", holding: 0 },
+      { name: "Solana", symbol: "SOL", value: 77.86, change: 2.88, color: "#000000", holding: 1417.05 },
+      { name: "XRP", symbol: "XRP", value: .5218, change: .94, color: "#23292f", holding: 0 },
+      { name: "Dogecoin", symbol: "DOGE", value: .1234, change: -.61, color: "#c4a633", holding: 123.40 },
+      { name: "Cardano", symbol: "ADA", value: .3841, change: 1.11, color: "#0033ad", holding: 0 },
+      { name: "Chainlink", symbol: "LINK", value: 8.59, change: 3.36, color: "#295ada", holding: 0 },
+      { name: "Litecoin", symbol: "LTC", value: 47.22, change: -.74, color: "#345d9d", holding: 0 },
+      { name: "USD Coin", symbol: "USDC", value: 1, change: 0, color: "#0856cb", holding: 500 },
+    ],
+    defaultConfig: { ...config("Your balance", 15960.69, 342.18, 2.19, "#0052ff", "#ffffff",
+      [16,13,21,11,26,20,30,24,36,29,41,39,49,44,54,59]), profileName: "Alex Kim", theme: "light" },
+    editableFields: fields.filter(({ key }) => !["dateRange", "chartStyle", "compact"].includes(key))
+      .map(field => field.key === "growth" ? { ...field, step: .01 } : field),
   },
   {
     id: "ecommerce", name: "E-commerce", appName: "Marble Commerce", category: "E-commerce",
@@ -157,7 +172,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
 export const dashboardTemplates: DashboardTemplate[] = rawDashboardTemplates.map((template) => ({
   ...template,
   devices: ["mobile"],
-  navigation: template.id === "stock-portfolio" ? template.navigation : ["Dashboard", "Activity", "Profile", "Settings"],
+  navigation: ["stock-portfolio", "business-revenue"].includes(template.id) ? template.navigation : ["Dashboard", "Activity", "Profile", "Settings"],
 }));
 
 export const dashboardTemplateMap = new Map(dashboardTemplates.map((template) => [template.id, template]));

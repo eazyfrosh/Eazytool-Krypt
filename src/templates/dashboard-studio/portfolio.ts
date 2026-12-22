@@ -12,7 +12,7 @@ export function tokenValues(item: DashboardItem, config: DashboardConfig): Token
   return config.tokens?.[item.symbol] ?? {
     price: item.value,
     change: item.change,
-    ...(positions[item.symbol] ?? { units: 0, delta: 0 }),
+    ...(item.holding !== undefined ? { units: item.holding / item.value, delta: 0 } : positions[item.symbol] ?? { units: 0, delta: 0 }),
   };
 }
 
@@ -25,6 +25,6 @@ export function editToken(current: TokenValues, field: TokenTarget["field"], val
 export function portfolioItems(items: DashboardItem[], config: DashboardConfig) {
   return items.map(item => {
     const { units, price, change, delta } = tokenValues(item, config);
-    return { ...item, units, delta, value: price, change, held: !!positions[item.symbol] || units > 0 };
+    return { ...item, units, delta, value: price, change, held: (item.holding === undefined && !!positions[item.symbol]) || units > 0 };
   });
 }

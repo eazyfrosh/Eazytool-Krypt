@@ -21,7 +21,7 @@ export function EditorPanel({ template, config, selectedField, onSelectField, on
       <div className="space-y-5 p-5">
         <div className="rounded-2xl border border-violet-400/15 bg-violet-500/[.07] p-3 text-xs leading-relaxed text-violet-100/60"><span className="font-semibold text-violet-200">{selectedControl ? `Editing ${selectedControl.label}.` : "Choose an item."}</span> Changes appear instantly. The simulation label is protected.</div>
         {selectedControl ? <><FieldControl field={selectedControl} config={config} onChange={onChange} /><button onClick={() => onSelectField(null)} className="w-full rounded-xl bg-white/5 py-2.5 text-xs text-white/55">Show all fields</button></> : <div className="grid grid-cols-2 gap-2">{template.editableFields.map((field) => <button key={field.key} onClick={() => onSelectField(field.key)} className="rounded-xl border border-white/10 bg-white/[.03] p-3 text-left text-xs text-white/65 transition hover:border-violet-400/50 hover:text-white">{field.label}</button>)}</div>}
-        {!selectedControl && template.id === "stock-portfolio" && <section>
+        {!selectedControl && ["stock-portfolio", "business-revenue"].includes(template.id) && <section>
           <h3 className="mb-2 text-sm text-white/70">Token values</h3>
           <div className="grid grid-cols-3 gap-2">
             {template.items.map(({ symbol }) => <button key={symbol}

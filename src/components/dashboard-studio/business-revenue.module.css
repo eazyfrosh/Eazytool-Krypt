@@ -1,0 +1,123 @@
+.app,.thumbnail {
+  --blue:#0052ff;
+  --grey:#5b6375;
+  --muted:#8992a5;
+  --soft:#f5f6f8;
+  --line:#e9ecf1;
+  --trend:#008e48;
+  color-scheme:light;
+  color:#0a0b0d;
+  background:white;
+  font:500 14px/1.25 "Inter Variable",sans-serif;
+  letter-spacing:-.018em;
+  overflow:hidden;
+  height:100%;
+}
+.app {container-type:size; position:relative;display:flex;flex-direction:column}
+.app [data-down=true]{--trend:#f52230}
+.app button {cursor:pointer;min-width:0;letter-spacing:inherit}
+.app button:active {opacity:.66}
+.app [data-editable=true]{outline:1px dashed var(--blue);outline-offset:1px;border-radius:5px}
+.app svg {flex:none}
+.status,.app header,.app h2,.change,.actions,.periods,.row,.filters,.search,.legend,.legend button,.switch,.picker,.choice,.menu button,.app nav,.thumbnail div {display:flex;align-items:center}
+.status {flex:none;height:39px;padding:7px 7.7% 0;gap:8px}
+.status svg:first-child {margin-left:auto}
+.app header {flex:none;height:41px;padding:0 4.5%}
+.app header button,.actions span,.menu span,.app nav span,.keys button,.avatar,.coin {display:grid;place-items:center}
+.app header button {width:45px;height:40px}
+.app header svg,.actions svg {width:19px;height:19px;stroke-width:2.2}
+.app header .avatar,.avatar {border-radius:50%;background:linear-gradient(135deg,var(--blue),#00c0ff);width:36px;height:36px;color:white;font-weight:780;margin-right:auto}
+.scroll {flex:1;min-height:0;overflow:auto;scrollbar-width:none;padding:12px 5.1% 18px;overscroll-behavior:contain}
+.summary {color:var(--grey);padding-left:2px}
+.balance,.thumbnail strong {display:block;color:#0a0b0d;font-weight:795;letter-spacing:-.045em!important;line-height:1.14;margin:0 0 6px;overflow-wrap:anywhere}
+.change {color:var(--muted);gap:6px;flex-wrap:wrap;font-weight:570}
+.change button:first-child,.spark,.cost div,.chart,.thumbnail b {color:var(--trend)}
+.change small {font-size:9px;vertical-align:2px;margin-right:2px}
+.chart {display:block;width:111.36%;margin:clamp(18px,4cqh,32px) -5.68% clamp(32px,8.7cqh,70px);height:clamp(45px,7.5cqh,62px)}
+.periods button {flex:1;color:var(--grey);font-size:12px;font-weight:710;height:29px;border-radius:8px}
+.periods button[aria-pressed=true]{color:var(--blue);background:var(--soft)}
+.actions {justify-content:space-between;margin:18px -2% 30px}
+.actions button {flex:1;font-size:12px}
+.actions span,.menu span {color:var(--blue);background:var(--soft);border-radius:50%;width:50px;height:50px;margin:0 auto 7px}
+.app h2 {font-size:19px;letter-spacing:-.03em;font-weight:620;justify-content:space-between;margin-bottom:6px}
+.app h2 button {color:var(--blue);font-size:13px;font-weight:500}
+.row {min-height:61px;position:relative;gap:4%;padding:4px 0;font-size:15px}
+.row[data-prices=true] {min-height:55px;font-size:14px}
+.row small {font-size:12px;text-align:center;color:var(--muted);width:5%}
+.hit {position:absolute;inset:0;width:100%}
+.coin {width:38px;aspect-ratio:1;flex:none;border-radius:50%;color:white;font-weight:800}
+.coin svg {width:68%}
+.coin b {font-size:20px;line-height:1.26;border-inline:2px solid white;border-radius:50%;width:76%;text-align:center}
+[data-prices=true] .coin {width:34px}
+.name {flex:1;min-width:0;overflow-wrap:anywhere}
+.name div,.cost div,.menu small {font-size:12.5px;font-weight:430;display:block;margin-top:2px}
+.name div,.menu small {color:var(--grey)}
+.cost {text-align:right;max-width:40%;overflow-wrap:anywhere}
+.cost div {font-weight:570}
+.spark {width:16%;height:19px}
+[data-prices=true] .spark {width:17%}
+.search,.filters {margin-inline:-2px}
+.search {background:var(--soft);color:var(--grey);height:42px;border-radius:14px;padding:0 14px;gap:10px;margin-top:2px}
+.search input {min-width:0;flex:1;font-size:15px;font-weight:420;outline:none}
+.search:focus-within {outline:1px solid var(--blue)}
+.filters {overflow:auto;scrollbar-width:none;margin:13px -5.68% 4px -.6%;gap:7px;padding-right:10px}
+.filters button {flex:none;font-size:13px;padding:8px 15px;border:1px solid var(--line);border-radius:25px;color:var(--grey);font-weight:610;line-height:15px}
+.filters button[aria-pressed=true]{background:#0a0b0d;border-color:#0a0b0d;color:white;font-weight:760}
+.bar {display:flex;gap:2px;border-radius:10px;overflow:hidden;height:11px;margin:18px 0 15px}
+.legend {flex-wrap:wrap;gap:13px 6%;font-size:12.5px;color:var(--grey);margin-bottom:29px}
+.legend button {gap:8px}
+.legend strong {color:#111;font-weight:600}
+.legend i {width:10px;height:10px;border-radius:3px}
+.trade {color:var(--grey);text-align:center;font-weight:420;padding:0 4px}
+.switch {padding:4px;background:var(--soft);border-radius:12px;margin:13px auto clamp(10px,3.4cqh,28px);width:76%;height:44px}
+.switch button {flex:1;height:100%;border-radius:9px;font-weight:650}
+.switch button[aria-pressed=true]{background:white;color:#111;box-shadow:0 1px 5px #0001}
+.amount {color:#0a0b0d;font-weight:800;letter-spacing:-.04em;line-height:1.15;margin-bottom:6px}
+.trade .picker {background:var(--soft);gap:8px;font-weight:540;color:#111;border-radius:24px;margin:18px auto 14px;padding:8px 14px}
+.picker .coin {width:22px;font-size:11px}
+.picker .coin b {font-size:12px}
+.keys {display:grid;grid-template-columns:repeat(3,1fr);padding:0 2.5%;margin-bottom:10px}
+.keys button {font-size:25px;color:#0a0b0d;height:clamp(42px,7.1cqh,59px);font-weight:530}
+.primary,.secondary {width:100%;height:51px;background:var(--blue);color:white;border-radius:28px;font-size:16px;font-weight:760}
+.secondary {background:var(--soft);color:#111;margin-top:8px}
+.choice {width:100%;gap:12px;padding:6px}
+.menu {margin-top:5px}
+.menu button {min-height:68px;text-align:left;gap:15px;width:100%;font-size:15px}
+.menu span {width:38px;height:38px;margin:0}
+.menu span svg {width:17px}
+.menu button>svg {width:14px;color:var(--muted);margin-left:auto}
+.app nav {border-top:1px solid var(--line);padding:clamp(9px,2.6cqh,21px) 4% 5px;align-items:start;flex:none}
+.app nav button {flex:1;font-weight:620;color:var(--muted);font-size:11px}
+.app nav button[aria-current=page]{color:var(--blue)}
+.app nav span {margin:auto auto 4px}
+.app nav svg {width:21px;height:21px}
+.app nav button:nth-child(3){flex:1.4}
+.app nav button:nth-child(3) span {width:49px;height:49px;background:var(--blue);border-radius:50%;color:white;box-shadow:0 5px 16px #0052ff60;margin-bottom:0}
+.app nav button:nth-child(3) svg {stroke-width:3}
+.app nav button:last-child:not([aria-current]) svg {color:black}
+.app footer {text-align:center;font-size:8px;letter-spacing:.09em;font-weight:650;color:var(--grey);padding-bottom:max(7px,env(safe-area-inset-bottom))}
+.overlay {position:absolute;inset:0 0 24px;display:flex;align-items:end;background:#11182750}
+.overlay>div {background:white;border-radius:24px 24px 0 0;padding:24px;width:100%;max-height:75%;overflow:auto;line-height:1.6}
+.overlay p,.scroll p {margin:12px 0;color:var(--grey)}
+.thumbnail {padding:16px;font-size:12px}
+.thumbnail strong {font-size:27px}
+.thumbnail .avatar {margin-bottom:10px}
+.thumbnail .chart {margin:12px 0;width:100%;height:55px}
+.thumbnail div {gap:8px;margin-top:10px}
+.thumbnail div b {margin-left:auto}
+@media(min-width:1024px){.app footer{padding-bottom:17px}}
+@container(max-width:350px){
+  .row,.row[data-prices=true] {gap:2.6%;font-size:13px}
+  .name div,.cost div {font-size:11px}
+  .app nav {padding-inline:2%}
+  .app nav button {font-size:10px}
+  .legend {gap:10px 4%}
+  .legend button {gap:5px}
+}
+@container(max-height:690px){
+  .switch {margin:0 auto 6px}
+  .trade .picker {margin:6px auto}
+  .trade .amount {font-size:min(9cqh,10cqw)!important}
+  .keys button {height:7.4cqh;min-height:35px}
+  .trade .primary {height:42px}
+}

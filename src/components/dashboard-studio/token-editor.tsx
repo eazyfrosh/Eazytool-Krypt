@@ -43,7 +43,7 @@ export function TokenEditor({ target, item, config, onSelect, onApply, onClose }
       <button type="button" aria-label="Cancel token edit" className="grid size-9 place-items-center" onClick={onClose}><X size={18}/></button>
     </div>
     <div className="mb-4 flex flex-wrap gap-1.5">
-      {(Object.keys(labels) as TokenTarget["field"][]).map(key =>
+      {(Object.keys(labels) as TokenTarget["field"][]).filter(key => item.holding === undefined || key !== "delta").map(key =>
         <button type="button" key={key} aria-pressed={field === key} onClick={() => onSelect({ symbol, field: key })}
           className="rounded-full bg-white/5 px-3 py-2 aria-pressed:bg-violet-400 aria-pressed:text-black">
           <span className="text-xs font-medium">{labels[key]}</span>

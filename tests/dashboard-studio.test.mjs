@@ -9,6 +9,23 @@ const rendererPath = new URL("../src/components/dashboard-studio/dashboard-rende
 const storagePath = new URL("../src/services/dashboard-studio/storage.ts", import.meta.url);
 const globalsPath = new URL("../src/app/globals.css", import.meta.url);
 
+test("business revenue has its own holdings, prices and portfolio totals", async () => {
+  const { getDashboardTemplate } = await import("../src/templates/dashboard-studio/registry.ts");
+  const template = getDashboardTemplate("business-revenue");
+  assert.deepEqual(template.navigation, ["Home", "Prices", "Buy / sell", "My assets", "More"]);
+  const config = dashboardConfigSchema.parse(template.defaultConfig);
+  const assets = portfolioItems(template.items, config);
+  assert.equal(assets.filter(asset => asset.held).length, 5);
+  assert.equal(assets.find(asset => asset.symbol === "USDT").units, 0);
+  const total = assets.reduce((sum, asset) => sum + asset.units * asset.value, 0);
+  // The sample headline is editable independently of the five holdings.
+  assert.equal(total.toFixed(2), "15960.92");
+  assert.equal(config.primaryValue, 15960.69);
+  const btc = template.items[0];
+  const tokens = { BTC: editToken(tokenValues(btc, config), "units", 2) };
+  assert.equal(portfolioItems(template.items, { ...config, tokens })[0].units, 2);
+});
+
 test("registry contains ten unique dashboard templates", async () => {
   const source = await readFile(registryPath, "utf8");
   const ids = [...source.matchAll(/\bid: "([a-z-]+)", name:/g)].map((match) => match[1]);

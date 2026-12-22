@@ -6,6 +6,7 @@ import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BadgeDollarSign, Ba
 import { motion } from "framer-motion";
 import { PaymentsProfile, paymentInitials } from "./payments-profile";
 import { StockPortfolio, StockThumbnail } from "./stock-portfolio";
+import { BusinessRevenue, RevenueThumbnail } from "./business-revenue";
 import type { DashboardConfig, DashboardMetric, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
 
 type EditableKey = EditableField["key"];
@@ -102,6 +103,9 @@ function PaymentsNavigation({ active, initials, onSelect }: {
 export function DashboardRenderer({ template, config, editMode = false, onEditField }: RendererProps) {
   const [active, setActive] = useState<AppScreen>("Dashboard");
   const [actionPage, setActionPage] = useState<string | null>(null);
+  if (template.id === "business-revenue") {
+    return <BusinessRevenue template={template} config={config} editMode={editMode} onEditField={onEditField} />;
+  }
   if (template.id === "stock-portfolio") {
     return <StockPortfolio template={template} config={config} editMode={editMode} onEditField={onEditField} />;
   }
@@ -340,6 +344,7 @@ function actionMeta(title: string, template: DashboardTemplate, config: Dashboar
 
 export function DashboardThumbnail({ template }: { template: DashboardTemplate }) {
   const config = template.defaultConfig;
+  if (template.id === "business-revenue") return <RevenueThumbnail template={template} />;
   if (template.id === "stock-portfolio") return <StockThumbnail template={template} />;
   if (template.id === "crypto-wallet") return <div className="h-full bg-black p-4 text-white"><div className="flex items-center justify-between"><span className="grid size-8 place-items-center rounded-full bg-[#1c1c1f]"><WalletCards className="size-3.5" /></span><div className="flex gap-2"><span className="grid size-8 place-items-center rounded-full bg-[#1c1c1f]"><Search className="size-3.5" /></span><span className="grid size-8 place-items-center rounded-full bg-[#ff4e57]"><UserRound className="size-3.5" /></span></div></div><p className="mt-5 text-[10px] font-semibold">Cash balance</p><p className="mt-1 text-[32px] font-bold leading-none tracking-tight">{formatDashboardValue(config.primaryValue, config.currency)}</p><div className="mt-5 grid grid-cols-2 gap-2"><span className="rounded-full bg-[#1c1c1f] py-2 text-center text-[8px] font-semibold">Add money</span><span className="rounded-full bg-[#1c1c1f] py-2 text-center text-[8px] font-semibold">Withdraw</span></div><div className="mt-3 flex items-center gap-2 rounded-xl bg-[#171719] p-3"><span className="h-6 w-4 rounded border border-[#00e676]" /><span className="text-[8px] font-semibold">Orbit Green</span><span className="ml-auto text-[7px]">Earn status</span></div><p className="mt-4 text-[13px] font-bold">More for you</p><div className="mt-2 rounded-xl bg-[#171719] p-3"><p className="text-[7px]">Orbit Mobile</p><p className="mt-1 max-w-36 text-[15px] font-bold leading-tight">Unlimited data for $40/month</p><div className="mt-3 grid h-14 place-items-center rounded-lg bg-[#202023]"><Smartphone className="size-8 text-[#7566a6]" /></div></div></div>;
   if (template.id === "digital-banking") return <div className="h-full bg-[#f3f6fa] p-4 text-[#252a30]"><div className="flex items-center justify-between"><div className="flex items-center gap-2"><span className="grid size-8 place-items-center rounded-full bg-white shadow-sm"><PayPalMark /></span><span className="text-[10px] font-semibold">Hello, Alex</span></div><div className="flex gap-1"><span className="size-7 rounded-full bg-white" /><span className="size-7 rounded-full bg-white" /></div></div><div className="relative mt-3 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0878e8] to-[#06479b] p-4 text-white"><span className="absolute -right-8 -top-10 size-24 rounded-full bg-white/10" /><p className="text-[8px] font-semibold">Juniper balance</p><p className="mt-1 text-xl font-bold">{formatDashboardValue(config.primaryValue, config.currency)}</p><div className="mt-3 flex gap-2"><span className="rounded-full bg-white/15 px-3 py-1.5 text-[7px]">＋ Add money</span><span className="rounded-full bg-white/15 px-3 py-1.5 text-[7px]">↕ Transfer</span></div></div><div className="mt-3 grid grid-cols-4 gap-2">{["Send", "Request", "Bank", "Add"].map((label) => <div key={label} className="text-center"><span className="mx-auto block size-7 rounded-full bg-[#e1effc]" /><span className="mt-1 block text-[6px]">{label}</span></div>)}</div><div className="mt-3 rounded-xl bg-white p-3"><p className="text-[9px] font-semibold">Recent activity</p>{["Streambox", "Emma Carter", "City Ride"].map((name, index) => <div key={name} className="mt-2 flex items-center gap-2"><span className="size-6 rounded-full" style={{ background: ["#e50922", "#6754d8", "#090909"][index] }} /><span className="text-[7px] font-medium">{name}</span><span className="ml-auto text-[7px] font-semibold">{index === 1 ? "+$50.00" : index === 0 ? "−$15.99" : "−$23.40"}</span></div>)}</div></div>;
