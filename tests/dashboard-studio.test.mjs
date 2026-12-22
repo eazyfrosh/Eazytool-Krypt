@@ -40,11 +40,12 @@ test("ecommerce wallet starts with matching monthly totals and preserves edited 
   assert.equal(dashboardConfigSchema.safeParse({ ...config, dailyCash: -1 }).success, false);
 });
 
-test("registry contains ten unique dashboard templates", async () => {
+test("registry contains seven unique dashboard templates", async () => {
   const source = await readFile(registryPath, "utf8");
   const ids = [...source.matchAll(/\bid: "([a-z-]+)", name:/g)].map((match) => match[1]);
-  assert.equal(ids.length, 10);
-  assert.equal(new Set(ids).size, 10);
+  assert.equal(ids.length, 7);
+  assert.equal(new Set(ids).size, 7);
+  for (const name of ["CashApp", "PayPal", "Venmo", "Chase Bank", "Phantom Wallet", "CoinBase Wallet", "Apple Pay"]) assert.match(source, new RegExp(`name: "${name.replace(" ", "\\s+")}"`));
 });
 
 test("rendered dashboards omit simulation and no-real-funds disclosures", async () => {

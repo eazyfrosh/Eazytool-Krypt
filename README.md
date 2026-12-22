@@ -6,7 +6,7 @@ Every financial interface is clearly labeled as a simulation. The application do
 
 ## Features
 
-- Ten complete mobile app templates
+- Seven complete mobile app templates
 - Dashboard, Activity, Profile and Settings screens in every app
 - Reference-inspired light Money experience for the crypto wallet
 - Tap-to-edit preview controls with a focused editing sheet

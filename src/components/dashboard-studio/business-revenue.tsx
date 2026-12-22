@@ -61,7 +61,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
     "data-editable":editMode, onClick:editMode ? ()=>onEditField?.(target) : fallback,
   });
   const menu = [
-    {icon:CreditCard, name:"Coinbase Card", note:"Spend crypto, earn rewards", body:"Virtual demo card •••• 4242 · Spending is disabled in this preview."},
+    {icon:CreditCard, name:"CoinBase Wallet", note:"Spend crypto, earn rewards", body:"Virtual demo card •••• 4242 · Spending is disabled in this preview."},
     {icon:Star, name:"Rewards", note:"Earn up to 5.1% APY on USDC", body:"Sample yearly rewards on your USD Coin balance · "+money((holdings.find(a=>a.symbol==="USDC")?.units ?? 0)*.051)},
     {icon:Shield, name:"Security", note:"2FA, passkeys, vault", body:"Two-factor authentication · On. Passkeys and vault access are unavailable in this simulation."},
     {icon:UserRound, name:"Profile & settings", note:"Payment methods, limits", body:""},

@@ -64,7 +64,7 @@ function config(
 
 const rawDashboardTemplates: DashboardTemplate[] = [
   {
-    id: "crypto-wallet", name: "Crypto Wallet", appName: "Orbit Money", category: "Cryptocurrency", isNew: true,
+    id: "crypto-wallet", name: "CashApp", appName: "CashApp", category: "Cryptocurrency", isNew: true,
     description: "Track a fictional digital-asset portfolio, allocation and market activity.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Home", "Assets", "Market", "Activity"], primaryLabel: "Portfolio balance",
     metrics: [{ label: "24h return", factor: .024, format: "currency" }, { label: "Assets", factor: .00017, format: "number" }, { label: "Allocation", factor: .00082, format: "percent" }],
@@ -72,7 +72,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     defaultConfig: { ...config("Cash balance", 5000, 5, 4.5, "#ff4e57", "#000000", [42, 47, 45, 52, 56, 54, 63, 68]), theme: "dark", profileName: "Riley Foster" }, editableFields: fields,
   },
   {
-    id: "digital-banking", name: "Digital Banking", appName: "Paypal Bank", category: "Banking",
+    id: "digital-banking", name: "PayPal", appName: "PayPal", category: "Banking",
     description: "Explore demo accounts, spending insights, savings goals and expenses.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Overview", "Spend", "Goals", "Cards"], primaryLabel: "Available balance",
     metrics: [{ label: "Spent this month", factor: .22, format: "currency" }, { label: "Saved", factor: .09, format: "currency" }, { label: "Budget used", factor: .0016, format: "percent" }],
@@ -80,7 +80,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     defaultConfig: { ...config("Hello", 1842.50, 3500, 4.8, "#0878e8", "#f3f6fa", [68, 54, 61, 47, 58, 44, 51, 39]), theme: "light", profileName: "Alex Carter" }, editableFields: fields,
   },
   {
-    id: "digital-payments", name: "Digital Payments", appName: "Pico Pay", category: "Digital payments", isNew: true,
+    id: "digital-payments", name: "Venmo", appName: "Venmo", category: "Digital payments", isNew: true,
     description: "A playful wallet with payment activity and category insights.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Wallet", "Pay", "Activity", "Profile"], primaryLabel: "Wallet balance",
     metrics: [{ label: "This week", factor: .14, format: "currency" }, { label: "Cashback", factor: .008, format: "currency" }, { label: "Payments", factor: .006, format: "number" }],
@@ -88,7 +88,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     defaultConfig: { ...config("Social payments", 0, 25, 12.4, "#0798f4", "#f5f5f7", [18, 25, 22, 34, 28, 41, 38, 49]), theme: "light", profileName: "Jordan Pays" }, editableFields: fields,
   },
   {
-    id: "crypto-exchange", name: "Crypto Exchange", appName: "Chase Bank Financial", category: "Trading",
+    id: "crypto-exchange", name: "Chase Bank", appName: "Chase Bank", category: "Trading",
     description: "Explore fictional accounts, transfers, planning, benefits and financial tools.", devices: ["mobile"], version: 1,
     supportedThemes: ["light"], navigation: ["Accounts", "Transfer", "Plan", "Benefits", "Menu"], primaryLabel: "Available balance",
     metrics: [{ label: "Day P&L", factor: .031, format: "currency" }, { label: "Open orders", factor: .00008, format: "number" }, { label: "Buying power", factor: .42, format: "currency" }],
@@ -96,7 +96,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     defaultConfig: { ...config("Accounts", 4820.55, 12300, 6.75, "#0876c9", "#f4f6f8", [38, 43, 39, 52, 49, 58, 54, 66]), theme: "light", profileName: "Eazy Jordan" }, editableFields: fields,
   },
   {
-    id: "stock-portfolio", name: "Stock Portfolio", appName: "Northstar", category: "Trading",
+    id: "stock-portfolio", name: "Phantom Wallet", appName: "Phantom Wallet", category: "Trading",
     description: "Explore a simulated token portfolio, swaps, predictions and market rankings.", devices: ["mobile"], version: 2,
     supportedThemes: ["dark"], navigation: ["Home", "Trade", "Predict", "Explore"], primaryLabel: "Portfolio value",
     metrics: [],
@@ -113,7 +113,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
       .map(field => field.key === "growth" ? { ...field, step: .01 } : field),
   },
   {
-    id: "business-revenue", name: "Business Revenue", appName: "Coinbase", category: "Business analytics",
+    id: "business-revenue", name: "CoinBase Wallet", appName: "CoinBase Wallet", category: "Business analytics",
     description: "Explore a demo crypto balance, asset prices, trades and portfolio allocation.", devices: ["mobile"], version: 2,
     supportedThemes: ["light"], navigation: ["Home", "Prices", "Buy / sell", "My assets", "More"], primaryLabel: "Your balance",
     metrics: [],
@@ -136,7 +136,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
       .map(field => field.key === "growth" ? { ...field, step: .01 } : field),
   },
   {
-    id: "ecommerce", name: "E-commerce", appName: "Wallet", category: "E-commerce",
+    id: "ecommerce", name: "Apple Pay", appName: "Apple Pay", category: "E-commerce",
     description: "Explore card balances, spending categories, Daily Cash and recent purchases.", devices: ["mobile"], version: 2,
     supportedThemes: ["light"], navigation: ["Wallet", "Card Balance", "Spending", "Daily Cash", "Transactions"], primaryLabel: "Card Balance",
     metrics: [],
@@ -160,30 +160,6 @@ const rawDashboardTemplates: DashboardTemplate[] = [
       { key: "growth", type: "number", label: "APR (%)", min: 0, max: 500 },
       ...fields.filter(field => ["currency", "accentColor", "backgroundColor"].includes(field.key)),
     ],
-  },
-  {
-    id: "social-media", name: "Social Media", appName: "Pulse Social", category: "Social media",
-    description: "Explore follower growth, engagement, audience and post analytics.", devices: ["mobile", "desktop"], version: 1,
-    supportedThemes: ["dark", "light"], navigation: ["Overview", "Content", "Audience", "Inbox"], primaryLabel: "Total followers",
-    metrics: [{ label: "Engagement", factor: .000047, format: "percent" }, { label: "Reach", factor: 2.8, format: "number" }, { label: "Posts", factor: .00074, format: "number" }],
-    items: [{ name: "Studio reveal", symbol: "01", value: 48200, change: 18.1, color: "#e879f9" }, { name: "Behind scenes", symbol: "02", value: 31900, change: 12.5, color: "#38bdf8" }, { name: "Weekly notes", symbol: "03", value: 18600, change: 8.2, color: "#a3e635" }],
-    defaultConfig: config("Social pulse", 128400, 358420, 14.2, "#e879f9", "#130817", [34, 38, 44, 50, 48, 59, 67, 76]), editableFields: fields,
-  },
-  {
-    id: "creator-analytics", name: "Creator Analytics", appName: "Frameflow", category: "Creator analytics", isNew: true,
-    description: "Track fictional views, subscriber growth, watch time and content.", devices: ["desktop"], version: 1,
-    supportedThemes: ["dark", "light"], navigation: ["Overview", "Content", "Audience", "Earnings"], primaryLabel: "Total views",
-    metrics: [{ label: "Watch hours", factor: .18, format: "number" }, { label: "Subscribers", factor: .044, format: "number" }, { label: "Demo earnings", factor: .0064, format: "currency" }],
-    items: [{ name: "Designing with light", symbol: "12:40", value: 98400, change: 22.1, color: "#f43f5e" }, { name: "My tiny studio", symbol: "08:14", value: 76200, change: 18.4, color: "#8b5cf6" }, { name: "Color study #4", symbol: "05:08", value: 58400, change: 9.8, color: "#06b6d4" }],
-    defaultConfig: config("Channel performance", 842600, 4280, 28.4, "#f43f5e", "#14080b", [26, 35, 32, 48, 53, 61, 69, 82]), editableFields: fields,
-  },
-  {
-    id: "subscription-analytics", name: "Subscription Analytics", appName: "Sustain HQ", category: "Business analytics",
-    description: "Model MRR, active subscribers, churn and revenue forecasts.", devices: ["desktop"], version: 1,
-    supportedThemes: ["dark", "light"], navigation: ["Overview", "Subscriptions", "Retention", "Forecast"], primaryLabel: "Monthly recurring revenue",
-    metrics: [{ label: "Annual run rate", factor: 12, format: "currency" }, { label: "Subscribers", factor: .028, format: "number" }, { label: "Churn", factor: .000036, format: "percent" }],
-    items: [{ name: "Professional", symbol: "PRO", value: 68400, change: 9.4, color: "#14b8a6" }, { name: "Starter", symbol: "START", value: 28900, change: 5.8, color: "#3b82f6" }, { name: "Enterprise", symbol: "ENT", value: 24100, change: 14.2, color: "#f59e0b" }],
-    defaultConfig: config("Subscription health", 121400, 4682, 9.8, "#14b8a6", "#071311", [36, 41, 45, 49, 54, 58, 64, 71]), editableFields: fields,
   },
 ];
 

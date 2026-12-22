@@ -199,7 +199,7 @@ function Trade({ items, money, open, record, editToken }: { items: DashboardItem
     <dl className={s.quote}>
       <dt>Rate</dt><dd>1 {from.symbol} ≈ {rate} {to.symbol}</dd>
       <dt>Network fee</dt><dd>{money(fee, 3)}</dd>
-      <dt>Provider</dt><dd>Northstar Swaps</dd>
+      <dt>Provider</dt><dd>Phantom Wallet</dd>
     </dl>
     <button className={s.primary} disabled={!valid} onClick={review}>Review Order</button>
   </>;
