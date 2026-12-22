@@ -88,7 +88,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     defaultConfig: { ...config("Social payments", 0, 25, 12.4, "#0798f4", "#f5f5f7", [18, 25, 22, 34, 28, 41, 38, 49]), theme: "light", profileName: "Jordan Pays" }, editableFields: fields,
   },
   {
-    id: "crypto-exchange", name: "Crypto Exchange", appName: "Northstar Financial", category: "Trading",
+    id: "crypto-exchange", name: "Crypto Exchange", appName: "Chase Bank Financial", category: "Trading",
     description: "Explore fictional accounts, transfers, planning, benefits and financial tools.", devices: ["mobile"], version: 1,
     supportedThemes: ["light"], navigation: ["Accounts", "Transfer", "Plan", "Benefits", "Menu"], primaryLabel: "Available balance",
     metrics: [{ label: "Day P&L", factor: .031, format: "currency" }, { label: "Open orders", factor: .00008, format: "number" }, { label: "Buying power", factor: .42, format: "currency" }],
