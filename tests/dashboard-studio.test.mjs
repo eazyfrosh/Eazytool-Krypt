@@ -33,10 +33,10 @@ test("registry contains ten unique dashboard templates", async () => {
   assert.equal(new Set(ids).size, 10);
 });
 
-test("rendered dashboards carry a persistent simulation label", async () => {
+test("rendered dashboards omit simulation and no-real-funds disclosures", async () => {
   const source = await readFile(rendererPath, "utf8");
-  assert.match(source, /SIMULATION ONLY/);
-  assert.match(source, /NO REAL FUNDS/);
+  assert.doesNotMatch(source, /SIMULATION ONLY/);
+  assert.doesNotMatch(source, /NO REAL FUNDS/);
 });
 
 test("versioned local persistence validates drafts and saved configurations", async () => {
@@ -89,7 +89,7 @@ test("app actions navigate to contextual full screens", async () => {
   assert.match(renderer, /isAddCash/);
   assert.match(renderer, /isCashOut/);
   assert.match(renderer, /function actionMeta/);
-  assert.match(renderer, /SIMULATED TRANSACTION · NO REAL FUNDS/);
+  assert.doesNotMatch(renderer, /SIMULATED TRANSACTION · NO REAL FUNDS/);
 });
 
 test("digital banking uses a reference-inspired balance and activity experience", async () => {
@@ -145,7 +145,7 @@ test("stock portfolio opens a dedicated mobile simulation with four interactive 
   assert.match(renderer, /<StockPortfolio /);
   assert.match(renderer, /<StockThumbnail /);
   assert.match(registry, /navigation: \["Home", "Trade", "Predict", "Explore"\]/);
-  assert.match(portfolio, /SIMULATION ONLY · NO REAL FUNDS/);
+  assert.doesNotMatch(portfolio, /SIMULATION ONLY · NO REAL FUNDS/);
   assert.match(portfolio, /Search tokens/);
   assert.match(portfolio, /Reverse swap/);
   assert.match(portfolio, /Review Order/);

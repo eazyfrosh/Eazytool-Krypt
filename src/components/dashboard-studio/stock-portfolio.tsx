@@ -152,7 +152,6 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
         {sheet.action && <button className={s.primary} onClick={sheet.confirm}>{sheet.action}</button>}
       </section>
     </div>}
-    <div className={s.notice}>SIMULATION ONLY · NO REAL FUNDS</div>
   </div>;
 }
 

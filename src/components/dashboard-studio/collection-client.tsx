@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Grid3X3, Heart, Search, ShieldCheck, Sparkles, X } from "lucide-react";
+import { BookOpen, Grid3X3, Heart, Search, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { TemplateCard } from "./template-card";
 import { dashboardCategories, dashboardTemplates } from "@/templates/dashboard-studio/registry";
@@ -37,7 +37,6 @@ export function CollectionClient({ favoritesOnly = false }: CollectionClientProp
           <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-end"><div><p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.22em] text-violet-300"><Sparkles className="size-3.5" /> {dashboardTemplates.length} interactive templates</p><h1 className="max-w-4xl text-4xl font-semibold tracking-[-.045em] sm:text-5xl lg:text-6xl">{favoritesOnly ? "Your favorite dashboards" : "Explore interactive dashboards"}</h1><p className="mt-5 max-w-2xl text-base leading-relaxed text-white/50 sm:text-lg">Customize, experiment and discover how modern digital interfaces work—with fictional data in a safe simulation studio.</p></div><label className="flex h-12 items-center gap-3 rounded-2xl border border-white/10 bg-white/[.04] px-4 focus-within:border-violet-400/60"><Search className="size-4 text-white/35" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search dashboards" aria-label="Search dashboards" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-white/30" />{query && <button onClick={() => setQuery("")} aria-label="Clear search"><X className="size-4 text-white/40" /></button>}</label></div>
         </header>
 
-        <div className="mb-8 flex items-start gap-3 rounded-2xl border border-amber-300/15 bg-amber-300/[.06] p-4 text-sm text-amber-100/75"><ShieldCheck className="mt-0.5 size-5 shrink-0 text-amber-300" /><p><strong className="font-semibold text-amber-200">SIMULATION ONLY</strong> — For entertainment, education and UI demonstrations. No real accounts, funds or transactions.</p></div>
 
         <div className="mb-8 space-y-4 border-y border-white/10 py-5">
           <div className="flex items-center gap-2"><span className="rounded-full bg-white px-4 py-2 text-sm font-medium text-black">Mobile app templates</span><span className="text-xs text-white/35">Every template includes Dashboard, Activity, Profile and Settings.</span></div>

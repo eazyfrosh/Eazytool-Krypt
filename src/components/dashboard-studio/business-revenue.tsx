@@ -155,7 +155,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
           <Coin item={selected}/>{selected.name}<ChevronDown size={12}/></button>
         <div className={s.keys}>{keys.map(k=><button key={k} aria-label={k} onClick={()=>enter(k)}>{k==="delete"?<Delete strokeWidth={1.4} size={26}/>:k}</button>)}</div>
         <button className={s.primary} onClick={()=>open({title:mode+" preview",body:Number(amount)?
-          <><p>{money(Number(amount))} · {order}</p><p>Simulation only. No funds will move.</p></>:"Enter an amount above zero."})}>Preview {mode.toLowerCase()}</button>
+          <><p>{money(Number(amount))} · {order}</p></>:"Enter an amount above zero."})}>Preview {mode.toLowerCase()}</button>
       </div>}
       {tab===4 && <div className={s.menu}>{menu.map(({icon:Icon,name,note,body})=>
         <button key={name} onClick={body?()=>open({title:name,body}):profile}><span><Icon/></span><div>{name}<small>{note}</small></div><ChevronRight/></button>)}</div>}
@@ -165,7 +165,6 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
       return <button key={name} aria-label={name} aria-current={tab===i?"page":undefined} onClick={()=>i===2?trade("Buy"):go(i)}>
         <span><Icon/></span>{i!==2 && name}</button>;
     })}</nav>
-    <footer>SIMULATION ONLY · NO REAL FUNDS</footer>
     {sheet && <div className={s.overlay} onClick={()=>open(null)}><div role="dialog" aria-label={sheet.title} onClick={e=>e.stopPropagation()}>
       <h2>{sheet.title}<button aria-label="Close" onClick={()=>open(null)}><X/></button></h2>{sheet.body}
     </div></div>}
