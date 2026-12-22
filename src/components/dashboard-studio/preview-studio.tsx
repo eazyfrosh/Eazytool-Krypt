@@ -9,9 +9,8 @@ import { DashboardRenderer } from "./dashboard-renderer";
 import { EditorPanel } from "./editor-panel";
 import { useDashboardStudioStore } from "@/stores/dashboard-studio-store";
 import { localStudioStorage } from "@/services/dashboard-studio/storage";
-import type { DashboardTemplate, EditableField, SavedConfiguration } from "@/templates/dashboard-studio/types";
-
-type EditableKey = EditableField["key"];
+import { TokenEditor } from "./token-editor";
+import type { DashboardTemplate, EditTarget, SavedConfiguration } from "@/templates/dashboard-studio/types";
 
 export function PreviewStudio({ template }: { template: DashboardTemplate }) {
   const config = useDashboardStudioStore((state) => state.config);
@@ -25,7 +24,7 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
   const canRedo = useDashboardStudioStore((state) => state.future.length > 0);
   const [editing, setEditing] = useState(false);
   const [expanded, setExpanded] = useState(true);
-  const [selectedField, setSelectedField] = useState<EditableKey | null>(null);
+  const [selectedField, setSelectedField] = useState<EditTarget | "all" | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   const [saveName, setSaveName] = useState(`${template.name} concept`);
@@ -57,10 +56,16 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
     toast.success("Configuration saved", { description: `“${saved.name}” is available in Saved.` });
   }
 
-  function chooseField(field: EditableKey) {
+  function chooseField(field: EditTarget) {
     setSelectedField(field);
     setEditing(true);
   }
+
+  const portfolio = template.id === "stock-portfolio";
+  const token = selectedField && typeof selectedField === "object" ? selectedField : null;
+  const item = token && template.items.find(entry => entry.symbol === token.symbol);
+  const closeEditor = () => { setEditing(false); setSelectedField(null); };
+  const dismissToken = () => setSelectedField(null);
 
   return <div className="flex h-dvh flex-col overflow-hidden bg-[#07080c] text-white lg:block lg:h-auto lg:min-h-screen lg:overflow-visible">
     <header className={`sticky top-0 z-30 flex shrink-0 items-center justify-evenly gap-0.5 border-b border-white/10 bg-[#090a0f]/90 px-1 py-1.5 backdrop-blur-xl max-lg:[&>button]:flex-1 max-lg:[&>button]:justify-center max-lg:[&>button]:px-0 lg:min-h-16 lg:justify-start lg:gap-2 lg:px-5 lg:py-2 ${expanded ? "max-lg:hidden" : ""}`}>
@@ -72,11 +77,16 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
       <button aria-label={editing ? "Close editing tools" : "Edit"} onClick={() => { setEditing((value) => !value); setSelectedField(null); }} className={`flex h-9 items-center gap-2 rounded-xl px-3 text-sm ${editing ? "bg-violet-500 text-white" : "bg-white/[.06] text-white/70"}`}><Edit3 className="size-4" /><span className="hidden lg:inline">{editing ? "Tap to edit" : "Edit"}</span></button>
       <button aria-label="Save" onClick={() => setSaveOpen(true)} className="flex h-9 items-center gap-2 rounded-xl bg-white px-3 text-sm font-medium text-black"><Save className="size-4" /><span className="hidden lg:inline">Save</span></button>
       <button type="button" aria-label="Full screen" title="Full screen"
-        onClick={() => { setEditing(false); setExpanded(true); }}
+        onClick={() => { closeEditor(); setExpanded(true); }}
         className="grid size-9 place-items-center rounded-xl bg-white/[.08] lg:hidden">
         <Maximize2 className="size-4" />
       </button>
     </header>
+    {portfolio && editing && !selectedField && (
+      <button className="flex shrink-0 items-center justify-between bg-violet-500/15 px-4 py-2 lg:hidden" onClick={() => setSelectedField("all")}>
+        <span className="text-xs text-violet-100">Tap an outlined value</span><span className="text-xs font-semibold text-violet-300">All fields</span>
+      </button>
+    )}
 
     <div className="flex min-h-0 flex-1 lg:min-h-[calc(100vh-4rem)]">
       <section aria-label={template.name} className="relative min-w-0 flex-1 overflow-hidden lg:p-8">
@@ -90,7 +100,23 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
           </button>
         )}
       </section>
-      <AnimatePresence>{editing && <motion.div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40" initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 30, opacity: 0 }}><EditorPanel template={template} config={config} selectedField={selectedField} onSelectField={setSelectedField} onChange={(patch) => { if (!update(patch)) toast.error("That value is not valid"); }} onClose={() => { setEditing(false); setSelectedField(null); }} onReset={() => setConfirmReset(true)} /></motion.div>}</AnimatePresence>
+      <AnimatePresence>{editing && <motion.div
+        className={`max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 ${portfolio && !selectedField ? "max-lg:hidden" : ""}`}
+        initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 30, opacity: 0 }}>
+        {token && item ? (
+          <TokenEditor key={token.symbol + token.field} target={token} item={item} config={config}
+            onSelect={chooseField} onClose={dismissToken} onApply={tokens => {
+              if (update({ tokens })) dismissToken();
+              else toast.error("That value is not valid");
+            }} />
+        ) : (
+          <EditorPanel template={template} config={config}
+            selectedField={typeof selectedField === "string" && selectedField !== "all" ? selectedField : null}
+            onSelectField={key => setSelectedField(key ?? "all")}
+            onChange={patch => { if (!update(patch)) toast.error("That value is not valid"); }}
+            onClose={portfolio && selectedField ? dismissToken : closeEditor} onReset={() => setConfirmReset(true)} />
+        )}
+      </motion.div>}</AnimatePresence>
     </div>
 
     {confirmReset && <Modal title="Restore original dashboard?" description="Your current edits will be replaced. You can undo this change afterward." onClose={() => setConfirmReset(false)}><button onClick={() => setConfirmReset(false)} className="rounded-xl bg-white/5 py-2.5 text-sm">Cancel</button><button onClick={() => { reset(template.defaultConfig); setConfirmReset(false); toast.success("Dashboard reset"); }} className="rounded-xl bg-rose-500 py-2.5 text-sm font-medium">Reset dashboard</button></Modal>}

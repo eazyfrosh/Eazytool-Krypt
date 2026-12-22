@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { editToken, portfolioItems, tokenValues } from "../src/templates/dashboard-studio/portfolio.ts";
+import { dashboardConfigSchema } from "../src/schemas/dashboard-studio.ts";
 
 const registryPath = new URL("../src/templates/dashboard-studio/registry.ts", import.meta.url);
 const rendererPath = new URL("../src/components/dashboard-studio/dashboard-renderer.tsx", import.meta.url);
@@ -132,6 +134,39 @@ test("stock portfolio opens a dedicated mobile simulation with four interactive 
   assert.match(portfolio, /Review Order/);
   assert.match(portfolio, /Save demo pick/);
   assert.match(portfolio, /"Trending", "Gainers", "Losers", "New"/);
+});
+
+test("token edits link quantity, price and balance without changing other assets", () => {
+  const eth = { symbol: "ETH", value: 1894, change: 2.1 };
+  const sol = { symbol: "SOL", value: 77.42, change: 4.8 };
+  const original = tokenValues(eth, {});
+  const priced = editToken(original, "price", 2000.25);
+  const valued = editToken(priced, "balance", 4000.50);
+  assert.equal(valued.units, 2);
+  const changed = editToken(valued, "change", -8.75);
+  const config = { tokens: { ETH: editToken(changed, "delta", -10.50) } };
+  const [one, two] = portfolioItems([eth, sol], config);
+  assert.equal(one.value * one.units, 4000.50);
+  assert.equal(one.change, -8.75);
+  assert.equal(one.delta, -10.50);
+  assert.equal(two.units, .02504);
+  assert.equal(two.value, 77.42);
+  assert.equal(original.units, .00158);
+  assert.equal(eth.value, 1894);
+});
+
+test("draft validation retains token precision, supports old drafts and rejects invalid prices", () => {
+  const schema = dashboardConfigSchema.pick({ tokens: true });
+  const token = { units: .00000001, price: .00001934, change: -2.25, delta: -.001 };
+  const config = { tokens: { SOL: token } };
+  assert.deepEqual(schema.parse(JSON.parse(JSON.stringify(config))), config);
+  assert.deepEqual(schema.parse({}), {});
+  for (const patch of [{ price: 0 }, { units: -1 }, { price: Infinity }, { change: NaN }]) {
+    assert.equal(schema.safeParse({ tokens: { SOL: { ...token, ...patch } } }).success, false);
+  }
+  const hat = { symbol: "HAT", value: .0009, change: -6.2 };
+  assert.equal(portfolioItems([hat], {})[0].held, false);
+  assert.equal(portfolioItems([hat], { tokens: { HAT: token } })[0].held, true);
 });
 
 test("crypto exchange includes five mobile financial screens", async () => {

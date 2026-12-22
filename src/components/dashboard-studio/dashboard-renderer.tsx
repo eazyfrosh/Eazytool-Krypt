@@ -6,10 +6,10 @@ import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BadgeDollarSign, Ba
 import { motion } from "framer-motion";
 import { PaymentsProfile, paymentInitials } from "./payments-profile";
 import { StockPortfolio, StockThumbnail } from "./stock-portfolio";
-import type { DashboardConfig, DashboardMetric, DashboardTemplate, EditableField } from "@/templates/dashboard-studio/types";
+import type { DashboardConfig, DashboardMetric, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
 
 type EditableKey = EditableField["key"];
-type RendererProps = { template: DashboardTemplate; config: DashboardConfig; editMode?: boolean; onEditField?: (field: EditableKey) => void };
+type RendererProps = { template: DashboardTemplate; config: DashboardConfig; editMode?: boolean; onEditField?: (field: EditTarget) => void };
 
 export function formatDashboardValue(value: number, currency: DashboardConfig["currency"]) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency, notation: Math.abs(value) >= 1_000_000 ? "compact" : "standard", maximumFractionDigits: Math.abs(value) >= 10_000 ? 0 : 2 }).format(value);

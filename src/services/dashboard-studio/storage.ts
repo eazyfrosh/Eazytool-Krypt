@@ -40,7 +40,7 @@ export const localStudioStorage: StudioStorageAdapter = {
     if (!result.success) return null;
     const draft = result.data;
     // Opening a template auto-saves it. Replace only untouched v1 portfolio previews.
-    if (templateId === "stock-portfolio" && draft.dashboardTitle === "Investment overview" &&
+    if (templateId === "stock-portfolio" && !draft.tokens && draft.dashboardTitle === "Investment overview" &&
       draft.primaryValue === 84320.18 && draft.secondaryValue === 15280.40 && draft.growth === 11.28 &&
       draft.profileName === "Alex Morgan" && draft.currency === "USD" && draft.theme === "dark" &&
       draft.accentColor === "#60a5fa" && draft.backgroundColor === "#080d17" &&

@@ -20,6 +20,7 @@ export interface ChartPoint {
 }
 
 export interface DashboardConfig {
+  tokens?: Record<string, TokenValues>;
   profileName: string;
   dashboardTitle: string;
   primaryValue: number;
@@ -35,8 +36,12 @@ export interface DashboardConfig {
   chartData: ChartPoint[];
 }
 
+export type TokenValues = { units: number; price: number; change: number; delta: number };
+export type TokenTarget = { symbol: string; field: keyof TokenValues | "balance" };
+export type EditTarget = EditableField["key"] | TokenTarget;
+
 export type EditableField = {
-  key: keyof Omit<DashboardConfig, "chartData">;
+  key: keyof Omit<DashboardConfig, "chartData" | "tokens">;
   label: string;
   type: "text" | "number" | "select" | "color" | "toggle" | "range";
   options?: { label: string; value: string }[];

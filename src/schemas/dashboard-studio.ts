@@ -6,7 +6,15 @@ export const chartPointSchema = z.object({
   secondary: z.number().finite().min(-1_000_000_000).max(1_000_000_000).optional(),
 });
 
+export const tokenValuesSchema = z.object({
+  units: z.number().finite().nonnegative().max(1e24),
+  price: z.number().finite().min(1e-12).max(1e12),
+  change: z.number().finite().min(-100).max(1e9),
+  delta: z.number().finite().min(-1e12).max(1e12),
+});
+
 export const dashboardConfigSchema = z.object({
+  tokens: z.record(z.string().regex(/^[A-Z0-9]{1,12}$/), tokenValuesSchema).optional(),
   profileName: z.string().trim().min(1).max(48),
   dashboardTitle: z.string().trim().min(1).max(72),
   primaryValue: z.number().finite().min(0).max(100_000_000),

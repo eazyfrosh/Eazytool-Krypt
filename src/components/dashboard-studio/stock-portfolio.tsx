@@ -2,7 +2,8 @@
 
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowDown, BadgeCheck, Banknote, BatteryMedium, ChevronDown, ChevronRight, Moon, Plus, Search, Signal, Wifi, X } from "lucide-react";
-import type { DashboardConfig, DashboardItem, DashboardTemplate, EditableField } from "@/templates/dashboard-studio/types";
+import type { DashboardConfig, DashboardItem, DashboardTemplate, EditableField, EditTarget, TokenTarget } from "@/templates/dashboard-studio/types";
+import { portfolioItems } from "@/templates/dashboard-studio/portfolio";
 import "@fontsource-variable/inter";
 import s from "./stock-portfolio.module.css";
 
@@ -10,19 +11,20 @@ type Props = {
   template: DashboardTemplate;
   config: DashboardConfig;
   editMode: boolean;
-  onEditField?: (key: EditableField["key"]) => void;
+  onEditField?: (key: EditTarget) => void;
 };
 type Sheet = { title: string; body: ReactNode; action?: string; confirm?: () => void };
 type Open = (sheet: Sheet | null) => void;
 type Money = (value: number, decimals?: number) => string;
 
-const holdings = [
-  { symbol: "ETH", units: "0.00158", change: .04 },
-  { symbol: "SOL", units: "0.02504", change: .03 },
-  { symbol: "USDT", units: "0.72", change: -.001 },
-  { symbol: "USDC", units: "0.27218", change: -.001 },
-  { symbol: "DOGE", units: "1", change: .001 },
-];
+type EditToken = (symbol: string, field: TokenTarget["field"]) => void;
+const decimal = (value: number, minimumFractionDigits = 0) =>
+  value.toLocaleString("en-US", { minimumFractionDigits, maximumFractionDigits: 12 });
+function priceLabel(value: number, money: Money) {
+  const minimum = value < 1 ? 4 : value >= 1000 && Number.isInteger(value) ? 0 : 2;
+  const precision = decimal(value).split(".")[1]?.length ?? 0;
+  return money(value, Math.max(minimum, precision));
+}
 
 function Avatar() {
   return <span className={s.avatar}>
@@ -56,8 +58,9 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   const [search, setSearch] = useState("");
   const [picks, setPicks] = useState<Record<string, string>>({});
   const [history, setHistory] = useState<string[]>([]);
-  const { items, appName } = template;
-  const asset = (symbol: string) => items.find(item => item.symbol === symbol)!;
+  const { appName } = template;
+  const items = portfolioItems(template.items, config);
+  const editToken: EditToken | undefined = editMode ? (symbol, field) => onEditField?.({ symbol, field }) : undefined;
   const money: Money = (value, decimals = 2) => new Intl.NumberFormat("en-US", {
     style: "currency", currency: config.currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals,
   }).format(value);
@@ -75,14 +78,14 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
     </> })}>Settings <ChevronRight /></button>
   </> });
   const details = (item: DashboardItem) => open({ title: item.name, body: <>
-    <div className={s.line}><Coin asset={item}/>{item.symbol}<strong>{money(item.value, item.value < 1 ? 4 : 2)}</strong></div>
+    <div className={s.line}><Coin asset={item}/>{item.symbol}<strong>{priceLabel(item.value, money)}</strong></div>
     <p>Market change · {item.change}%</p>
   </>, action: "Explore markets", confirm: () => go("Explore") });
   // Scale the sample change with the editable percentage, independently of the total.
   const change = .0753 * config.growth / template.defaultConfig.growth;
   const balance = money(config.primaryValue);
   const matches = (item: DashboardItem) => (item.name + " " + item.symbol).toLowerCase().includes(search.trim().toLowerCase());
-  const results = search.trim() ? items.filter(matches) : holdings.map(h => asset(h.symbol));
+  const results = items.filter(item => search.trim() ? matches(item) : item.held);
   return <div className={s.app} style={{ "--accent": config.accentColor, background: config.backgroundColor } as CSSProperties}>
     <div className={s.status}><b>19:39 <Moon size={12} fill="#ccc" stroke="none" /></b>
       <span><Signal size={17} strokeWidth={3}/><Wifi size={14}/><BatteryMedium size={24}/></span>
@@ -105,22 +108,36 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
         </button>
         <button className={s.tokens} {...field("dashboardTitle", () => go("Explore"))}>{config.dashboardTitle}<ChevronRight size={19}/></button>
         {results.map(item => {
-          const holding = holdings.find(h => h.symbol === item.symbol);
-          const amount = holding ? +holding.units * item.value : item.value;
-          const delta = holding?.change ?? 0;
-          return <button key={item.symbol} className={s.holding} onClick={() => details(item)}>
+          const { units, delta, symbol, held } = item;
+          const amount = held ? money(units * item.value) : priceLabel(item.value, money);
+          const quantity = held ? units.toLocaleString("en-US", { maximumSignificantDigits: 8 }) + " " + symbol : symbol;
+          const movement = !held ? "Market" : (delta < 0 ? "-" : "+") +
+            (delta !== 0 && Math.abs(delta) < .01 ? "<" + money(.01) : money(Math.abs(delta)));
+          const long = amount.length > 10 || movement.length > 12;
+          if (editToken) return <div className={s.holding} key={symbol} data-long={long}>
+            <Coin asset={item}/>
+            <span>{symbol === "USDC" ? symbol : item.name}
+              <button data-editable aria-label={"Edit " + symbol + " quantity"} onClick={() => editToken(symbol, "units")}>{quantity}</button>
+            </span>
+            <strong>
+              <button data-editable aria-label={"Edit " + symbol + (held ? " balance" : " price")}
+                onClick={() => editToken(symbol, held ? "balance" : "price")}>{amount}</button>
+              {held && <button data-editable data-down={delta < 0} aria-label={"Edit " + symbol + " gain or loss"}
+                onClick={() => editToken(symbol, "delta")}>{movement}</button>}
+            </strong>
+          </div>;
+          return <button key={item.symbol} className={s.holding} data-long={long} onClick={() => details(item)}>
             <Coin asset={item}/>
             <span>{item.symbol === "USDC" ? "USDC" : item.name} <BadgeCheck size={14} fill="var(--accent)" stroke="white"/>
-              <small>{holding?.units} {item.symbol}</small></span>
-            <strong>{money(amount)}<small data-down={delta < 0}>{holding ?
-              <>{delta < 0 ? "-" : "+"}{Math.abs(delta) < .01 ? "<" + money(.01) : money(Math.abs(delta))}</> : "Market"}</small></strong>
+              <small>{quantity}</small></span>
+            <strong>{amount}<small data-down={delta < 0}>{movement}</small></strong>
           </button>;
         })}
         {!results.length && <p className={s.empty}>No tokens found</p>}
       </>}
-      {tab === "Trade" && <Trade items={items} money={money} open={open} record={entry => setHistory([entry, ...history])} />}
+      {tab === "Trade" && <Trade items={items} money={money} open={open} editToken={editToken} record={entry => setHistory([entry, ...history])} />}
       {tab === "Predict" && <Predict picks={picks} choose={(question, answer) => setPicks({ ...picks, [question]: answer })} open={open}/>}
-      {tab === "Explore" && <Explore items={items} money={money} details={details}/>}
+      {tab === "Explore" && <Explore items={items} money={money} details={details} editToken={editToken}/>}
     </div>
     {tab === "Home" && <div className={s.dock} inert={!!sheet}>
       <label><Search size={18}/><input type="search" placeholder={"Search " + appName} aria-label="Search tokens" value={search} onChange={e => {setSearch(e.target.value); scroller.current?.scrollTo(0, 0);}}/></label>
@@ -139,7 +156,7 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   </div>;
 }
 
-function Trade({ items, money, open, record }: { items: DashboardItem[]; money: Money; open: Open; record: (entry: string) => void }) {
+function Trade({ items, money, open, record, editToken }: { items: DashboardItem[]; money: Money; open: Open; record: (entry: string) => void; editToken?: EditToken }) {
   const [pair, setPair] = useState(["SOL", "USDC"]);
   const [amount, setAmount] = useState("0.025");
   const [from, to] = pair.map(symbol => items.find(item => item.symbol === symbol)!);
@@ -169,11 +186,13 @@ function Trade({ items, money, open, record }: { items: DashboardItem[]; money: 
     <h1>Swap</h1>
     <div className={s.swap}>
       {[from, to].map((item, i) => <div className={s.amount} key={i}>
-        <label>{i ? "You receive" : "You pay"}
+        <div className={s.quoteAmount}>{i ? "You receive" : "You pay"}
           {i ? <output>{output}</output> : <input inputMode="decimal" aria-label="You pay" value={amount}
             onChange={event => { const next = event.target.value.replace(",", "."); if (/^\d{0,9}(\.\d{0,8})?$/.test(next)) setAmount(next); }}/>}
-          <small>≈ {money(i ? Number(output) * to.value : input * from.value)}</small>
-        </label>
+          {editToken ? <button data-editable aria-label={"Edit " + item.symbol + " price"} onClick={() => editToken(item.symbol, "price")}>
+            {priceLabel(item.value, money)} / {item.symbol}</button>
+            : <small>≈ {money(i ? Number(output) * to.value : input * from.value)}</small>}
+        </div>
         <button onClick={() => select(i)}><Coin asset={item}/>{item.symbol}<ChevronDown size={12} fill="white"/></button>
       </div>)}
       <button className={s.reverse} aria-label="Reverse swap" onClick={() => { setPair([to.symbol, from.symbol]); setAmount(output); }}><ArrowDown size={19}/></button>
@@ -208,7 +227,7 @@ function Predict({ picks, choose, open }: { picks: Record<string, string>; choos
   </>;
 }
 
-function Explore({ items, money, details }: { items: DashboardItem[]; money: Money; details: (item: DashboardItem) => void }) {
+function Explore({ items, money, details, editToken }: { items: DashboardItem[]; money: Money; details: (item: DashboardItem) => void; editToken?: EditToken }) {
   const [filter, setFilter] = useState("Trending");
   const symbols = ["SOL", "ETH", "DOGE", "USDC", "HAT"];
   const rows = filter === "Trending" ? symbols.map(symbol => items.find(item => item.symbol === symbol)!)
@@ -219,13 +238,23 @@ function Explore({ items, money, details }: { items: DashboardItem[]; money: Mon
     <h1>Explore</h1>
     <div className={s.filters}>{["Trending", "Gainers", "Losers", "New"].map(label =>
       <button key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>{label}</button>)}</div>
-    {rows.map((item, index) => <button key={item.symbol} className={s.rank} onClick={() => details(item)}>
-      <b>{index + 1}</b><Coin asset={item}/>
-      <span>{item.name}<small>{item.symbol}</small></span>
-      <strong>{money(item.value, item.value < 1 ? 4 : item.value >= 1000 ? 0 : 2)}
-        <small data-down={item.change < 0}>{item.change > 0 ? "+" : ""}{item.change.toFixed(1)}%</small>
-      </strong>
-    </button>)}
+    {rows.map((item, index) => {
+      const { symbol, change } = item;
+      const price = priceLabel(item.value, money);
+      const percent = (change > 0 ? "+" : "") + decimal(change, 1) + "%";
+      const identity = <><b>{index + 1}</b><Coin asset={item}/><span>{item.name}<small>{symbol}</small></span></>;
+      const long = price.length > 10 || percent.length > 12;
+      return editToken ? <div className={s.rank} key={symbol} data-long={long}>
+        {identity}
+        <strong>
+          <button data-editable aria-label={"Edit " + symbol + " price"} onClick={() => editToken(symbol, "price")}>{price}</button>
+          <button data-editable data-down={change < 0} aria-label={"Edit " + symbol + " percentage"} onClick={() => editToken(symbol, "change")}>{percent}</button>
+        </strong>
+      </div> : <button key={symbol} className={s.rank} data-long={long} onClick={() => details(item)}>
+        {identity}<strong>{price}<small data-down={change < 0}>{percent}</small></strong>
+      </button>;
+    })}
+    {!rows.length && <p className={s.empty}>No {filter.toLowerCase()} right now</p>}
   </>;
 }
 
