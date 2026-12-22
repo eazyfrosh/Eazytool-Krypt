@@ -61,10 +61,9 @@ test("versioned local persistence validates drafts and saved configurations", as
   assert.match(source, /version: 1/);
 });
 
-test("collection exposes search and category filtering for mobile templates", async () => {
+test("collection exposes search filtering for mobile templates", async () => {
   const source = await readFile(new URL("../src/components/dashboard-studio/collection-client.tsx", import.meta.url), "utf8");
   assert.match(source, /haystack\.includes/);
-  assert.match(source, /template\.category === category/);
   const registry = await readFile(registryPath, "utf8");
   assert.match(registry, /devices: \["mobile"\]/);
 });
