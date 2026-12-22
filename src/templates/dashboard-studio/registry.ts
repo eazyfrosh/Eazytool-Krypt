@@ -72,7 +72,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     defaultConfig: { ...config("Cash balance", 5000, 5, 4.5, "#ff4e57", "#000000", [42, 47, 45, 52, 56, 54, 63, 68]), theme: "dark", profileName: "Riley Foster" }, editableFields: fields,
   },
   {
-    id: "digital-banking", name: "Digital Banking", appName: "Juniper Bank", category: "Banking",
+    id: "digital-banking", name: "Digital Banking", appName: "Paypal Bank", category: "Banking",
     description: "Explore demo accounts, spending insights, savings goals and expenses.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Overview", "Spend", "Goals", "Cards"], primaryLabel: "Available balance",
     metrics: [{ label: "Spent this month", factor: .22, format: "currency" }, { label: "Saved", factor: .09, format: "currency" }, { label: "Budget used", factor: .0016, format: "percent" }],

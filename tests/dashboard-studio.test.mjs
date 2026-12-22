@@ -95,7 +95,7 @@ test("app actions navigate to contextual full screens", async () => {
 test("digital banking uses a reference-inspired balance and activity experience", async () => {
   const renderer = await readFile(rendererPath, "utf8");
   assert.match(renderer, /function BankingHome/);
-  assert.match(renderer, /Juniper balance/);
+  assert.match(renderer, /Paypal balance/);
   assert.match(renderer, /function BankingWallet/);
   assert.match(renderer, /function BankingActivity/);
   assert.match(renderer, /function BankingMore/);
