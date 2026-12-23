@@ -4,8 +4,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "EazyTool Dashboard Studio",
-    template: "%s · EazyTool Dashboard Studio",
+    default: "EazyTool",
+    template: "%s · EazyTool",
   },
   description: "Interactive, customizable dashboard simulations for education, entertainment and UI demonstrations.",
 };

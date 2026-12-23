@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Grid3X3, Heart, Search, Sparkles, X } from "lucide-react";
+import Image from "next/image";
+import { BookOpen, Heart, Search, Sparkles, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { TemplateCard } from "./template-card";
 import { dashboardTemplates } from "@/templates/dashboard-studio/registry";
@@ -30,7 +31,16 @@ export function CollectionClient({ favoritesOnly = false }: CollectionClientProp
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_12%_0%,rgba(124,58,237,.16),transparent_32%),radial-gradient(circle_at_90%_12%,rgba(14,165,233,.1),transparent_28%)]" />
       <div className="relative mx-auto max-w-[90rem] px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
         <header className="mb-10">
-          <div className="flex flex-wrap items-center justify-between gap-4"><Link href="/collection" className="flex items-center gap-2 text-sm font-semibold"><span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 shadow-lg shadow-violet-500/20"><Grid3X3 className="size-4" /></span>EazyTool <span className="font-normal text-white/45">Dashboard Studio</span></Link><div className="flex items-center gap-2"><Link href="/saved" className="rounded-full border border-white/10 px-4 py-2 text-sm text-white/65 transition hover:bg-white/5 hover:text-white">Saved</Link><Link href="/favorites" className="grid size-10 place-items-center rounded-full border border-white/10 text-white/65 transition hover:bg-white/5 hover:text-white" aria-label="Favorites"><Heart className="size-4" /></Link><button onClick={() => setTutorial(true)} className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-black"><BookOpen className="size-4" />Tutorial</button></div></div>
+          <div className="flex items-center justify-between gap-2">
+            <Link href="/collection" className="shrink-0 rounded-md">
+              <Image src="/assets/eazytool.svg" alt="EazyTool" width={104} height={74} priority className="h-auto w-[76px] sm:w-[104px]" />
+            </Link>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <Link href="/saved" className="rounded-full border border-white/10 px-2.5 py-2 text-sm text-white/65 transition hover:bg-white/5 hover:text-white sm:px-4">Saved</Link>
+              <Link href="/favorites" className="grid size-10 place-items-center rounded-full border border-white/10 text-white/65 transition hover:bg-white/5 hover:text-white" aria-label="Favorites"><Heart className="size-4" /></Link>
+              <button onClick={() => setTutorial(true)} aria-label="Tutorial" className="flex h-10 items-center gap-2 rounded-full bg-white px-3 text-sm font-medium text-black sm:px-4"><BookOpen className="size-4" /><span className="hidden min-[360px]:inline">Tutorial</span></button>
+            </div>
+          </div>
           <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-end"><div><p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.22em] text-violet-300"><Sparkles className="size-3.5" /> {dashboardTemplates.length} interactive templates</p><h1 className="max-w-4xl text-4xl font-semibold tracking-[-.045em] sm:text-5xl lg:text-6xl">{favoritesOnly ? "Your favorite dashboards" : "Explore interactive dashboards"}</h1><p className="mt-5 max-w-2xl text-base leading-relaxed text-white/50 sm:text-lg">Customize, experiment and discover how modern digital interfaces work—with fictional data in a safe simulation studio.</p></div><label className="flex h-12 items-center gap-3 rounded-2xl border border-white/10 bg-white/[.04] px-4 focus-within:border-violet-400/60"><Search className="size-4 text-white/35" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search dashboards" aria-label="Search dashboards" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-white/30" />{query && <button onClick={() => setQuery("")} aria-label="Clear search"><X className="size-4 text-white/40" /></button>}</label></div>
         </header>
         {favoritesOnly && hydrated && favorites.length === 0 ? <EmptyState title="No favorites yet" text="Heart a dashboard in the collection and it will appear here." /> : templates.length === 0 ? <EmptyState title="No dashboards found" text="Try a different search term." /> : <motion.div layout className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{templates.map((template) => <TemplateCard key={template.id} template={template} />)}</motion.div>}
