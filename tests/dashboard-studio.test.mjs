@@ -245,3 +245,24 @@ test("all mobile navbars share responsive icon and label rules", async () => {
   assert.match(renderer, /label: "Transfer"/);
   assert.match(renderer, /label: "Pay\/Request"/);
 });
+
+test("SprigPay accepts custom tags and recognizes existing contacts", async () => {
+  const {findRecipients}=await import("../src/components/dashboard-studio/sprig-contacts.ts");
+  for (const tag of ["New_123", " $New_123 "]) {
+    assert.equal(findRecipients(tag).exact.tag, "$New_123");
+  }
+  assert.equal(findRecipients("$markjoan").exact.name, "Mark Malone");
+  assert.equal(findRecipients("Mark").suggestions[0].name, "Mark Malone");
+  for (const tag of ["", "$", "$$demo", "two words", "a".repeat(33)]) {
+    assert.equal(findRecipients(tag).exact, null);
+  }
+});
+
+test("SprigPay profile data survives draft validation", async () => {
+  const {getDashboardTemplate}=await import("../src/templates/dashboard-studio/registry.ts");
+  const base=getDashboardTemplate("crypto-wallet").defaultConfig;
+  const profile={...base,profileName:"Sam Example",sprigTag:"$Example_5",sprigPhoto:"data:image/jpeg;base64,/9j/2Q=="};
+  assert.deepEqual(dashboardConfigSchema.parse(profile),profile);
+  assert.equal(dashboardConfigSchema.safeParse({...profile,sprigPhoto:"https://example.com"}).success,false);
+  assert.equal(dashboardConfigSchema.safeParse({...profile,sprigTag:"$"}).success,false);
+});

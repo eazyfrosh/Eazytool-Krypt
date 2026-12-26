@@ -24,6 +24,8 @@ export interface DashboardConfig {
   creditLimit?: number;
   tokens?: Record<string, TokenValues>;
   profileName: string;
+  sprigTag?: string;
+  sprigPhoto?: string;
   dashboardTitle: string;
   primaryValue: number;
   secondaryValue: number;

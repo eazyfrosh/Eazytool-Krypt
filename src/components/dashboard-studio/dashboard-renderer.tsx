@@ -14,7 +14,7 @@ import { CommerceWallet, WalletThumbnail } from "./commerce-wallet";
 import type { DashboardConfig, DashboardMetric, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
 
 type EditableKey = EditableField["key"];
-type RendererProps = { template: DashboardTemplate; config: DashboardConfig; editMode?: boolean; onEditField?: (field: EditTarget) => void };
+type RendererProps = { saveProfile?: React.ComponentProps<typeof SprigProfile>["saveProfile"]; template: DashboardTemplate; config: DashboardConfig; editMode?: boolean; onEditField?: (field: EditTarget) => void };
 
 export function formatDashboardValue(value: number, currency: DashboardConfig["currency"]) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency, notation: Math.abs(value) >= 1_000_000 ? "compact" : "standard", maximumFractionDigits: Math.abs(value) >= 10_000 ? 0 : 2 }).format(value);
@@ -102,7 +102,7 @@ function PaymentsNavigation({ active, initials, onSelect }: {
   );
 }
 
-export function DashboardRenderer({ template, config, editMode = false, onEditField }: RendererProps) {
+export function DashboardRenderer({ template, config, editMode = false, onEditField, saveProfile }: RendererProps) {
   const [account,setAccount] = useState<AccountState>({});
   const [options,setOptions] = useState<Record<string,boolean>>({});
   const [entries,setEntries] = useState<{name:string;value:number}[]>([]);
@@ -129,9 +129,8 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   const sessionRows=entries.map(({name,value})=>({name,value,initials:"S",note:"Simulated · Just now",color:config.accentColor}));
 
   if (!editMode && adjustment) config = {...config,primaryValue:Math.max(0,config.primaryValue+adjustment)};
-  if (isWallet && !editMode && account.name) config = {...config,profileName:account.name};
   const profile = isWallet && actionPage==="Profile" ? <SprigProfile name={config.profileName} reward={new Intl.NumberFormat("en-US",{style:"currency",currency:config.currency,minimumFractionDigits:0}).format(config.secondaryValue)}
-    account={account} update={setAccount} onClose={()=>setActionPage(null)}
+    account={account} update={setAccount} photo={config.sprigPhoto} cashtag={config.sprigTag} saveProfile={saveProfile} onClose={()=>setActionPage(null)}
     editName={editMode ? ()=>onEditField?.("profileName") : undefined} /> : null;
   if (isWallet && active==="Pay" && (!actionPage || profile)) {
     return <><div className={profile ? "hidden" : "h-full"}><CryptoPayScreen locked={!!options.sprigLocked} toggleLock={()=>toggle("sprigLocked")} config={config} onNavigate={setActive} onProfile={()=>setActionPage("Profile")}

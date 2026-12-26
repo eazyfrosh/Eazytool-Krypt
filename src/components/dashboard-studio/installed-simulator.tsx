@@ -71,7 +71,12 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
     <div className={s.banner}>Simulation · Fictional data
       {!standalone && <button onClick={()=>setPlaying(false)}>Back</button>}
     </div>
-    <div className={s.screen}><DashboardRenderer template={template} config={config}/></div>
+    <div className={s.screen}><DashboardRenderer template={template} config={config} saveProfile={patch=>{
+      const next={...config,...patch};
+      if(!localStudioStorage.saveDraft(template.id,next)) return false;
+      setConfig(next);
+      return true;
+    }}/></div>
   </div>;
 
   return <div className={s.shell} style={{"--tone":color} as CSSProperties}>

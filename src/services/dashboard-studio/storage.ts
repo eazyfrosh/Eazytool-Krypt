@@ -5,7 +5,7 @@ const PREFIX = "eazytool.dashboard-studio.v7";
 
 export interface StudioStorageAdapter {
   loadDraft(templateId: string): DashboardConfig | null;
-  saveDraft(templateId: string, config: DashboardConfig): void;
+  saveDraft(templateId: string, config: DashboardConfig): boolean;
   listSaved(): SavedConfiguration[];
   saveNamed(configuration: SavedConfiguration): boolean;
   removeSaved(id: string): void;
@@ -65,7 +65,7 @@ export const localStudioStorage: StudioStorageAdapter = {
   },
   saveDraft(templateId, config) {
     const result = dashboardConfigSchema.safeParse(config);
-    if (result.success) write(`draft.${templateId}`, result.data);
+    return result.success && write(`draft.${templateId}`, result.data);
   },
   listSaved() {
     const result = savedConfigurationsSchema.safeParse(read("saved"));

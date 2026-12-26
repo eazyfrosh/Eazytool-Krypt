@@ -17,6 +17,8 @@ export const dashboardConfigSchema = z.object({
   dailyCash: z.number().finite().min(0).max(100_000_000).optional(),
   creditLimit: z.number().finite().min(0).max(100_000_000).optional(),
   tokens: z.record(z.string().regex(/^[A-Z0-9]{1,12}$/), tokenValuesSchema).optional(),
+  sprigTag: z.string().regex(/^\$[a-z0-9_]{1,32}$/i).optional(),
+  sprigPhoto: z.string().max(200000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/).optional(),
   profileName: z.string().trim().min(1).max(48),
   dashboardTitle: z.string().trim().min(1).max(72),
   primaryValue: z.number().finite().min(0).max(100_000_000),

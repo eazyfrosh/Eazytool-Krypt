@@ -125,7 +125,8 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
     <div className={s.workspace}>
       <section data-session={template.id} aria-label={template.name} className={s.stage}>
         <IPhoneFrame editing={editing} light={display.theme==="light"}>
-          <DashboardRenderer key={session+"-"+(frame?"exercise":"session")} template={template} config={display} editMode={editing} onEditField={chooseField}/>
+          <DashboardRenderer key={session+"-"+(frame?"exercise":"session")} template={template} config={display} editMode={editing} onEditField={chooseField}
+            saveProfile={patch=>localStudioStorage.saveDraft(template.id,{...config,...patch}) && update(patch)}/>
         </IPhoneFrame>
       </section>
       {frame && <ScenarioPanel id={template.id} base={base} exercise={exercise} step={step} target={target} running={running}

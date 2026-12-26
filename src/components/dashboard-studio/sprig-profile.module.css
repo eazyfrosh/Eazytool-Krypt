@@ -34,6 +34,7 @@
 .setting {min-height:14cqw}
 .setting>svg:first-child {width:5.6cqw;height:auto;flex:none}
 .panel {padding:20px;background:#191919;border-radius:18px;overflow-wrap:anywhere;margin-top:18px}
+.panel label {display:block;margin-bottom:14px}
 .panel input,.panel button {display:flex;justify-content:center;gap:10px;margin-top:14px;width:100%;padding:12px;border-radius:16px;background:#303030}
 .panel p:not(:empty) {color:#bbb;margin-top:10px;font-weight:400;user-select:text}
 .panel>svg {margin:0 auto 20px}

@@ -54,6 +54,7 @@
 .paper h3 {font-size:13px;padding:11px 6%;text-transform:uppercase;letter-spacing:.04em;background:#f6f6f6;color:#777;font-weight:720}
 .contact {width:100%;padding:15px 6%;gap:17px;text-align:left;font-weight:680}
 .avatar {display:grid;place-items:center;width:52px;height:52px;font-weight:570;font-size:23px}
+.contact,.sheet p,.keypad>p {overflow-wrap:anywhere}
 .contact small {display:block;font-size:14px;color:#888;font-weight:420}
 .contact>svg {margin-left:auto;color:#00ae39;stroke-width:3}
 .hint {padding:24px;color:#666;font-size:14px}
