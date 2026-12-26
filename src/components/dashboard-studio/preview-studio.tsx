@@ -2,8 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowLeft, Edit3, Maximize2, Minimize2, Moon, Redo2, RotateCcw, Save, Sun, Undo2, X } from "lucide-react";
+import { AppIcon } from "./template-card";
+import { ScenarioPanel } from "./scenario-panel";
+import { simulate, scenariosFor } from "@/templates/dashboard-studio/scenarios";
+import { tokenValues } from "@/templates/dashboard-studio/portfolio";
+import s from "./studio.module.css";
+import { ArrowLeft, Edit3, Maximize2, Minimize2, Play, Activity, Redo2, RotateCcw, Save,  Undo2, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { DashboardRenderer } from "./dashboard-renderer";
@@ -13,21 +17,8 @@ import { localStudioStorage } from "@/services/dashboard-studio/storage";
 import { TokenEditor } from "./token-editor";
 import type { DashboardTemplate, EditTarget, SavedConfiguration } from "@/templates/dashboard-studio/types";
 
-const previewBrandLogos: Record<string, string> = {
-  "crypto-wallet": "/assets/brands/cashapp.svg",
-  "digital-banking": "/assets/brands/paypal.svg",
-  "digital-payments": "/assets/brands/venmo.svg",
-  "crypto-exchange": "/assets/brands/chase.svg",
-  "stock-portfolio": "/assets/brands/phantom.svg",
-  "business-revenue": "/assets/brands/coinbase.svg",
-  ecommerce: "/assets/brands/applepay.svg",
-};
-
-function PreviewBrandLogo({ templateId }: { templateId: string }) {
-  const src = previewBrandLogos[templateId];
-  if (!src) return null;
-  return <Image src={src} alt="" width={22} height={22} className="size-5 object-contain" aria-hidden="true" />;
-}
+const modes = [["Play",Play],["Edit",Edit3],["Scenario",Activity],["Present",Maximize2]] as const;
+type Mode = typeof modes[number][0];
 
 export function PreviewStudio({ template }: { template: DashboardTemplate }) {
   const config = useDashboardStudioStore((state) => state.config);
@@ -39,86 +30,112 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
   const reset = useDashboardStudioStore((state) => state.reset);
   const canUndo = useDashboardStudioStore((state) => state.past.length > 0);
   const canRedo = useDashboardStudioStore((state) => state.future.length > 0);
-  const [editing, setEditing] = useState(false);
-  const [expanded, setExpanded] = useState(true);
+  const [mode,setMode] = useState<Mode>("Play");
+  const editing = mode==="Edit";
+  const expanded = mode==="Present";
+  const [exercise,setExercise] = useState(scenariosFor(template.id)[0]);
+  const [step,setStep] = useState(0);
+  const [target,setTarget] = useState(1200);
+  const [running,setRunning] = useState(false);
+  const [session,setSession] = useState(0);
+  const templateId=useDashboardStudioStore(state=>state.templateId);
   const [selectedField, setSelectedField] = useState<EditTarget | "all" | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
-  const [saveName, setSaveName] = useState(`${template.name} concept`);
+  const [saveName, setSaveName] = useState(`${template.name} session`);
 
   useEffect(() => initialize(template.id, template.defaultConfig), [initialize, template]);
   useEffect(() => {
-    if (!config || !hydrated) return;
+    if (!config || !hydrated || templateId!==template.id) return;
     const timer = window.setTimeout(() => localStudioStorage.saveDraft(template.id, config), 450);
-    return () => window.clearTimeout(timer);
-  }, [config, hydrated, template.id]);
+    return () => {
+      window.clearTimeout(timer);
+      if(useDashboardStudioStore.getState().config===config) localStudioStorage.saveDraft(template.id,config);
+    };
+  }, [config, hydrated, template.id,templateId]);
 
-  useEffect(() => {
-    if (!expanded) return;
-    function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape" && window.matchMedia("(width < 64rem)").matches) setExpanded(false);
-    }
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [expanded]);
 
-  if (!config || !hydrated) return <PreviewSkeleton />;
+  function switchMode(next:Mode) {
+    setSelectedField(null);
+    setRunning(false);
+    if(next==="Scenario" && mode!=="Scenario") setStep(0);
+    setMode(next);
+  }
 
+  useEffect(()=>{
+    if(!running || step>=12) return;
+    const timer=window.setTimeout(()=>{setStep(step+1);if(step===11)setRunning(false);},950);
+    return ()=>window.clearTimeout(timer);
+  },[running,step]);
+
+  useEffect(()=>{
+    const key=(event:KeyboardEvent)=>{
+      if(event.key === "Escape") {
+        if(saveOpen || confirmReset) {setSaveOpen(false);setConfirmReset(false);}
+        else if(expanded) setMode("Play");
+        else setSelectedField(null);
+      }
+    };
+    window.addEventListener("keydown",key);
+    return ()=>window.removeEventListener("keydown",key);
+  },[expanded,saveOpen,confirmReset]);
+
+  if (!config || !hydrated || templateId!==template.id) return <PreviewSkeleton />;
+  const portfolio = ["stock-portfolio","business-revenue"].includes(template.id);
+  const base = portfolio ? {...config,tokens:Object.fromEntries(template.items.map(asset=>[asset.symbol,tokenValues(asset,config)]))} : config;
+  const frame=mode==="Scenario" ? simulate(template.id,base,exercise,step,target) : null;
+  const display=frame?.config ?? config;
   function saveConfiguration() {
     if (!config || !saveName.trim()) return;
     const now = new Date().toISOString();
     const saved: SavedConfiguration = { id: crypto.randomUUID(), name: saveName.trim(), templateId: template.id, templateVersion: template.version, config, createdAt: now, updatedAt: now };
-    localStudioStorage.saveNamed(saved);
+    if(!localStudioStorage.saveNamed(saved)) return toast.error("Unable to save. Check browser storage or remove an older version.");
     setSaveOpen(false);
-    toast.success("Configuration saved", { description: `“${saved.name}” is available in Saved.` });
+    toast.success("Simulation saved", { description: `“${saved.name}” is in My Simulations.` });
   }
 
   function chooseField(field: EditTarget) {
     setSelectedField(field);
-    setEditing(true);
+    setMode('Edit');
   }
 
-  const portfolio = ["stock-portfolio", "business-revenue", "ecommerce"].includes(template.id);
   const token = selectedField && typeof selectedField === "object" ? selectedField : null;
   const item = token && template.items.find(entry => entry.symbol === token.symbol);
-  const closeEditor = () => { setEditing(false); setSelectedField(null); };
   const dismissToken = () => setSelectedField(null);
 
-  return <div className="flex h-dvh flex-col overflow-hidden bg-[#07080c] text-white lg:block lg:h-auto lg:min-h-screen lg:overflow-visible">
-    <header className={`sticky top-0 z-30 flex shrink-0 items-center justify-evenly gap-0.5 border-b border-white/10 bg-[#090a0f]/90 px-1 py-1.5 backdrop-blur-xl max-lg:[&>button]:flex-1 max-lg:[&>button]:justify-center max-lg:[&>button]:px-0 lg:min-h-16 lg:justify-start lg:gap-2 lg:px-5 lg:py-2 ${expanded ? "max-lg:hidden" : ""}`}>
-      <Link href="/collection" aria-label="Collection" className="flex items-center justify-center max-lg:flex-1 gap-2 rounded-xl px-2 py-2 text-sm text-white/60 transition hover:bg-white/5 hover:text-white"><ArrowLeft className="size-4" /><span className="hidden lg:inline">Collection</span></Link>
-      <div className="mx-1 hidden h-6 w-px bg-white/10 lg:block" /><div className="mr-auto flex min-w-0 items-center"><p className="flex min-w-0 items-center gap-2 text-sm font-medium"><span className="grid size-6 shrink-0 place-items-center rounded-md bg-white/90"><PreviewBrandLogo templateId={template.id} /></span><span className="truncate">{template.name}</span></p><p className="ml-2 hidden text-[10px] uppercase tracking-wider text-white/35 sm:block">Interactive preview</p></div>
-      <button onClick={undo} disabled={!canUndo} aria-label="Undo" className="grid size-9 place-items-center rounded-xl text-white/50 enabled:hover:bg-white/5 enabled:hover:text-white disabled:opacity-25"><Undo2 className="size-4" /></button><button onClick={redo} disabled={!canRedo} aria-label="Redo" className="grid size-9 place-items-center rounded-xl text-white/50 enabled:hover:bg-white/5 enabled:hover:text-white disabled:opacity-25"><Redo2 className="size-4" /></button>
-      <button onClick={() => setConfirmReset(true)} aria-label="Reset configuration" className="grid size-9 place-items-center rounded-xl text-white/50 hover:bg-white/5 hover:text-white"><RotateCcw className="size-4" /></button>
-      {template.supportedThemes.length > 1 && template.id !== "crypto-wallet" && <button onClick={() => update({ theme: config.theme === "dark" ? "light" : "dark", backgroundColor: config.theme === "dark" ? "#f4f6f8" : template.defaultConfig.backgroundColor })} aria-label="Switch theme" className="grid size-9 place-items-center rounded-xl text-white/50 hover:bg-white/5 hover:text-white">{config.theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}</button>}
-      <button aria-label={editing ? "Close editing tools" : "Edit"} onClick={() => { setEditing((value) => !value); setSelectedField(null); }} className={`flex h-9 items-center gap-2 rounded-xl px-3 text-sm ${editing ? "bg-violet-500 text-white" : "bg-white/[.06] text-white/70"}`}><Edit3 className="size-4" /><span className="hidden lg:inline">{editing ? "Tap to edit" : "Edit"}</span></button>
-      <button aria-label="Save" onClick={() => setSaveOpen(true)} className="flex h-9 items-center gap-2 rounded-xl bg-white px-3 text-sm font-medium text-black"><Save className="size-4" /><span className="hidden lg:inline">Save</span></button>
-      <button type="button" aria-label="Full screen" title="Full screen"
-        onClick={() => { closeEditor(); setExpanded(true); }}
-        className="grid size-9 place-items-center rounded-xl bg-white/[.08] lg:hidden">
-        <Maximize2 className="size-4" />
-      </button>
-    </header>
-    {portfolio && editing && !selectedField && (
-      <button className="flex shrink-0 items-center justify-between bg-violet-500/15 px-4 py-2 lg:hidden" onClick={() => setSelectedField("all")}>
-        <span className="text-xs text-violet-100">Tap an outlined value</span><span className="text-xs font-semibold text-violet-300">All fields</span>
-      </button>
-    )}
-
-    <div className="flex min-h-0 flex-1 lg:min-h-[calc(100vh-4rem)]">
-      <section aria-label={template.name} className="relative min-w-0 flex-1 overflow-hidden lg:p-8">
-        <IPhoneFrame editing={editing} light={template.id !== "crypto-wallet" && config.theme === "light"}><DashboardRenderer template={template} config={config} editMode={editing} onEditField={chooseField} /></IPhoneFrame>
-        {expanded && (
-          <button type="button" onClick={() => setExpanded(false)} aria-label="Exit full screen" title="Exit full screen"
-            className="absolute left-1/2 top-0 z-30 grid h-11 w-14 -translate-x-1/2 place-items-center lg:hidden">
-            <span className="grid h-7 w-12 place-items-center rounded-full bg-black text-white ring-1 ring-white/25">
-              <Minimize2 className="size-4" />
-            </span>
-          </button>
-        )}
+  return <div className={s.studio} data-present={expanded}>
+    {!expanded && <header className={s.toolbar}>
+      <Link href="/collection" aria-label="Simulator Collection" title="Simulator Collection"><ArrowLeft/></Link>
+      <div className={s.name}><AppIcon id={template.id}/><div>{template.name}<small>Simulator Studio</small></div></div>
+      <nav aria-label="Simulation modes">
+        {modes.map(([name,Icon])=><button key={name} aria-pressed={mode===name} onClick={()=>switchMode(name)}><Icon/>{name}</button>)}
+      </nav>
+      <div className={s.tools}>
+        <button onClick={undo} disabled={!canUndo || !!frame} aria-label="Undo" title="Undo"><Undo2/></button>
+        <button onClick={redo} disabled={!canRedo || !!frame} aria-label="Redo" title="Redo"><Redo2/></button>
+        <button onClick={()=>setConfirmReset(true)} aria-label="Reset simulation" title="Reset simulation"><RotateCcw/></button>
+        <button disabled={!!frame} onClick={()=>setSaveOpen(true)} className={s.save} aria-label="Save" title={frame?"Apply the scenario before saving":"Save simulation"}><Save/><span>Save</span></button>
+      </div>
+    </header>}
+    <div className={s.status}>
+      <strong>Simulation · Fictional data</strong>
+      {expanded && <button onClick={()=>switchMode("Play")} aria-label="Exit presentation"><Minimize2/> Exit</button>}
+      {editing && <button onClick={()=>setSelectedField("all")}>All fields</button>}
+    </div>
+    <div className={s.workspace}>
+      <section data-session={template.id} aria-label={template.name} className={s.stage}>
+        <IPhoneFrame editing={editing} light={display.theme==="light"}>
+          <DashboardRenderer key={session+"-"+(frame?"exercise":"session")} template={template} config={display} editMode={editing} onEditField={chooseField}/>
+        </IPhoneFrame>
       </section>
+      {frame && <ScenarioPanel id={template.id} base={base} exercise={exercise} step={step} target={target} running={running}
+        onChoose={kind=>{setExercise(kind);setStep(0);setRunning(false);}}
+        onTarget={setTarget} onStep={value=>{setStep(value);setRunning(false);}}
+        onRun={()=>{if(step===12)setStep(0);setRunning(!running);}}
+        apply={()=>{if(update(frame.config)){switchMode("Play");toast.success("Scenario applied. Undo to restore the previous values.");}
+        else toast.error("These values exceed the simulation limits.");}}/>}
       <AnimatePresence>{editing && <motion.div
-        className={`max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 ${portfolio && !selectedField ? "max-lg:hidden" : ""}`}
+        className={`max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 ${!selectedField ? "max-lg:hidden" : ""}`}
         initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 30, opacity: 0 }}>
         {token && item ? (
           <TokenEditor key={token.symbol + token.field} target={token} item={item} config={config}
@@ -131,13 +148,13 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
             selectedField={typeof selectedField === "string" && selectedField !== "all" ? selectedField : null}
             onSelectField={key => setSelectedField(key ?? "all")}
             onChange={patch => { if (!update(patch)) toast.error("That value is not valid"); }}
-            onClose={portfolio && selectedField ? dismissToken : closeEditor} onReset={() => setConfirmReset(true)} />
+            onClose={selectedField ? dismissToken : ()=>switchMode("Play")} onReset={() => setConfirmReset(true)} />
         )}
       </motion.div>}</AnimatePresence>
     </div>
 
-    {confirmReset && <Modal title="Restore original dashboard?" description="Your current edits will be replaced. You can undo this change afterward." onClose={() => setConfirmReset(false)}><button onClick={() => setConfirmReset(false)} className="rounded-xl bg-white/5 py-2.5 text-sm">Cancel</button><button onClick={() => { reset(template.defaultConfig); setConfirmReset(false); toast.success("Dashboard reset"); }} className="rounded-xl bg-rose-500 py-2.5 text-sm font-medium">Reset dashboard</button></Modal>}
-    {saveOpen && <Modal title="Save configuration" description="Create a named local version you can return to later." onClose={() => setSaveOpen(false)}><div className="col-span-2"><label htmlFor="configuration-name" className="mb-2 block text-xs text-white/45">Configuration name</label><input id="configuration-name" autoFocus value={saveName} maxLength={60} onChange={(event) => setSaveName(event.target.value)} onKeyDown={(event) => event.key === "Enter" && saveConfiguration()} className="h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm outline-none focus:border-violet-400" /></div><button onClick={() => setSaveOpen(false)} className="rounded-xl bg-white/5 py-2.5 text-sm">Cancel</button><button onClick={saveConfiguration} disabled={!saveName.trim()} className="rounded-xl bg-violet-500 py-2.5 text-sm font-medium disabled:opacity-40">Save version</button></Modal>}
+    {confirmReset && <Modal title="Reset simulation?" description="Your current edits will be replaced. You can undo this change afterward." onClose={() => setConfirmReset(false)}><button onClick={() => setConfirmReset(false)} className="rounded-xl bg-white/5 py-2.5 text-sm">Cancel</button><button onClick={() => { reset(template.defaultConfig); setSession(n=>n+1);switchMode("Play"); setConfirmReset(false); toast.success("Simulation reset"); }} className="rounded-xl bg-rose-500 py-2.5 text-sm font-medium">Reset simulation</button></Modal>}
+    {saveOpen && <Modal title="Save simulation" description="Create a named local version you can return to later." onClose={() => setSaveOpen(false)}><div className="col-span-2"><label htmlFor="configuration-name" className="mb-2 block text-xs text-white/45">Simulation name</label><input id="configuration-name" autoFocus value={saveName} maxLength={60} onChange={(event) => setSaveName(event.target.value)} onKeyDown={(event) => event.key === "Enter" && saveConfiguration()} className="h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm outline-none focus:border-violet-400" /></div><button onClick={() => setSaveOpen(false)} className="rounded-xl bg-white/5 py-2.5 text-sm">Cancel</button><button onClick={saveConfiguration} disabled={!saveName.trim()} className="rounded-xl bg-violet-500 py-2.5 text-sm font-medium disabled:opacity-40">Save simulation</button></Modal>}
   </div>;
 }
 

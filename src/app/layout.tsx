@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Toaster } from "sonner";
+import "@fontsource-variable/inter";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
     default: "EazyTool",
     template: "%s · EazyTool",
   },
-  description: "Interactive, customizable dashboard simulations for education, entertainment and UI demonstrations.",
+  description: "Interactive application simulators for learning, entertainment and UI demonstrations.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

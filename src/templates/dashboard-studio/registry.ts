@@ -9,7 +9,7 @@ const points = (values: number[]) =>
 
 const fields: EditableField[] = [
   { key: "profileName", label: "Profile name", type: "text" },
-  { key: "dashboardTitle", label: "Dashboard title", type: "text" },
+  { key: "dashboardTitle", label: "Balance label", type: "text" },
   { key: "primaryValue", label: "Primary value", type: "number", min: 0, max: 100000000 },
   { key: "secondaryValue", label: "Secondary value", type: "number", min: 0, max: 100000000 },
   { key: "growth", label: "Growth percentage", type: "range", min: -100, max: 500, step: 0.1 },
@@ -64,15 +64,15 @@ function config(
 
 const rawDashboardTemplates: DashboardTemplate[] = [
   {
-    id: "crypto-wallet", name: "CashApp", appName: "CashApp", category: "Cryptocurrency", isNew: true,
-    description: "Track a fictional digital-asset portfolio, allocation and market activity.", devices: ["mobile"], version: 1,
+    id: "crypto-wallet", name: "SprigPay", appName: "SprigPay", category: "Cryptocurrency", isNew: true,
+    description: "Practice payments, requests and cash management.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Home", "Assets", "Market", "Activity"], primaryLabel: "Portfolio balance",
     metrics: [{ label: "24h return", factor: .024, format: "currency" }, { label: "Assets", factor: .00017, format: "number" }, { label: "Allocation", factor: .00082, format: "percent" }],
     items: [{ name: "Aster", symbol: "AST", value: 48240, change: 5.2, color: "#8b5cf6" }, { name: "Nova", symbol: "NVA", value: 12780, change: 2.1, color: "#22d3ee" }, { name: "Lumen", symbol: "LMN", value: 6410, change: -1.3, color: "#f59e0b" }],
     defaultConfig: { ...config("Cash balance", 5000, 5, 4.5, "#ff4e57", "#000000", [42, 47, 45, 52, 56, 54, 63, 68]), theme: "dark", profileName: "Riley Foster" }, editableFields: fields,
   },
   {
-    id: "digital-banking", name: "PayPal", appName: "PayPal", category: "Banking",
+    id: "digital-banking", name: "Tidemint", appName: "Tidemint", category: "Banking",
     description: "Explore demo accounts, spending insights, savings goals and expenses.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Overview", "Spend", "Goals", "Cards"], primaryLabel: "Available balance",
     metrics: [{ label: "Spent this month", factor: .22, format: "currency" }, { label: "Saved", factor: .09, format: "currency" }, { label: "Budget used", factor: .0016, format: "percent" }],
@@ -80,7 +80,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     defaultConfig: { ...config("Hello", 1842.50, 3500, 4.8, "#0878e8", "#f3f6fa", [68, 54, 61, 47, 58, 44, 51, 39]), theme: "light", profileName: "Alex Carter" }, editableFields: fields,
   },
   {
-    id: "digital-payments", name: "Venmo", appName: "Venmo", category: "Digital payments", isNew: true,
+    id: "digital-payments", name: "Pico Circle", appName: "Pico Circle", category: "Digital payments", isNew: true,
     description: "A playful wallet with payment activity and category insights.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Wallet", "Pay", "Activity", "Profile"], primaryLabel: "Wallet balance",
     metrics: [{ label: "This week", factor: .14, format: "currency" }, { label: "Cashback", factor: .008, format: "currency" }, { label: "Payments", factor: .006, format: "number" }],
@@ -88,15 +88,15 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     defaultConfig: { ...config("Social payments", 0, 25, 12.4, "#0798f4", "#f5f5f7", [18, 25, 22, 34, 28, 41, 38, 49]), theme: "light", profileName: "Jordan Pays" }, editableFields: fields,
   },
   {
-    id: "crypto-exchange", name: "Chase Bank", appName: "Chase Bank", category: "Trading",
+    id: "crypto-exchange", name: "Asterfold", appName: "Asterfold", category: "Trading",
     description: "Explore fictional accounts, transfers, planning, benefits and financial tools.", devices: ["mobile"], version: 1,
     supportedThemes: ["light"], navigation: ["Accounts", "Transfer", "Plan", "Benefits", "Menu"], primaryLabel: "Available balance",
     metrics: [{ label: "Day P&L", factor: .031, format: "currency" }, { label: "Open orders", factor: .00008, format: "number" }, { label: "Buying power", factor: .42, format: "currency" }],
     items: [{ name: "Aster / USD", symbol: "AST", value: 64218, change: 3.4, color: "#22c55e" }, { name: "Nova / USD", symbol: "NVA", value: 3482, change: -1.8, color: "#3b82f6" }, { name: "Lumen / USD", symbol: "LMN", value: 172, change: 8.1, color: "#eab308" }],
-    defaultConfig: { ...config("Accounts", 4820.55, 12300, 6.75, "#0876c9", "#f4f6f8", [38, 43, 39, 52, 49, 58, 54, 66]), theme: "light", profileName: "Eazy Jordan" }, editableFields: fields,
+    defaultConfig: { ...config("Accounts", 4820.55, 12300, 6.75, "#0876c9", "#f4f6f8", [496, 312, 232, 120, 80]), theme: "light", profileName: "Eazy Jordan" }, editableFields: fields,
   },
   {
-    id: "stock-portfolio", name: "Phantom Wallet", appName: "Phantom Wallet", category: "Trading",
+    id: "stock-portfolio", name: "Orbitveil", appName: "Orbitveil", category: "Trading",
     description: "Explore a simulated token portfolio, swaps, predictions and market rankings.", devices: ["mobile"], version: 2,
     supportedThemes: ["dark"], navigation: ["Home", "Trade", "Predict", "Explore"], primaryLabel: "Portfolio value",
     metrics: [],
@@ -113,7 +113,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
       .map(field => field.key === "growth" ? { ...field, step: .01 } : field),
   },
   {
-    id: "business-revenue", name: "CoinBase Wallet", appName: "CoinBase Wallet", category: "Business analytics",
+    id: "business-revenue", name: "Prismbay", appName: "Prismbay", category: "Business analytics",
     description: "Explore a demo crypto balance, asset prices, trades and portfolio allocation.", devices: ["mobile"], version: 2,
     supportedThemes: ["light"], navigation: ["Home", "Prices", "Buy / sell", "My assets", "More"], primaryLabel: "Your balance",
     metrics: [],
@@ -136,7 +136,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
       .map(field => field.key === "growth" ? { ...field, step: .01 } : field),
   },
   {
-    id: "ecommerce", name: "Apple Pay", appName: "Apple Pay", category: "E-commerce",
+    id: "ecommerce", name: "Embercard", appName: "Embercard", category: "E-commerce",
     description: "Explore card balances, spending categories, Daily Cash and recent purchases.", devices: ["mobile"], version: 2,
     supportedThemes: ["light"], navigation: ["Wallet", "Card Balance", "Spending", "Daily Cash", "Transactions"], primaryLabel: "Card Balance",
     metrics: [],
@@ -166,6 +166,28 @@ const rawDashboardTemplates: DashboardTemplate[] = [
 export const dashboardTemplates: DashboardTemplate[] = rawDashboardTemplates.map((template) => ({
   ...template,
   devices: ["mobile"],
+  editableFields: template.editableFields.filter(({key}) => {
+    const allowed: Record<string, string[]> = {
+      "crypto-wallet": ["primaryValue","secondaryValue","currency","accentColor","backgroundColor"],
+      "digital-banking": ["profileName","primaryValue","secondaryValue","currency","accentColor","backgroundColor"],
+      "digital-payments": ["profileName","primaryValue","secondaryValue","currency","accentColor","backgroundColor"],
+      "crypto-exchange": ["profileName","primaryValue","secondaryValue","currency","accentColor","backgroundColor"],
+    };
+    return !allowed[template.id] || allowed[template.id].includes(key);
+  }).map(field => {
+    const amounts: Record<string,string[]> = {
+      "crypto-wallet": ["Cash balance","Invite reward"],
+      "digital-banking": ["Available balance","Savings"],
+      "digital-payments": ["Wallet balance","Friends"],
+      "crypto-exchange": ["Checking","Savings"],
+      "stock-portfolio": ["Portfolio value","Cash"],
+      "business-revenue": ["Portfolio value","Daily change"],
+    };
+    const pair=amounts[template.id];
+    if (pair && (field.key==="primaryValue" || field.key==="secondaryValue"))
+      return {...field,label:pair[field.key==="primaryValue"?0:1]};
+    return field;
+  }),
   navigation: ["stock-portfolio", "business-revenue", "ecommerce"].includes(template.id) ? template.navigation : ["Dashboard", "Activity", "Profile", "Settings"],
 }));
 

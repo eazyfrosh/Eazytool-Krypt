@@ -1,56 +1,39 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { BookOpen, Heart, Search, Sparkles, X } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { LayoutGrid, List } from "lucide-react";
 import { TemplateCard } from "./template-card";
+import { brands, EmptyState, Library, LibraryTitle } from "./library";
 import { dashboardTemplates } from "@/templates/dashboard-studio/registry";
 import { useDashboardPreferences } from "@/stores/dashboard-preferences-store";
+import s from "./library.module.css";
 
-type CollectionClientProps = { favoritesOnly?: boolean };
-
-export function CollectionClient({ favoritesOnly = false }: CollectionClientProps) {
+export function CollectionClient({ favoritesOnly = false }: { favoritesOnly?: boolean }) {
   const [query, setQuery] = useState("");
-  const [tutorial, setTutorial] = useState(false);
-  const hydrate = useDashboardPreferences((state) => state.hydrate);
-  const favorites = useDashboardPreferences((state) => state.favorites);
-  const hydrated = useDashboardPreferences((state) => state.hydrated);
-
+  const [category,setCategory] = useState("All apps");
+  const [list,setList] = useState(false);
+  const {favorites,hydrate,hydrated} = useDashboardPreferences();
   useEffect(() => hydrate(), [hydrate]);
-
-  const templates = useMemo(() => dashboardTemplates.filter((template) => {
-    const haystack = `${template.name} ${template.description} ${template.category} ${template.appName}`.toLowerCase();
+  const templates = dashboardTemplates.filter(template=>{
+    const [,group] = brands[template.id];
+    const haystack = [template.name,template.description,group,template.appName].join(" ").toLowerCase();
     return (!favoritesOnly || favorites.includes(template.id)) &&
-      (!query.trim() || haystack.includes(query.toLowerCase().trim()));
-  }), [favorites, favoritesOnly, query]);
-
-  return (
-    <div className="dashboard-studio-root min-h-screen bg-[#07080c] text-white">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_12%_0%,rgba(124,58,237,.16),transparent_32%),radial-gradient(circle_at_90%_12%,rgba(14,165,233,.1),transparent_28%)]" />
-      <div className="relative mx-auto max-w-[90rem] px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
-        <header className="mb-10">
-          <div className="flex items-center justify-between gap-2">
-            <Link href="/collection" className="shrink-0 rounded-md">
-              <Image src="/assets/eazytool.svg" alt="EazyTool" width={104} height={74} priority className="h-auto w-[76px] sm:w-[104px]" />
-            </Link>
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <Link href="/saved" className="rounded-full border border-white/10 px-2.5 py-2 text-sm text-white/65 transition hover:bg-white/5 hover:text-white sm:px-4">Saved</Link>
-              <Link href="/favorites" className="grid size-10 place-items-center rounded-full border border-white/10 text-white/65 transition hover:bg-white/5 hover:text-white" aria-label="Favorites"><Heart className="size-4" /></Link>
-              <button onClick={() => setTutorial(true)} aria-label="Tutorial" className="flex h-10 items-center gap-2 rounded-full bg-white px-3 text-sm font-medium text-black sm:px-4"><BookOpen className="size-4" /><span className="hidden min-[360px]:inline">Tutorial</span></button>
-            </div>
-          </div>
-          <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-end"><div><p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.22em] text-violet-300"><Sparkles className="size-3.5" /> {dashboardTemplates.length} interactive templates</p><h1 className="max-w-4xl text-4xl font-semibold tracking-[-.045em] sm:text-5xl lg:text-6xl">{favoritesOnly ? "Your favorite dashboards" : "Explore interactive dashboards"}</h1><p className="mt-5 max-w-2xl text-base leading-relaxed text-white/50 sm:text-lg">Customize, experiment and discover how modern digital interfaces work—with fictional data in a safe simulation studio.</p></div><label className="flex h-12 items-center gap-3 rounded-2xl border border-white/10 bg-white/[.04] px-4 focus-within:border-violet-400/60"><Search className="size-4 text-white/35" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search dashboards" aria-label="Search dashboards" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-white/30" />{query && <button onClick={() => setQuery("")} aria-label="Clear search"><X className="size-4 text-white/40" /></button>}</label></div>
-        </header>
-        {favoritesOnly && hydrated && favorites.length === 0 ? <EmptyState title="No favorites yet" text="Heart a dashboard in the collection and it will appear here." /> : templates.length === 0 ? <EmptyState title="No dashboards found" text="Try a different search term." /> : <motion.div layout className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{templates.map((template) => <TemplateCard key={template.id} template={template} />)}</motion.div>}
+      (category==="All apps" || group===category) && haystack.includes(query.trim().toLowerCase());
+  });
+  return <Library active={favoritesOnly?"/favorites":"/collection"}>
+    <LibraryTitle title={favoritesOnly?"Favorites":"Simulator Collection"} query={query} setQuery={setQuery}/>
+    <div className={s.filters}>
+      <div>{["All apps","Payments","Banking","Crypto"].map(c=>
+        <button key={c} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
+      <div className={s.views}>
+        <button aria-label="Grid view" aria-pressed={!list} onClick={()=>setList(false)}><LayoutGrid/></button>
+        <button aria-label="List view" aria-pressed={list} onClick={()=>setList(true)}><List/></button>
       </div>
-
-      <AnimatePresence>{tutorial && <div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true"><motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 18 }} className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#11131a] p-6 shadow-2xl"><div className="flex items-start justify-between"><div><p className="text-xs font-semibold uppercase tracking-widest text-violet-300">Quick start</p><h2 className="mt-2 text-2xl font-semibold">Make a mobile app yours</h2></div><button onClick={() => setTutorial(false)} aria-label="Close tutorial"><X className="size-5 text-white/50" /></button></div><ol className="mt-6 space-y-4">{["Choose any mobile app template.", "Explore its Dashboard, Activity, Profile and Settings screens.", "Enable Edit, then tap an outlined item to edit that exact field.", "Save named versions locally, then find them on the Saved page."].map((step, index) => <li key={step} className="flex gap-3 text-sm text-white/60"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-violet-500/15 text-xs font-semibold text-violet-300">{index + 1}</span><span className="pt-1">{step}</span></li>)}</ol><button onClick={() => setTutorial(false)} className="mt-7 w-full rounded-xl bg-white py-3 text-sm font-medium text-black">Start exploring</button></motion.div></div>}</AnimatePresence>
     </div>
-  );
-}
-
-function EmptyState({ title, text }: { title: string; text: string }) {
-  return <div className="grid min-h-72 place-items-center rounded-3xl border border-dashed border-white/15 bg-white/[.02] text-center"><div><Search className="mx-auto size-6 text-white/25" /><h2 className="mt-4 font-semibold">{title}</h2><p className="mt-2 text-sm text-white/40">{text}</p><Link href="/collection" className="mt-5 inline-block rounded-full bg-white px-4 py-2 text-sm font-medium text-black">View collection</Link></div></div>;
+    {templates.length ? <section aria-label="Application Simulators" className={list?s.list:s.grid}>
+      {templates.map(template=><TemplateCard key={template.id} template={template}/>)}
+    </section> : favoritesOnly && !hydrated ? null : favoritesOnly && !favorites.length ?
+      <EmptyState title="No favorites yet"/> :
+      <EmptyState title="No matching simulators" clear={()=>{setQuery("");setCategory("All apps");}}/>}
+  </Library>;
 }

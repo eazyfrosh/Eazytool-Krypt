@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
-import Image from "next/image";
 import { ArrowDown, BadgeCheck, Banknote, BatteryMedium, ChevronDown, ChevronRight, Moon, Plus, Search, Signal, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardItem, DashboardTemplate, EditableField, EditTarget, TokenTarget } from "@/templates/dashboard-studio/types";
 import { portfolioItems } from "@/templates/dashboard-studio/portfolio";
@@ -29,10 +28,7 @@ function priceLabel(value: number, money: Money) {
 
 function Avatar() {
   return <span className={s.avatar}>
-    <svg viewBox="0 0 24 24" width="22" aria-hidden="true">
-      <path fill="white" d="M5 12C5 2 19 2 19 12v7q0 1.8-1.6.8L15 18l-2.2 1.8q-.8.7-1.6 0L9 18l-2.4 1.8Q5 21 5 19Z"/>
-      <g fill="var(--accent)"><ellipse cx="10" cy="12" rx="1.15" ry="1.8"/><ellipse cx="14" cy="12" rx="1.15" ry="1.8"/></g>
-    </svg>
+    <BadgeCheck size={22}/>
   </span>;
 }
 
@@ -200,7 +196,7 @@ function Trade({ items, money, open, record, editToken }: { items: DashboardItem
     <dl className={s.quote}>
       <dt>Rate</dt><dd>1 {from.symbol} ≈ {rate} {to.symbol}</dd>
       <dt>Network fee</dt><dd>{money(fee, 3)}</dd>
-      <dt>Provider</dt><dd>Phantom Wallet</dd>
+      <dt>Provider</dt><dd>Orbitveil</dd>
     </dl>
     <button className={s.primary} disabled={!valid} onClick={review}>Review Order</button>
   </>;
@@ -260,7 +256,7 @@ function Explore({ items, money, details, editToken }: { items: DashboardItem[];
 
 export function StockThumbnail({ template }: { template: DashboardTemplate }) {
   return <div className={s.thumbnail}>
-    <div><span className={s.avatar}><Image src="/assets/brands/phantom.svg" alt="" width={22} height={22} /></span>{template.navigation.map(label => <span key={label}>{label}</span>)}</div>
+    <div><Avatar/>{template.navigation.map(label => <span key={label}>{label}</span>)}</div>
     <small>{template.defaultConfig.profileName}</small>
     <h3>${template.defaultConfig.primaryValue}</h3>
     <b>+$0.0753　+{template.defaultConfig.growth}%</b>

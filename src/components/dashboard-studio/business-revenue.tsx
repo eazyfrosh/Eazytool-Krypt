@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
-import Image from "next/image";
 import { ArrowLeft, ArrowRight, BatteryFull, Bell, ChartLine, ChevronDown, ChevronRight, ChevronsUpDown, CreditCard, Delete, Ellipsis, House, Plus, Search, Shield, Signal, Star, UserRound, Wallet, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardItem, DashboardTemplate, EditTarget, TokenTarget } from "@/templates/dashboard-studio/types";
 import { portfolioItems } from "@/templates/dashboard-studio/portfolio";
@@ -62,7 +61,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
     "data-editable":editMode, onClick:editMode ? ()=>onEditField?.(target) : fallback,
   });
   const menu = [
-    {icon:CreditCard, name:"CoinBase Wallet", note:"Spend crypto, earn rewards", body:"Virtual demo card •••• 4242 · Spending is disabled in this preview."},
+    {icon:CreditCard, name:"Prismbay Wallet", note:"Spend crypto, earn rewards", body:"Virtual demo card •••• 4242 · Spending is disabled in this preview."},
     {icon:Star, name:"Rewards", note:"Earn up to 5.1% APY on USDC", body:"Sample yearly rewards on your USD Coin balance · "+money((holdings.find(a=>a.symbol==="USDC")?.units ?? 0)*.051)},
     {icon:Shield, name:"Security", note:"2FA, passkeys, vault", body:"Two-factor authentication · On. Passkeys and vault access are unavailable in this simulation."},
     {icon:UserRound, name:"Profile & settings", note:"Payment methods, limits", body:""},
@@ -124,7 +123,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
           </div>
         </div>
         {tab===0 ? <>
-          <Chart data={lineData} large/>
+          <div data-down={config.growth<0}><Chart data={lineData} large/></div>
           <div className={s.periods}>{periods.map((p,i)=><button key={p} aria-pressed={period===i} onClick={()=>setPeriod(i)}>{p}</button>)}</div>
           <div className={s.actions}>{[Plus,ArrowLeft,ArrowRight,ChartLine].map((Icon,i)=>{
             const label=["Buy","Send","Receive","Prices"][i];
@@ -173,7 +172,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
 }
 
 export function RevenueThumbnail({template}:{template:DashboardTemplate}) {
-  return <div className={s.thumbnail}><span className={s.avatar}><Image src="/assets/brands/coinbase.svg" alt="" width={24} height={24} /></span>Your balance<strong>$15,960.69</strong>
+  return <div className={s.thumbnail}><span className={s.avatar}>AK</span>Your balance<strong>$15,960.69</strong>
     <b>▲ $342.18 (+2.19%)</b><Chart large data={template.defaultConfig.chartData.map(p=>p.value)}/>
     {template.items.slice(0,2).map(a=><div key={a.symbol}><Coin item={a}/>{a.name}<b>+{a.change}%</b></div>)}</div>;
 }

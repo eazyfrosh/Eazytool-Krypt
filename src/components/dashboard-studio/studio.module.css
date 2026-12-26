@@ -1,0 +1,68 @@
+.studio {
+  background:radial-gradient(ellipse at 50% 40%,#261a3c 0%,#100e17 48%,#09090c 80%);
+  height:100dvh;display:flex;flex-direction:column;color:white;color-scheme:dark;
+  font:500 14px/1.4 "Inter Variable",system-ui,sans-serif;
+}
+.toolbar,.toolbar nav,.name,.tools,.status,.toolbar a,.toolbar button,.status button,.run,.run button,.scenario label,.readout {display:flex;align-items:center;gap:9px}
+.toolbar {padding:12px 2vw;background:#101015;border-bottom:1px solid #ffffff14;flex:none}
+.toolbar a,.toolbar button,.status button,.run button {justify-content:center;color:#b8b5c5;padding:10px;min-height:38px;border-radius:10px;transition:.18s}
+.toolbar svg,.status svg,.run svg {width:16px;height:16px;flex:none}
+.name {font-weight:600;min-width:174px}
+.name small {display:block;font-size:11px;color:#a6a1b6;font-weight:450}
+.toolbar nav {margin:auto;border:1px solid #ffffff10;background:#09090d;border-radius:14px;padding:4px;gap:2px}
+.toolbar nav button {font-size:13px;padding:9px 15px}
+.tools {gap:3px}
+.toolbar button,.status button,.run button,.scenario input,.scenario select,.scenario circle {cursor:pointer}
+.toolbar a:hover,.toolbar button:enabled:hover,.run button:hover {background:#ffffff12;color:white}
+.toolbar button[aria-pressed=true],.status button {color:#e2d3ff;background:#9a69ff32}
+.toolbar .save,.run button:last-child {background:#b79afa;color:#180f28;font-weight:650;padding-inline:16px}
+.toolbar button:disabled,.run button:disabled {opacity:.35;cursor:default}
+.status {justify-content:center;flex:none;padding:7px 12px;background:#1c152b;color:#d6bdff;font-size:11px;text-transform:uppercase;letter-spacing:.11em;min-height:34px}
+.status strong {display:flex;align-items:center;gap:9px;font-weight:670}
+.status strong:before {content:"";width:6px;height:6px;border-radius:50%;background:#b895ff;box-shadow:0 0 10px #b895ff}
+.status button {min-height:30px;padding:5px 12px;font-size:12px;letter-spacing:0}
+.workspace {display:flex;flex:1;min-height:0}
+.workspace>div {overflow:auto}
+@media(max-width:1023px){.workspace>div {overflow:visible}}
+.studio .status {z-index:2}
+.studio [data-session] {animation:enter-sim .3s ease-out}
+@keyframes enter-sim {from{opacity:.4}to{opacity:1}}
+.stage {min-height:0;min-width:0;flex:1;position:relative;overflow:auto;padding:16px;display:grid;place-items:center}
+.stage>[aria-label] {width:min(390px,calc((100dvh - 144px) * .484));min-width:310px}
+.studio[data-present=true] .stage>[aria-label] {max-width:550px;width:min(550px,calc((100dvh - 76px) * .484))}
+.studio[data-present=true] {background:#050506}
+.scenario {width:350px;padding:24px;overflow:auto;display:flex;flex-direction:column;gap:20px;background:#131219;border-left:1px solid #ffffff14;color:#bbb6c9;font-size:13px}
+.scenario>* {flex:none}
+.scenario select,.scenario input[type=number] {background:#211f2a;border:1px solid #ffffff18;color:white;border-radius:10px;padding:11px;width:100%}
+.scenario label,.readout {justify-content:space-between}
+.scenario input[type=number] {width:100px}
+.scenario input[type=range] {width:65%;accent-color:#bea0ff}
+.scenario>svg {width:100%;height:110px;overflow:visible}
+.readout b {display:block;font-size:18px;color:white;overflow-wrap:anywhere}
+.run button {background:#ffffff0b;flex:auto}
+.scenario small {font-size:12px;color:#a8a2b6}
+@media(max-width:1023px){
+ .workspace {flex-direction:column}
+ .toolbar {flex-wrap:wrap;gap:6px;padding:5px 10px}
+ .toolbar nav {width:100%;order:1}
+ .toolbar nav button {flex:auto;font-size:12px;padding:6px 3px;gap:5px;min-height:32px}
+ .name {min-width:0;flex:1;font-size:12px}
+ .name small,.tools button span {display:none}
+ .name>span {width:28px;height:28px;border-radius:8px}
+ .toolbar a,.toolbar button,.toolbar .save {padding:7px}
+ .toolbar svg {width:15px;height:15px}
+ .stage {padding:0;display:block;overflow:hidden}
+ .stage>[aria-label],.studio[data-present=true] .stage>[aria-label] {width:100%;height:100%;max-width:none;min-width:0}
+ .status {font-size:10px}
+ .scenario {width:100%;max-height:42dvh;padding:10px 16px;gap:10px;border-top:1px solid #ffffff16}
+ .scenario select,.scenario input[type=number] {padding:7px}
+ .scenario p {display:none}
+ .scenario>svg {height:40px}
+ .readout b {font-size:14px}
+ .run button {padding:7px}
+}
+@media(max-width:380px){
+ .toolbar nav button {font-size:11px}
+ .toolbar nav svg {display:none}
+ .name>span {display:none}
+}

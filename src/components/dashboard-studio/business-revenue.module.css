@@ -121,3 +121,5 @@
   .keys button {height:7.4cqh;min-height:35px}
   .trade .primary {height:42px}
 }
+@media(min-width:1024px){.app nav{padding-bottom:19px}}
+.app .scroll>div[data-down]{display:flow-root}

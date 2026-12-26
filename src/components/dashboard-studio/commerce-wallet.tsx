@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import Image from "next/image";
-import { BatteryFull, BusFront, ChevronLeft, ChevronRight, DollarSign, Ellipsis, Film, Nfc, ShoppingBag, ShoppingCart, Signal, Utensils, Wifi, X } from "lucide-react";
+import { Flame, BatteryFull, BusFront, ChevronLeft, ChevronRight, DollarSign, Ellipsis, Film, Nfc, ShoppingBag, ShoppingCart, Signal, Utensils, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
 import "@fontsource-variable/inter";
 import s from "./commerce-wallet.module.css";
@@ -10,20 +9,17 @@ import s from "./commerce-wallet.module.css";
 type Props = { template: DashboardTemplate; config: DashboardConfig; editMode: boolean; onEditField?: (target: EditTarget) => void };
 type Page = "Wallet" | "Card Balance" | "Spending" | "Daily Cash" | "Transactions" | "Pay";
 const merchants = [
-  ["Apple Store", 9.99, 3, 0], ["Whole Foods Market", 64.2, 3, 1],
+  ["Ember Store", 9.99, 3, 0], ["Whole Foods Market", 64.2, 3, 1],
   ["Blue Bottle Coffee", 6.75, 2, 2], ["Uber", 18.4, 2, 3],
   ["Target", 88.3, 2, 0], ["Netflix", 15.99, 1, 4],
   ["Shell", 52.1, 2, 3], ["Trader Joe's", 41.85, 2, 1],
 ] as const;
 const icons = [ShoppingBag, ShoppingCart, Utensils, BusFront, Film];
 
-function Card({ name, brandSrc }: { name: string; brandSrc?: string }) {
+function Card({ name }: { name: string }) {
   return <span className={s.card}>
-    <svg viewBox="0 0 24 24" width="21" fill="#151515" aria-hidden="true">
-      <path d="M16.4 1c.1 2.3-1.8 5-4.5 5 .1-2.8 2.5-4.9 4.5-5ZM12 7.2c1.4 0 2.5-1.2 4.5-1.2 1.7 0 3 .7 4 2.1-3.7 2.2-3.2 7.3.7 8.7-1.1 3-3 5.6-4.8 5.6-1.5 0-2.2-1-4.2-1s-2.9 1-4.1 1C5.2 22.4 2 16.1 3 11.2 3.7 7.9 6 6 8.6 6c1.3 0 2.4 1.2 3.4 1.2Z"/>
-    </svg>
+    <Flame size={21} fill="currentColor"/>
     <Nfc size={15} strokeWidth={1.5}/>
-    {brandSrc && <Image src={brandSrc} alt="" width={28} height={28} />}
     <span>{name}</span><i/>
   </span>;
 }
@@ -52,18 +48,20 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
     return { "data-editable": editMode, onClick: () => editMode ? onEditField?.(key) : go(next) };
   }
   const total = template.items.reduce((sum,item) => sum + item.value, 0);
-  const weeks = template.defaultConfig.chartData;
-  const weekMax = Math.max(...weeks.map(point=>point.value));
+  const weeks = config.chartData.length === 4 ? config.chartData : template.defaultConfig.chartData;
+  const weekTotal = weeks.reduce((sum,p)=>sum+p.value,0) || 1;
+  const weekMax = Math.max(1,...weeks.map(point=>point.value));
   const weekly = <section className={s.panel}>
     <h2>{page === "Spending" ? "Weekly Activity" : "This Month"}</h2>
-    {page === "Card Balance" && <p>Spending by week</p>}
+    {page === "Card Balance" && <p>W{week+1} · {money(weeks[week].value * spending / weekTotal,true)}</p>}
     <div className={s.weeks}>{weeks.map(({value},i) => {
       const label = "W" + (i+1);
-      const sum = money(value * spending / total, true);
+      const sum = money(value * spending / weekTotal, true);
       return <button key={label} aria-label={label+" "+sum} title={sum} aria-pressed={week===i} onClick={()=>setWeek(i)}>
         <i style={{height:spending ? 104 * value / weekMax : 1}}/>{label}
       </button>;
     })}</div>
+    {page==="Spending" && <p className="pb-4">W{week+1} · {money(weeks[week].value * spending / weekTotal,true)}</p>}
   </section>;
   const activity = <section className={s.panel}>
     {(cash || home) && <h2>{home ? "Latest Transactions" : "Earned From"}</h2>}
@@ -154,7 +152,7 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
 }
 
 export function WalletThumbnail({template}:{template:DashboardTemplate}) {
-  return <div className={s.thumb}><Card name={template.defaultConfig.profileName} brandSrc="/assets/brands/applepay.svg" />
+  return <div className={s.thumb}><Card name={template.defaultConfig.profileName}/>
     <section className={s.panel}><h2>Card Balance</h2><strong>$1,240.55</strong><div className={s.paid}>No Payment Due · Paid</div></section>
   </div>;
 }

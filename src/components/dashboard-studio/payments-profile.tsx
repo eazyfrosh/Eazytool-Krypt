@@ -59,7 +59,7 @@ export function PaymentsProfile({ template, config, balance, editMode, onEditFie
       <div className={styles.actions}>
         <button onClick={() => onAction("Create group")}><Plus aria-hidden="true" />Create group</button>
         <button onClick={() => onAction("Friends")}>
-          <span className={styles.spark} aria-hidden="true">✦</span>Friends +<span>25</span>
+          <span className={styles.spark} aria-hidden="true">✦</span>Friends +<span>{Math.round(config.secondaryValue)}</span>
         </button>
         <button onClick={() => onAction("Add a teen")}><Plus aria-hidden="true" />Add a teen</button>
       </div>
@@ -75,7 +75,7 @@ export function PaymentsProfile({ template, config, balance, editMode, onEditFie
             <button onClick={() => onAction("Payments rewards")} className={styles.rewards}>
               <span className={styles.merchants} aria-hidden="true"><i>D</i><i>M</i><i>T</i></span>
               <span className={styles.copy}>
-                <strong>Turn on Venmo Rewards</strong>
+                <strong>Turn on Pico Rewards</strong>
                 <span>Earn up to 5% on your favorite brands</span>
               </span>
               <ChevronRight aria-hidden="true" />
@@ -94,7 +94,7 @@ export function PaymentsProfile({ template, config, balance, editMode, onEditFie
               <button className={styles.debit} onClick={() => onAction("Pay in a tap")}>
                 <span className={styles.mark} aria-hidden="true">P</span>
                 <span className={styles.copy}>
-                  <strong>Pay with Venmo in a tap</strong>
+                  <strong>Pay with Pico in a tap</strong>
                   <span>Set up your demo debit card</span>
                 </span>
                 <ChevronRight aria-hidden="true" />

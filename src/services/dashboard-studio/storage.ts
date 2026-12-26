@@ -7,7 +7,7 @@ export interface StudioStorageAdapter {
   loadDraft(templateId: string): DashboardConfig | null;
   saveDraft(templateId: string, config: DashboardConfig): void;
   listSaved(): SavedConfiguration[];
-  saveNamed(configuration: SavedConfiguration): void;
+  saveNamed(configuration: SavedConfiguration): boolean;
   removeSaved(id: string): void;
   getFavorites(): string[];
   setFavorites(ids: string[]): void;
@@ -26,11 +26,12 @@ function read(key: string): unknown {
 }
 
 function write(key: string, value: unknown) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined") return false;
   try {
     window.localStorage.setItem(`${PREFIX}.${key}`, JSON.stringify(value));
+    return true;
   } catch {
-    // Private browsing and storage quotas should never make the studio unusable.
+    return false;
   }
 }
 
@@ -73,7 +74,8 @@ export const localStudioStorage: StudioStorageAdapter = {
   saveNamed(configuration) {
     const current = this.listSaved();
     const next = [configuration, ...current.filter((item) => item.id !== configuration.id)];
-    write("saved", { version: 1, items: next });
+    const parsed = savedConfigurationsSchema.safeParse({version:1,items:next});
+    return parsed.success && write("saved", parsed.data);
   },
   removeSaved(id) {
     write("saved", { version: 1, items: this.listSaved().filter((item) => item.id !== id) });

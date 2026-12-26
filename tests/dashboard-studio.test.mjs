@@ -45,13 +45,13 @@ test("registry contains seven unique dashboard templates", async () => {
   const ids = [...source.matchAll(/\bid: "([a-z-]+)", name:/g)].map((match) => match[1]);
   assert.equal(ids.length, 7);
   assert.equal(new Set(ids).size, 7);
-  for (const name of ["CashApp", "PayPal", "Venmo", "Chase Bank", "Phantom Wallet", "CoinBase Wallet", "Apple Pay"]) assert.match(source, new RegExp(`name: "${name.replace(" ", "\\s+")}"`));
+  assert.deepEqual((await import("../src/templates/dashboard-studio/registry.ts")).dashboardTemplates.map(t=>t.name),["SprigPay","Tidemint","Pico Circle","Asterfold","Orbitveil","Prismbay","Embercard"]);
 });
 
-test("rendered dashboards omit simulation and no-real-funds disclosures", async () => {
-  const source = await readFile(rendererPath, "utf8");
-  assert.doesNotMatch(source, /SIMULATION ONLY/);
-  assert.doesNotMatch(source, /NO REAL FUNDS/);
+test("the studio identifies simulated data outside the hideable controls", async () => {
+  const source=await readFile(new URL("./preview-studio.tsx",rendererPath),"utf8");
+  assert.match(source,/Simulation · Fictional data/);
+  assert.ok(source.indexOf("Simulation · Fictional data") > source.indexOf("</header>"));
 });
 
 test("versioned local persistence validates drafts and saved configurations", async () => {
@@ -78,15 +78,35 @@ test("editor includes undo, redo, reset and debounced persistence", async () => 
   assert.match(source, /<div className="h-full min-h-0">/);
 });
 
-test("mobile previews start full screen and expose the toolbar on exit", async () => {
-  const preview = await readFile(new URL("./preview-studio.tsx", rendererPath), "utf8");
-  assert.match(preview, /const \[expanded, setExpanded\] = useState\(true\)/);
-  assert.match(preview, /expanded \? "max-lg:hidden" : ""/);
-  assert.match(preview, /setExpanded\(false\)\} aria-label="Exit full screen"/);
-  assert.match(preview, /h-dvh flex-col/);
-  assert.match(preview, /h-full w-full lg:aspect-\[390\/806\] lg:h-auto lg:max-w-\[390px\]/);
-  assert.match(preview, /aria-label="Full screen"/);
-  assert.match(preview, /event.key === "Escape"/);
+test("Play is the default, with a keyboard and touch exit from Present",async()=>{
+  const preview=await readFile(new URL("./preview-studio.tsx",rendererPath),"utf8");
+  assert.match(preview,/useState<Mode>\("Play"\)/);
+  assert.match(preview,/aria-label="Exit presentation"/);
+  assert.match(preview,/event.key === "Escape"/);
+});
+
+test("all seven simulators produce validated independent scenario frames",async()=>{
+  const {dashboardTemplates}=await import("../src/templates/dashboard-studio/registry.ts");
+  const {simulate,scenariosFor}=await import("../src/templates/dashboard-studio/scenarios.ts");
+  const seen=new Set();
+  for(const template of dashboardTemplates) {
+    const base=structuredClone(template.defaultConfig);
+    if(["stock-portfolio","business-revenue"].includes(template.id))
+      base.tokens=Object.fromEntries(template.items.map(item=>[item.symbol,tokenValues(item,base)]));
+    const before=structuredClone(base);
+    for(const kind of scenariosFor(template.id)) {
+      seen.add(kind);
+      const frames=Array.from({length:13},(_,i)=>simulate(template.id,base,kind,i,1000));
+      frames.forEach(frame=>dashboardConfigSchema.parse(frame.config));
+      assert.deepEqual(frames[12],simulate(template.id,base,kind,12,1000));
+      assert.notEqual(frames[0].value,frames[12].value);
+      if(kind==="recovery") assert.ok(frames[4].value<frames[0].value && frames[12].value>frames[0].value);
+      if(kind==="savings") assert.equal(frames[12].value-frames[0].value,1000);
+      if(kind==="decline") assert.ok(frames[12].value<frames[0].value);
+    }
+    assert.deepEqual(base,before);
+  }
+  assert.equal(seen.size,7);
 });
 
 test("mobile apps include full navigation and tap-to-edit controls", async () => {
@@ -103,13 +123,12 @@ test("app actions navigate to contextual full screens", async () => {
   assert.match(renderer, /isAddCash/);
   assert.match(renderer, /isCashOut/);
   assert.match(renderer, /function actionMeta/);
-  assert.doesNotMatch(renderer, /SIMULATED TRANSACTION · NO REAL FUNDS/);
 });
 
 test("digital banking uses a reference-inspired balance and activity experience", async () => {
   const renderer = await readFile(rendererPath, "utf8");
   assert.match(renderer, /function BankingHome/);
-  assert.match(renderer, /Paypal balance/);
+  assert.match(renderer, /Tidemint balance/);
   assert.match(renderer, /function BankingWallet/);
   assert.match(renderer, /function BankingActivity/);
   assert.match(renderer, /function BankingMore/);
@@ -159,7 +178,6 @@ test("stock portfolio opens a dedicated mobile simulation with four interactive 
   assert.match(renderer, /<StockPortfolio /);
   assert.match(renderer, /<StockThumbnail /);
   assert.match(registry, /navigation: \["Home", "Trade", "Predict", "Explore"\]/);
-  assert.doesNotMatch(portfolio, /SIMULATION ONLY · NO REAL FUNDS/);
   assert.match(portfolio, /Search tokens/);
   assert.match(portfolio, /Reverse swap/);
   assert.match(portfolio, /Review Order/);

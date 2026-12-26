@@ -10,7 +10,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ templateId: string }> }): Promise<Metadata> {
   const { templateId } = await params;
   const template = getDashboardTemplate(templateId);
-  return { title: template ? `${template.name} simulator` : "Dashboard not found" };
+  return { title: template ? `${template.name} simulator` : "Simulator not found" };
 }
 
 export default async function StudioPage({ params }: { params: Promise<{ templateId: string }> }) {
