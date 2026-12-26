@@ -153,9 +153,10 @@ test("crypto wallet includes balance, keypad payment and activity screens", asyn
 
 test("digital payments includes social feed, cards, crypto and profile screens", async () => {
   const renderer = await readFile(rendererPath, "utf8");
-  assert.match(renderer, /function PaymentsHome/);
-  assert.match(renderer, /function PaymentsCards/);
-  assert.match(renderer, /function PaymentsCrypto/);
+  const pico=await readFile(new URL("./pico-circle.tsx", rendererPath),"utf8");
+  assert.match(pico, /function PaymentsHome/);
+  assert.match(pico, /function PaymentsCards/);
+  assert.match(pico, /function PaymentsCrypto/);
   assert.match(renderer, /<PaymentsProfile /);
   assert.match(renderer, /paymentsNavigation/);
   assert.match(renderer, /id: "PayRequest", label: "Pay\/Request"/);

@@ -1,0 +1,112 @@
+.app,.order {font:480 15px/1.32 "Inter Variable",system-ui,sans-serif;color:#0c0c0e;letter-spacing:-.025em;container-type:inline-size;padding:12px 2% 8px;--grey:#efefef;--blue:#0069c9;--muted:#58585c}
+.app button,.order button {cursor:pointer;transition:opacity .15s}
+.app button:active,.order button:active {opacity:.65}
+.app h1 {font-size:clamp(25px,7.6cqw,33px);font-weight:550;letter-spacing:-.05em;margin:12px 3.6% 15px}
+.app h2,.order h2 {font-size:16px;font-weight:580;letter-spacing:-.028em}
+.app small,.order small {display:block;color:var(--muted);font-size:13px;font-weight:430;margin-top:2px}
+.app i {font-style:normal}
+.app section,.alert,.credit,.app article,.promos button,.overlay section {border-radius:clamp(20px,6cqw,30px);background:#fff;overflow:hidden;margin-bottom:10px}
+.app section h2 {padding:17px 5% 3px}
+.app section p {padding:9px 5% 20px;color:var(--muted);font-size:14px}
+.search,.search button,.promos,.promos button,.postTop,.reactions,.reactions button,.debit>div,.debit button,.routing,.routing button,.cardRow,.offer,.credit,.caption,.coin,.alert,.periods,.detailTop,.trade,.position>div,.overlay section div,.toast,.quick {display:flex;align-items:center}
+.search {gap:8px;margin:5px 1.7% 15px}
+.search button,.detailTop button {height:46px;background:#fafafa;box-shadow:0 6px 14px #00000010;border-radius:40px;justify-content:center;aspect-ratio:1}
+.search button:first-child {flex:1;justify-content:start;gap:10px;padding:0 4%;font-weight:420;color:#484849;font-size:clamp(12px,3.7cqw,16px);aspect-ratio:auto}
+.search button:first-child svg {width:17px;color:#111}
+.promos {gap:6px;margin-bottom:6px}
+.promos button {flex:1;min-width:0;text-align:left;font-size:clamp(11px,3.4cqw,14px);font-weight:550;padding:0 3%;height:64px;border-radius:21px}
+.promos b,.post i,.cardRow i,.offer i,.mark,.detailTop button,.alert i,.keys button {display:grid;place-items:center;border-radius:50%;flex:none}
+.promos b {background:#063cca;color:white;font-size:17px;font-style:italic;width:8cqw;height:8cqw;margin-right:8px}
+.promos button:first-child b {background:#de029b;margin-right:-9px}
+.promos button:first-child b+b {background:#f23010;margin-right:7px;outline:1px solid white}
+.promos span {min-width:0}
+.promos small {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:3.1cqw}
+.app article {padding:5.5% 5.5% 4%;border-radius:7cqw}
+.postTop {gap:7px;font-size:11px;color:var(--muted)}
+.postTop button {margin-left:auto;color:black}
+.post {text-align:left;font-size:clamp(18px,5.8cqw,26px);letter-spacing:-.04em;line-height:1.25;margin:5% 0 8%;min-height:2.5em}
+.post span {color:#666}
+.post svg {display:inline;width:1em}
+.post i {display:inline-grid;vertical-align:middle;width:1.95em;height:1.95em;font-size:.5em;background:#087466;color:white;margin-right:4px}
+.reactions {gap:5px}
+.reactions button {min-width:12cqw;height:12cqw;justify-content:center;gap:6px;background:var(--grey);border-radius:50px;font-size:4cqw;padding:0 3.3%}
+.reactions svg {width:4.8cqw;height:auto}
+.reactions button[aria-pressed=true],.offer button[aria-pressed=true] {background:#e8f4ff;color:#0065c0}
+.reactions .thanks {background:black;color:white;padding-inline:5%}
+.debit {display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:1.58;margin:0 4% 18px;padding:4.5%;color:white;background:radial-gradient(circle at 30% 55%,#d1a4fa,transparent 40%),radial-gradient(circle at 99% 105%,#ebff22,#46e8a9 9%,transparent 24%),linear-gradient(130deg,#17d4ec,#1052ff 70%,#1850c4);border-radius:14px;box-shadow:0 10px 24px #1441a32b}
+.debit b {font-size:23px;font-weight:950;font-style:italic}
+.debit>div {gap:12px}
+.debit button {background:white;color:#121215;gap:6px;border-radius:50px;height:10cqw;padding:0 3cqw;font-size:14px}
+.debit button svg {width:4cqw;color:#0066c5}
+.debit i {margin-left:auto;width:11cqw;height:11cqw;background:#ff9d00;border-radius:50%;box-shadow:-6.5cqw 0 0 #ff0016}
+.cardGroup,.credit {margin-inline:4%;padding:1.5% 4.5%}
+.routing,.caption {justify-content:space-between;font-size:clamp(12px,3.5cqw,15px);color:var(--muted);margin:7px 0}
+.routing button {gap:4px}
+.balance {font-size:clamp(22px,6.6cqw,30px);margin-bottom:6px;overflow-wrap:anywhere}
+.app [data-editable=true] {outline:1px dashed var(--blue)}
+.cardRow,.offer,.credit {gap:4%;min-height:clamp(50px,15cqw,65px);font-weight:550}
+.cardRow {width:100%}
+.cardRow i,.offer i {background:var(--grey);width:9.5cqw;height:9.5cqw}
+.cardRow svg,.credit svg {width:18px}
+.cardRow>svg:last-child,.credit svg:last-child {margin-left:auto;color:#999}
+.caption {padding:8px 3.5% 0;font-size:12px}
+.caption button {color:var(--blue)}
+.offer {padding:2% 4%;font-size:14px}
+.offer i {color:white}
+.offer button,.periods button,.quick button {margin-left:auto;border-radius:40px;background:var(--grey);padding:8px 12px;font-size:13px}
+.credit {width:92%;background:white}
+.coin {width:100%;text-align:left;gap:4%;padding:0 5%;min-height:clamp(64px,19cqw,86px);font-size:clamp(14px,4.35cqw,19px);font-weight:550}
+.mark {width:9.5cqw;height:9.5cqw;font-weight:760;font-size:6cqw}
+.mark svg {width:68%}
+.coin span:last-child {text-align:right;margin-left:auto}
+.coin small {font-size:clamp(12px,3.85cqw,16px)}
+.coin small svg {display:inline;margin-left:4px}
+.alert {width:100%;padding:0 5%;height:16cqw;font-weight:580}
+.alert i {display:flex;justify-content:flex-start;width:13cqw;margin-left:auto;background:#fff;border:1px solid #ceced2;padding:2px;border-radius:30px}
+.alert i:before {content:"";display:block;background:#84848b;width:6.4cqw;height:6.4cqw;border-radius:50%;transition:transform .2s}
+.alert[aria-checked=true] i {background:var(--blue)}
+.alert[aria-checked=true] i:before {background:white;transform:translateX(calc(6.6cqw - 6px))}
+.app .loss {color:#bf1220}
+.app .gain {color:#007666}
+
+.detail,.order {height:100%;overflow:auto;scrollbar-width:none;background:#efefef;color:#111;animation:enter .2s ease-out}
+.detail .app {padding-bottom:100px}
+.detailTop {justify-content:space-between;margin:0 2% 11px}
+.detailTop button {width:44px;height:44px}
+.detailTop svg {width:20px}
+.quote {padding:0 3.5%;font-size:clamp(24px,8cqw,35px);font-weight:550;letter-spacing:-.045em}
+.quote strong {display:block;font-weight:420;margin-top:4px;font-size:1.08em}
+.quote small {letter-spacing:-.02em}
+.graph {width:97%;height:clamp(145px,46cqw,230px);margin:10% auto 2%;display:block}
+.periods {justify-content:space-around;margin:0 1.5% 10px}
+.periods button {margin:0;padding:7px 3%;font-size:clamp(11px,3.25cqw,15px)}
+.periods button[aria-pressed=true],.trade button:last-child,.primary {color:white;background:black}
+.position strong {display:block;padding:0 5% 4%;font-size:7.8cqw;font-weight:470;letter-spacing:-.04em}
+.position>div,.overlay section div {justify-content:space-between;padding:4.7% 0;margin:0 5%;border-bottom:1px solid #dfdfdf;font-size:clamp(12px,3.6cqw,17px);color:#555}
+.position b,.overlay b {font-weight:550;color:black}
+.trade {position:absolute;bottom:0;left:0;right:0;padding:14px 4% max(19px,env(safe-area-inset-bottom));gap:10px;background:linear-gradient(transparent,#efefef 40%)}
+.trade button,.primary {border-radius:50px;height:52px;font-size:16px;font-weight:550;flex:1;cursor:pointer}
+.trade button:first-child {background:white}
+.toast {position:absolute;top:5px;left:2%;right:2%;padding:14px 4%;box-shadow:0 4px 16px #0002;border-radius:6px;gap:9px;background:#edf7f6;color:#00796e;font-size:14px;z-index:2}
+.order {background:#fcfcfc;text-align:center;padding:10px 4%;container-type:size}
+.orderTitle {position:relative;line-height:52px}
+.orderTitle button {position:absolute;left:0;height:100%;color:var(--blue)}
+.order output {display:block;margin:clamp(10px,5cqh,55px) auto 0;letter-spacing:-.065em;font-weight:420}
+.quick {gap:2%;justify-content:center;margin:3% auto 5%}
+.quick button {margin:0;padding:8px 4%;font-weight:600}
+.keys {display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.keys button {background:linear-gradient(#fafafa,#eee);height:clamp(43px,7cqh,62px);border-radius:36px;font-size:24px}
+.primary {margin-top:12px;width:100%}
+.primary:disabled {opacity:.24}
+.overlay {position:absolute;inset:0;background:#0006;display:flex;align-items:end;text-align:left}
+.overlay>div {border-radius:36px 36px 0 0;background:white;width:100%;padding:0 4% max(24px,env(safe-area-inset-bottom));animation:rise .2s ease-out;max-height:100%;overflow:auto}
+.overlay button:first-child {display:grid;place-items:center;width:100%;height:24px}
+.overlay i {width:36px;height:4px;border-radius:8px;background:#ccc}
+.overlay h2 {text-align:center;margin-bottom:14px}
+.overlay section {background:#f3f3f3}
+.overlay p {color:#555;font-size:13px}
+@keyframes enter {from{opacity:.5;transform:translateX(8%)}}
+@keyframes rise {from{transform:translateY(80%)}}
+
+
+@container (max-height:530px){.order output{margin-top:4px}.orderTitle{line-height:40px}.quick{margin:8px auto}.keys button{height:42px}.order .primary{height:44px}}

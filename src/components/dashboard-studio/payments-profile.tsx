@@ -16,7 +16,7 @@ type ProfileProps = {
 
 export function paymentInitials(name: string, defaultName: string) {
   // The sample avatar has a custom monogram independent of its handle.
-  if (name === defaultName) return "MI";
+  if (name === defaultName) return "HA";
   return name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("").toUpperCase();
 }
 
