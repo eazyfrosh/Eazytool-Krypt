@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight, BatteryFull, Bell, ChartLine, ChevronDown, ChevronRight, ChevronsUpDown, CreditCard, Delete, Ellipsis, House, Plus, Search, Shield, Signal, Star, UserRound, Wallet, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardItem, DashboardTemplate, EditTarget, TokenTarget } from "@/templates/dashboard-studio/types";
 import { portfolioItems } from "@/templates/dashboard-studio/portfolio";
@@ -172,7 +173,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
 }
 
 export function RevenueThumbnail({template}:{template:DashboardTemplate}) {
-  return <div className={s.thumbnail}><span className={s.avatar}>AK</span>Your balance<strong>$15,960.69</strong>
+  return <div className={s.thumbnail}><span className={s.avatar}><Image src="/assets/brands/coinbase.svg" alt="" width={24} height={24} /></span>Your balance<strong>$15,960.69</strong>
     <b>▲ $342.18 (+2.19%)</b><Chart large data={template.defaultConfig.chartData.map(p=>p.value)}/>
     {template.items.slice(0,2).map(a=><div key={a.symbol}><Coin item={a}/>{a.name}<b>+{a.change}%</b></div>)}</div>;
 }

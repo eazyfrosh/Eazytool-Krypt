@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import Image from "next/image";
 import { BatteryFull, BusFront, ChevronLeft, ChevronRight, DollarSign, Ellipsis, Film, Nfc, ShoppingBag, ShoppingCart, Signal, Utensils, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
 import "@fontsource-variable/inter";
@@ -16,12 +17,13 @@ const merchants = [
 ] as const;
 const icons = [ShoppingBag, ShoppingCart, Utensils, BusFront, Film];
 
-function Card({ name }: { name: string }) {
+function Card({ name, brandSrc }: { name: string; brandSrc?: string }) {
   return <span className={s.card}>
     <svg viewBox="0 0 24 24" width="21" fill="#151515" aria-hidden="true">
       <path d="M16.4 1c.1 2.3-1.8 5-4.5 5 .1-2.8 2.5-4.9 4.5-5ZM12 7.2c1.4 0 2.5-1.2 4.5-1.2 1.7 0 3 .7 4 2.1-3.7 2.2-3.2 7.3.7 8.7-1.1 3-3 5.6-4.8 5.6-1.5 0-2.2-1-4.2-1s-2.9 1-4.1 1C5.2 22.4 2 16.1 3 11.2 3.7 7.9 6 6 8.6 6c1.3 0 2.4 1.2 3.4 1.2Z"/>
     </svg>
     <Nfc size={15} strokeWidth={1.5}/>
+    {brandSrc && <Image src={brandSrc} alt="" width={28} height={28} />}
     <span>{name}</span><i/>
   </span>;
 }
@@ -152,7 +154,7 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
 }
 
 export function WalletThumbnail({template}:{template:DashboardTemplate}) {
-  return <div className={s.thumb}><Card name={template.defaultConfig.profileName}/>
+  return <div className={s.thumb}><Card name={template.defaultConfig.profileName} brandSrc="/assets/brands/applepay.svg" />
     <section className={s.panel}><h2>Card Balance</h2><strong>$1,240.55</strong><div className={s.paid}>No Payment Due · Paid</div></section>
   </div>;
 }

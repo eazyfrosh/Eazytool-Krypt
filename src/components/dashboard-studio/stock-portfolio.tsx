@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Image from "next/image";
 import { ArrowDown, BadgeCheck, Banknote, BatteryMedium, ChevronDown, ChevronRight, Moon, Plus, Search, Signal, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardItem, DashboardTemplate, EditableField, EditTarget, TokenTarget } from "@/templates/dashboard-studio/types";
 import { portfolioItems } from "@/templates/dashboard-studio/portfolio";
@@ -259,7 +260,7 @@ function Explore({ items, money, details, editToken }: { items: DashboardItem[];
 
 export function StockThumbnail({ template }: { template: DashboardTemplate }) {
   return <div className={s.thumbnail}>
-    <div><Avatar/>{template.navigation.map(label => <span key={label}>{label}</span>)}</div>
+    <div><span className={s.avatar}><Image src="/assets/brands/phantom.svg" alt="" width={22} height={22} /></span>{template.navigation.map(label => <span key={label}>{label}</span>)}</div>
     <small>{template.defaultConfig.profileName}</small>
     <h3>${template.defaultConfig.primaryValue}</h3>
     <b>+$0.0753　+{template.defaultConfig.growth}%</b>

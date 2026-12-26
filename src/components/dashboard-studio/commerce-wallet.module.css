@@ -43,6 +43,7 @@
 }
 .card>svg {position:absolute;top:9%;left:5.5%}
 .card>svg+svg {left:auto;right:5%;top:10%;color:#8994a3}
+.card>img {position:absolute;right:5%;top:8%;width:28px;height:28px;object-fit:contain}
 .card>span {position:absolute;left:5.5%;bottom:19%;font-size:clamp(12px,4.85cqw,22px);max-width:88%;text-align:left;color:#3a3b3d;overflow-wrap:anywhere}
 .card i,.card i:after {position:absolute;width:6.2%;aspect-ratio:1;border-radius:50%;right:8.6%;bottom:7%;background:#eb001b}
 .card i:after {content:"";inset:0 auto auto 62%;width:100%;background:#eb8500;mix-blend-mode:multiply}
