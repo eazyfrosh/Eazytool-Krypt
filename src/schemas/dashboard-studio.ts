@@ -13,10 +13,22 @@ export const tokenValuesSchema = z.object({
   delta: z.number().finite().min(-1e12).max(1e12),
 });
 
+const currencySchema = z.enum(["USD", "GBP", "EUR", "NGN", "CAD", "AUD"]);
+export const sprigEntrySchema = z.object({
+  name: z.string().trim().min(1).max(96),
+  value: z.number().finite().min(-100_000_000).max(100_000_000),
+  currency: currencySchema,
+  status: z.enum(["Completed","Pending","Failed"]),
+  timestamp: z.number().int().min(0).max(8640000000000000),
+  note: z.string().max(60).optional(),
+});
+export type SprigEntry = z.infer<typeof sprigEntrySchema>;
+
 export const dashboardConfigSchema = z.object({
   dailyCash: z.number().finite().min(0).max(100_000_000).optional(),
   creditLimit: z.number().finite().min(0).max(100_000_000).optional(),
   tokens: z.record(z.string().regex(/^[A-Z0-9]{1,12}$/), tokenValuesSchema).optional(),
+  sprigHistory: z.array(sprigEntrySchema).optional(),
   sprigTag: z.string().regex(/^\$[a-z0-9_]{1,32}$/i).optional(),
   sprigPhoto: z.string().max(200000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/).optional(),
   profileName: z.string().trim().min(1).max(48),
@@ -24,7 +36,7 @@ export const dashboardConfigSchema = z.object({
   primaryValue: z.number().finite().min(0).max(100_000_000),
   secondaryValue: z.number().finite().min(0).max(100_000_000),
   growth: z.number().finite().min(-100).max(500),
-  currency: z.enum(["USD", "GBP", "EUR", "NGN", "CAD", "AUD"]),
+  currency: currencySchema,
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   theme: z.enum(["dark", "light"]),

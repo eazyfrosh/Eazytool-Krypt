@@ -1,5 +1,6 @@
 "use client";
 
+import type { SprigEntry } from "@/schemas/dashboard-studio";
 import { useState } from "react";
 import { Check, ChevronDown, ChevronLeft, CircleUserRound, Scan, Clock, Bitcoin, TrendingUp, QrCode, Download, FileText, Search, X } from "lucide-react";
 import type { DashboardConfig } from "@/templates/dashboard-studio/types";
@@ -13,7 +14,7 @@ type Props = {
   locked:boolean;
   toggleLock:()=>void;
   onNavigate:(screen:"Dashboard"|"Activity")=>void;
-  onEntry:(entry:{name:string;value:number})=>void;
+  onEntry:(entry:SprigEntry)=>boolean;
 };
 type Step = "amount" | "recipient" | "review" | "summary" | "confirmation" | "details";
 
@@ -28,7 +29,7 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
   const [note,setNote]=useState("");
   const [source,setSource]=useState(false);
   const [type,setType]=useState("Payment to");
-  const [status,setStatus]=useState("Pending");
+  const [status,setStatus]=useState<SprigEntry["status"]>("Pending");
   const [day,setDay]=useState("Today");
   const [time,setTime]=useState("18:10");
   const [error,setError]=useState("");
@@ -57,7 +58,14 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
       setError("This exceeds the practice balance of "+balance+".");
       return;
     }
-    if(!request && status==="Completed") onEntry({name:type+" "+selected.name,value:received?amount:-amount});
+    const date = new Date();
+    if(day==="Yesterday") date.setDate(date.getDate()-1);
+    date.setHours(Number(hour),Number(minute),0,0);
+    const saved=onEntry({
+      name:type+" "+selected.name, value:received || request ? amount : -amount,
+      status:request?"Pending":status, timestamp:date.getTime(), currency:config.currency, note,
+    });
+    if(!saved) return setError("Could not save this transaction. Check device storage and balance limits.");
     setStep("summary");
   }
   function reset(){
@@ -71,6 +79,7 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
     if(!amount) return setError("Enter an amount to continue.");
     setDigits(digits.replace(/\.$/,""));
     setRequest(isRequest);
+    setTime(new Date().toTimeString().slice(0,5));
     setType(isRequest?"Request from":"Payment to");
     setStatus("Pending");
     setStep("recipient");
@@ -138,7 +147,7 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
         {request ? <p>Request {display} from {selected?.name}. Your balance will stay the same.</p> : <>
         <p>{display} · {selected?.tag}</p>
         <label>Type<select value={type} onChange={e=>{setType(e.target.value);setError("");}}><option>Payment to</option><option>Payment from</option></select></label>
-        <label>Status<select aria-label="Status" value={status} onChange={e=>{setStatus(e.target.value);setError("");}}><option>Pending</option><option>Completed</option><option>Failed</option></select></label></>}
+        <label>Status<select aria-label="Status" value={status} onChange={e=>{setStatus(e.target.value as SprigEntry["status"]);setError("");}}><option>Pending</option><option>Completed</option><option>Failed</option></select></label></>}
         <label>Set Day<select value={day} onChange={e=>setDay(e.target.value)}><option>Today</option><option>Yesterday</option></select></label>
         <label>Set Time<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label>
         {error && <p role="alert">{error}</p>}

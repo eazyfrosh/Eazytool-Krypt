@@ -71,7 +71,7 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
     <div className={s.banner}>Simulation · Fictional data
       {!standalone && <button onClick={()=>setPlaying(false)}>Back</button>}
     </div>
-    <div className={s.screen}><DashboardRenderer template={template} config={config} saveProfile={patch=>{
+    <div className={s.screen}><DashboardRenderer template={template} config={config} saveChanges={patch=>{
       const next={...config,...patch};
       if(!localStudioStorage.saveDraft(template.id,next)) return false;
       setConfig(next);

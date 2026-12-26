@@ -144,7 +144,7 @@ test("crypto wallet includes balance, keypad payment and activity screens", asyn
   assert.match(renderer, /<CryptoPayScreen/);
   assert.match(pay, /function CryptoPayScreen/);
   assert.match(pay, /SprigPay simulation · No money moved/);
-  assert.match(pay, /status==="Completed"\) onEntry/);
+  assert.match(pay, /const saved=onEntry/);
   assert.match(renderer, /function CryptoActivityScreen/);
   assert.match(renderer, /Cash balance/);
   assert.match(renderer, /Unlimited data for \$40\/month/);
@@ -265,4 +265,21 @@ test("SprigPay profile data survives draft validation", async () => {
   assert.deepEqual(dashboardConfigSchema.parse(profile),profile);
   assert.equal(dashboardConfigSchema.safeParse({...profile,sprigPhoto:"https://example.com"}).success,false);
   assert.equal(dashboardConfigSchema.safeParse({...profile,sprigTag:"$"}).success,false);
+});
+
+test("SprigPay persists activity without replaying previous transactions", async () => {
+  const {getDashboardTemplate}=await import("../src/templates/dashboard-studio/registry.ts");
+  const {recordSprigEntry}=await import("../src/components/dashboard-studio/sprig-history.ts");
+  let config=dashboardConfigSchema.parse(getDashboardTemplate("crypto-wallet").defaultConfig);
+  const initial=config.primaryValue;
+  for (const [status,value] of [["Completed",-10.15],["Pending",-30],["Failed",25],["Completed",0.1]]) {
+    const entry={name:"Test payment",value,status,timestamp:1700000000000,currency:"USD",note:"Lunch"};
+    const next={...config,...recordSprigEntry(config,entry)};
+    config=dashboardConfigSchema.parse(JSON.parse(JSON.stringify(next)));
+  }
+  assert.equal(config.primaryValue,initial-10.05);
+  assert.deepEqual(config.sprigHistory.map(e=>e.status),["Completed","Failed","Pending","Completed"]);
+  assert.equal(config.sprigHistory[0].note,"Lunch");
+  const invalid=recordSprigEntry(config,{...config.sprigHistory[0],value:-initial});
+  assert.equal(dashboardConfigSchema.safeParse({...config,...invalid}).success,false);
 });
