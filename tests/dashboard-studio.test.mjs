@@ -140,7 +140,11 @@ test("digital banking uses a reference-inspired balance and activity experience"
 test("crypto wallet includes balance, keypad payment and activity screens", async () => {
   const renderer = await readFile(rendererPath, "utf8");
   assert.match(renderer, /function CryptoWalletHome/);
-  assert.match(renderer, /function CryptoPayScreen/);
+  const pay = await readFile(new URL("./sprig-pay.tsx", rendererPath), "utf8");
+  assert.match(renderer, /<CryptoPayScreen/);
+  assert.match(pay, /function CryptoPayScreen/);
+  assert.match(pay, /SprigPay simulation · No money moved/);
+  assert.match(pay, /status==="Completed"\) onEntry/);
   assert.match(renderer, /function CryptoActivityScreen/);
   assert.match(renderer, /Cash balance/);
   assert.match(renderer, /Unlimited data for \$40\/month/);

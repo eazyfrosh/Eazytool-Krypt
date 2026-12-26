@@ -1,0 +1,73 @@
+.pad,.paper,.confirm,.result {
+  position:relative;height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;
+  container-type:size;font:500 16px/1.3 "Inter Variable",system-ui,sans-serif;
+  background:white;color:#323234;color-scheme:light;
+}
+.pad {color:white;display:grid;grid-template-rows:41% 39% 5% 7% 8%;text-align:center}
+.pad button,.paper button,.confirm button,.result button {cursor:pointer;transition:opacity .14s,background-color .14s}
+.pad button:active,.paper button:active,.result button:active,.confirm button:active {opacity:.65}
+.tools {position:absolute;right:3%;top:1.5%;display:grid;gap:clamp(2px,1cqh,13px)}
+.tools button {display:grid;place-items:center;width:clamp(38px,12cqw,50px);height:clamp(38px,6cqh,46px)}
+.tools svg {width:clamp(26px,9.5cqw,40px);height:auto;fill:white;color:#16181b;stroke-width:1.6}
+.tools button:first-child svg {fill:#16181b;background:white;border-radius:50%;color:white}
+.tools button:last-child svg {stroke:none;padding:2px}
+.pad output {align-self:end;font-weight:745;letter-spacing:-.042em;line-height:1;padding-bottom:5.5cqh}
+.keys {display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);padding-inline:3%}
+.keys button {font-size:clamp(17px,5.4cqw,24px);font-weight:680;border-radius:50px}
+.keys button:active {background:#ffffff18}
+.pay {grid-row:4;justify-self:center;width:67%;border-radius:99px;background:#0001;font-size:clamp(17px,5cqw,22px);letter-spacing:.1em;font-weight:680}
+.pad>p {grid-row:5;color:#ffadae;font-size:13px;margin-top:8px}
+.paper,.confirm,.result {animation:open .21s ease-out}
+.bar,.field,.contact,.account,.sheet label,.controls,.controls a,.controls button,.source small,.status {display:flex;align-items:center}
+.bar {position:relative;justify-content:space-between;min-height:72px;padding:8px 4%;border-bottom:1px solid #f2f2f2}
+.close {display:grid;place-items:center;width:40px;height:40px}
+.source {position:absolute;left:50%;transform:translateX(-50%);max-width:45%;font-size:18px;font-weight:650;overflow-wrap:anywhere}
+.source small {color:#757575;font-weight:430;font-size:13px;gap:4px;justify-content:center}
+.green,.avatar {background:#00b849;color:white;border-radius:99px}
+.green {min-width:75px;padding:11px 18px;font-weight:650}
+.green:disabled,.blue:disabled {opacity:.45;cursor:default}
+.account {width:100%;justify-content:space-between;padding:16px 6%;background:#f6f7f8;color:#28774e}
+.field {gap:12px;min-height:68px;padding:8px 5.8%;border-bottom:1px solid #f8f8f8}
+.field label {font-size:18px;font-weight:690}
+.field input {font-size:17px;outline:none;min-width:0;flex:1;caret-color:#00ad3d}
+.field input[data-picked=true] {color:#009837}
+.field button {color:#306098;border-radius:17px;border:1px solid #eee;padding:7px 14px}
+.paper h3 {font-size:13px;padding:11px 6%;text-transform:uppercase;letter-spacing:.04em;background:#f6f6f6;color:#777;font-weight:720}
+.contact {width:100%;padding:15px 6%;gap:17px;text-align:left;font-weight:680}
+.avatar {display:grid;place-items:center;width:52px;height:52px;font-weight:570;font-size:23px}
+.contact small {display:block;font-size:14px;color:#888;font-weight:420}
+.contact>svg {margin-left:auto;color:#00ae39;stroke-width:3}
+.hint {padding:24px;color:#666;font-size:14px}
+.shade {position:absolute;inset:0;background:#0009;display:flex;align-items:end;z-index:2}
+.sheet {background:white;color:#353535;width:100%;padding:18px 6% 26px;max-height:100%;overflow:auto;animation:open .2s ease-out;text-align:left}
+.sheet .close {float:right}
+.sheet h2 {font-size:18px;line-height:40px;font-weight:650}
+.sheet label {justify-content:space-between;min-height:55px;padding:0 12px;border:1px solid #eee;margin-top:12px;color:#666;border-radius:4px}
+.sheet select,.sheet input {background:white;color:#303030;min-width:45%;max-width:65%;padding:10px 0;font-size:16px}
+.sheet [role=alert] {color:#ae2929;margin-top:10px}
+.blue,.controls>* {background:#32669c;color:white;font-weight:650;padding:14px 10px;border-radius:4px}
+.blue {width:100%;margin-top:22px}
+.result,.confirm {padding:4% 6% 24px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.result {text-align:center}
+.result>* ,.confirm>* {flex:none}
+.result .avatar {margin:0 auto;width:60px;height:60px}
+.result h2 {font-size:19px;font-weight:630}
+.result p {color:#737373}
+.amount {margin:auto 0;padding:5cqh 0}
+.amount b {display:block;font-size:clamp(32px,13cqw,56px);letter-spacing:-.045em;line-height:1.4}
+.amount p {margin-top:6px}
+.practice {display:block;color:#27578a;background:#edf5ff;border-radius:9px;padding:10px;font-size:13px}
+.status {padding:11px;border:1px solid #eee;border-radius:30px;justify-content:center;color:#865d0a}
+.status[data-status=Completed] {color:#009641}
+.status[data-status=Failed] {color:#ce3131}
+.controls {gap:10px;margin:13px 0}
+.controls a,.controls button {justify-content:center;flex:auto;gap:8px;font-size:14px}
+.controls svg {width:19px}
+.result dl {display:grid;grid-template-columns:1fr 1fr;text-align:left;gap:15px;border-top:1px solid #eee;padding:20px 0;font-size:14px}
+.result dd {text-align:right}
+.done {color:#376596;padding:12px}
+.confirm .avatar {margin-top:7cqh}
+.confirm h2 {font-weight:720;font-size:20px;margin:10px 0}
+.confirm .controls {margin-top:auto;align-self:end}
+@keyframes open {from {opacity:.5;translate:0 12px}to{opacity:1;translate:0 0}}
+@container(max-height:600px){.tools {gap:0}.tools button{height:34px}.tools svg{width:26px}.pad output{padding-bottom:2cqh}}

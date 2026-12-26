@@ -20,7 +20,7 @@ export function TemplateCard({ template }: { template: DashboardTemplate }) {
   const [,group,tone]=brands[template.id];
   return <article className={s.card} style={{"--tone":tone} as CSSProperties}>
     <span className={s.demo}>Simulation</span><div className={s.scene} aria-hidden="true" inert>
-      <div className={s.phone}><DashboardRenderer template={template} config={template.defaultConfig}/></div>
+      <div className={s.phone} data-simulator={template.id}><DashboardRenderer template={template} config={template.defaultConfig}/></div>
     </div>
     <button className={s.heart} aria-label={favorite?"Remove from favorites":"Add to favorites"} aria-pressed={favorite}
       onClick={()=>toggleFavorite(template.id)}><Heart/></button>

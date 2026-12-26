@@ -3,11 +3,12 @@
 import { useMemo, useState } from "react";
 import { Gift, Waves, Pizza, Clapperboard, Coffee } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
-import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BadgeDollarSign, Banknote, BatteryMedium, Bell, Bitcoin, Building2, Check, CheckCircle2, ChevronRight, CircleDollarSign, Clock3, Copy, CreditCard, Delete, EyeOff, FileText, Heart, HelpCircle, House, Info, Landmark, LockKeyhole, LogOut, MessageCircle, MoreHorizontal, Moon, Pencil, PiggyBank, Plus, QrCode, Search, Send, Settings, ShieldCheck, Signal, SlidersHorizontal, Smile, Smartphone, Star, Sun, TrendingUp, Trophy, UserRound, WalletCards, Wifi, Zap } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BadgeDollarSign, Banknote, BatteryMedium, Bell, Bitcoin, Building2, Check, CheckCircle2, ChevronRight, CircleDollarSign, Clock3, Copy, CreditCard, EyeOff, FileText, Heart, HelpCircle, House, Info, Landmark, LockKeyhole, LogOut, MessageCircle, MoreHorizontal, Moon, Pencil, PiggyBank, Plus, QrCode, Search, Send, Settings, ShieldCheck, Signal, SlidersHorizontal, Smile, Smartphone, Star, Sun, TrendingUp, Trophy, UserRound, WalletCards, Wifi, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { PaymentsProfile, paymentInitials } from "./payments-profile";
 import { StockPortfolio, StockThumbnail } from "./stock-portfolio";
 import { BusinessRevenue, RevenueThumbnail } from "./business-revenue";
+import { CryptoPayScreen } from "./sprig-pay";
 import { CommerceWallet, WalletThumbnail } from "./commerce-wallet";
 import type { DashboardConfig, DashboardMetric, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
 
@@ -106,7 +107,7 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   const adjustment=entries.reduce((sum,entry)=>sum+entry.value,0);
   const toggle=(key:string)=>setOptions(prev=>({...prev,[key]:!prev[key]}));
   const playOptions={options,toggle};
-  const [active, setActive] = useState<AppScreen>("Dashboard");
+  const [active, setActive] = useState<AppScreen>(template.id==="crypto-wallet" ? "Pay" : "Dashboard");
   const [actionPage, setActionPage] = useState<string | null>(null);
   if (template.id === "ecommerce") {
     return <CommerceWallet template={template} config={config} editMode={editMode} onEditField={onEditField} />;
@@ -126,6 +127,10 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   const sessionRows=entries.map(({name,value})=>({name,value,initials:"S",note:"Simulated · Just now",color:config.accentColor}));
 
   if (!editMode && adjustment) config = {...config,primaryValue:Math.max(0,config.primaryValue+adjustment)};
+  if (isWallet && active==="Pay" && !actionPage) {
+    return <CryptoPayScreen config={config} onNavigate={setActive}
+      onEntry={entry=>setEntries(old=>[entry,...old])}/>;
+  }
   const isProfile = isPayments && active === "Me" && !actionPage;
   return <div className={`relative h-full overflow-hidden font-sans ${isLight ? "text-[#202124]" : "text-white"}`} style={{ background: appBackground, colorScheme: isLight ? "light" : "dark", "--sim-color":config.accentColor } as React.CSSProperties}>
     <div className="sticky top-0 z-20 flex h-11 items-center justify-between px-6 pt-1 text-[11px] font-semibold backdrop-blur-xl" style={{ background: `${appBackground}ee` }}><span className="min-w-14 text-center">9:41</span><span className="flex min-w-16 items-center justify-end gap-1"><Signal className="size-3.5" strokeWidth={2.5} /><Wifi className="size-3.5" strokeWidth={2.5} /><BatteryMedium className="size-4" strokeWidth={2.5} /></span></div>
@@ -133,7 +138,6 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
       {actionPage ? <ActionScreen {...playOptions} adjust={value=>setEntries(old=>[{name:actionPage,value},...old])} title={actionPage} template={template} config={config} isLight={isLight} onBack={() => setActionPage(null)} /> : <>
       {isWallet ? <>
         {active === "Dashboard" && <CryptoWalletHome config={config} editMode={editMode} onEditField={onEditField} onAction={setActionPage} />}
-        {active === "Pay" && <CryptoPayScreen config={config} onAction={setActionPage} />}
         {active === "Activity" && <CryptoActivityScreen entries={entries} config={config} onAction={setActionPage} />}
       </> : isBanking ? <>
         {active === "Dashboard" && <BankingHome config={config} editMode={editMode} onEditField={onEditField} onAction={setActionPage} onMore={() => setActive("More")} onActivity={() => setActive("Activity")} />}
@@ -175,18 +179,9 @@ function CryptoWalletHome({ config, editMode, onEditField, onAction }: { config:
   return <div className="px-5 pb-28 text-white"><WalletTopBar onAction={onAction} /><section><div className="flex items-center gap-2"><p className="text-[17px] font-semibold">Cash balance</p><ChevronRight className="size-4" /><button className="ml-auto p-2" aria-label="Hide balance" aria-pressed={hidden} onClick={()=>setHidden(!hidden)}><EyeOff className="size-4 text-white/45" /></button></div><button onClick={() => editMode ? onEditField?.("primaryValue") : onAction("Cash balance")} className={`mt-1 rounded-lg text-left ${editMode ? "outline outline-2 outline-violet-500" : ""}`}><span className="text-[45px] font-bold leading-none tracking-[-.055em]">{hidden && !editMode?"••••":formatDashboardValue(config.primaryValue, config.currency)}</span></button><div className="mt-7 grid grid-cols-2 gap-3"><button onClick={() => onAction("Add cash")} className="rounded-full bg-[#1c1c1f] py-3 text-[13px] font-semibold">Add money</button><button onClick={() => onAction("Cash out")} className="rounded-full bg-[#1c1c1f] py-3 text-[13px] font-semibold">Withdraw</button></div></section><button onClick={() => onAction("Earn status")} className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-[#171719] p-4 text-left"><span className="h-8 w-5 rounded border-2 border-[#00e676]" /><span className="flex-1 text-[12px] font-semibold">SprigPay</span><span className="text-[11px] font-semibold">Earn status</span></button><h2 className="mt-8 text-[23px] font-bold tracking-tight">More for you</h2><button onClick={() => onAction("Mobile plan offer")} className="mt-3 w-full overflow-hidden rounded-[1.5rem] bg-[#171719] text-left"><div className="p-5"><p className="text-[11px] font-semibold">SprigPay Mobile</p><p className="mt-1 max-w-52 text-[24px] font-bold leading-[1.05]">Unlimited data for $40/month</p></div><div className="grid h-36 place-items-center bg-[#202023]"><div className="relative"><Smartphone className="size-16 text-[#7566a6]" /><span className="absolute -right-5 top-1 grid size-8 place-items-center rounded-full bg-yellow-300 text-lg"><Smile className="size-5 text-black"/></span></div></div></button></div>;
 }
 
-function CryptoPayScreen({ config, onAction }: { config: DashboardConfig; onAction: (value: string) => void }) {
-  const [amount, setAmount] = useState("0");
-  const addDigit = (digit: string) => setAmount(value=>{
-    const next=value==="0" && digit!=="."?digit:value+digit;
-    return /^\d{1,7}(\.\d{0,2})?$/.test(next)?next:value;
-  });
-  return <div className="px-5 pb-28 text-white"><WalletTopBar onAction={onAction} /><div className="mt-2 text-center"><p style={{fontSize:"min(70px,"+110/(amount.length+3)+"vw)"}} className="font-bold leading-none tracking-[-.06em] break-all">{new Intl.NumberFormat("en-US",{style:"currency",currency:config.currency}).formatToParts(0).find(p=>p.type==="currency")?.value}{amount}</p></div><div className="mx-auto mt-20 grid max-w-[260px] grid-cols-3 gap-x-14 gap-y-6 text-center">{["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0"].map((digit) => <button key={digit} onClick={() => addDigit(digit)} className="text-[30px] font-medium">{digit}</button>)}<button onClick={() => setAmount((value) => value.length > 1 ? value.slice(0, -1) : "0")} className="grid place-items-center"><Delete className="size-5" /></button></div><div className="mt-20 grid grid-cols-2 gap-3"><button onClick={() => onAction("Payment pool")} className="rounded-full bg-[#1c1c1f] py-3 text-[13px] font-semibold">Pool</button><button onClick={() => onAction("Request money")} className="rounded-full bg-[#1c1c1f] py-3 text-[13px] font-semibold">Request</button></div><button onClick={() => onAction("Pay "+amount)} className="mt-3 w-full rounded-full bg-white py-4 text-[14px] font-bold text-black">Pay</button></div>;
-}
-
 function CryptoActivityScreen({ config, onAction,entries }: {entries:{name:string;value:number}[]; config: DashboardConfig; onAction: (value: string) => void }) {
   const rows = [...entries.map(({name,value},i)=>({month:i===0?"This session":"",name,detail:"Simulated · Just now",value:formatDashboardValue(value,config.currency),color:config.accentColor})),{ month: "August 2024", name: "Riley Foster", detail: "Payment · Aug 1, 2024 · Refunded", value: "+ $30", color: "#387e87" }, { month: "July 2024", name: "Riley Foster", detail: "Video game crate · Jul 25, 2024", value: "$60", color: "#387e87" }, { month: "", name: "Add money", detail: "Cedar Bank · Jul 25, 2024", value: "+ $60", color: "#00d94f" }];
-  return <div className="px-5 pb-28 text-white"><WalletTopBar onAction={onAction} /><div className="mt-1">{rows.map((row, index) => <div key={`${row.name}-${index}`}>{row.month && <h2 className="mb-4 mt-5 text-[23px] font-bold">{row.month}</h2>}<button onClick={() => onAction(`${row.name} · ${row.value} activity`)} className="flex w-full items-center gap-3 py-2 text-left"><span className="grid size-12 shrink-0 place-items-center rounded-full text-sm font-bold" style={{ background: row.color }}>{row.name === "Add money" ? "$" : "RF"}</span><span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{row.name}</span><span className="block text-[11px] leading-snug text-white/45">{row.detail}</span></span><span className={`text-[14px] font-semibold ${index === 0 ? "text-white/30 line-through" : ""}`}>{row.value}</span></button></div>)}<button onClick={() => onAction("Invite friends")} className="mt-5 flex w-full items-center gap-3 border-t border-white/15 py-5 text-left"><span className="grid size-12 place-items-center rounded-full border border-white/25"><Plus className="size-5" /></span><span className="flex-1"><span className="block text-[14px] font-semibold">Invite friends</span><span className="text-[11px] text-white/45">Get {formatDashboardValue(config.secondaryValue, config.currency)}</span></span><ChevronRight className="size-5 text-white/45" /></button></div></div>;
+  return <div className="px-5 pb-28 text-white"><WalletTopBar onAction={onAction} /><div className="mt-1">{rows.map((row, index) => <div key={`${row.name}-${index}`}>{row.month && <h2 className="mb-4 mt-5 text-[23px] font-bold">{row.month}</h2>}<button onClick={() => onAction(`${row.name} · ${row.value} activity`)} className="flex w-full items-center gap-3 py-2 text-left"><span className="grid size-12 shrink-0 place-items-center rounded-full text-sm font-bold" style={{ background: row.color }}>{row.name === "Add money" ? "$" : row.detail.startsWith("Simulated") ? "S" : "RF"}</span><span className="min-w-0 flex-1"><span className="block text-[14px] font-semibold">{row.name}</span><span className="block text-[11px] leading-snug text-white/45">{row.detail}</span></span><span className={`text-[14px] font-semibold ${row.detail.includes("Refunded") ? "text-white/30 line-through" : ""}`}>{row.value}</span></button></div>)}<button onClick={() => onAction("Invite friends")} className="mt-5 flex w-full items-center gap-3 border-t border-white/15 py-5 text-left"><span className="grid size-12 place-items-center rounded-full border border-white/25"><Plus className="size-5" /></span><span className="flex-1"><span className="block text-[14px] font-semibold">Invite friends</span><span className="text-[11px] text-white/45">Get {formatDashboardValue(config.secondaryValue, config.currency)}</span></span><ChevronRight className="size-5 text-white/45" /></button></div></div>;
 }
 
 const bankingActivity = [
