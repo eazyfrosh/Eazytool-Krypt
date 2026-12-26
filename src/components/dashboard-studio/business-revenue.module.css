@@ -137,3 +137,5 @@
 .menu .member {padding:17px 14px;background:var(--soft);border-radius:20px;margin-bottom:14px;font-weight:650;font-size:18px;overflow-wrap:anywhere}
 .member i {display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:50%;color:white;background:var(--blue);font-style:normal}
 .member div {min-width:0}
+.trade .max {display:block;margin:10px auto 0;color:var(--blue);font-size:13px;font-weight:600}
+.max:disabled {opacity:.5}

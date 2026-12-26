@@ -28,3 +28,6 @@
 .done {padding:8%;text-align:center;justify-content:center;gap:14px}
 .done svg {margin:0 auto;background:#e1f8f0;color:#008657;width:62px;height:62px;border-radius:50%;padding:13px}
 .done h1 {font-size:22px;font-weight:670}
+.entry {display:block;margin:12px 0 16px;font-size:14px;font-weight:600}
+.body .entry input {margin-top:6px;padding:12px;background:#f4f6fa;border-radius:13px;font-size:16px;font-weight:450;color:#181b22}
+.body dl+label {border-top:1px solid #eee;padding-top:15px}

@@ -47,7 +47,7 @@ export function PrismSettings({config,save,start,close}:Props) {
         {row("Edit profile",UserRound,"Name, photo and username")}
         {row("Payment methods",Landmark,"Linked bank and send limit")}
         {row("Card settings",CreditCard,"Card controls and alerts")}
-        {row("Transfer history",History,"Simulated sends")}
+        {row("Transfer history",History,"Buys, sales, sends and receipts")}
       </section>
       <h3>Preferences</h3><section>
         {row("Security",Shield,"Card controls and send confirmation")}
@@ -100,7 +100,7 @@ export function PrismSettings({config,save,start,close}:Props) {
       {toggle("lock","Freeze card","Pause simulated card use")}{toggle("alerts","Card activity alerts","Show transaction updates")}
       {row("Rewards",Gift,"Manage rewards")}</section></>;break;
     case "Rewards":content=<section>{toggle("rewards","USDC rewards","Sample rate of 5.1% APY")}{toggle("offers","Offer reminders","Include limited-time promotions")}</section>;break;
-    case "Transfer history":content=<section>{config.prismTransfers?.length?config.prismTransfers.map((t,i)=><details key={i}><summary>{t.symbol} · {t.total}</summary>{t.recipient}<small>{new Date(t.time).toLocaleString()} · {t.note||"No note"}</small></details>):<p>No simulated transfers yet.</p>}</section>;break;
+    case "Transfer history":content=<section>{config.prismTransfers?.length?config.prismTransfers.map((t,i)=><details key={i}><summary>{t.mode??"Send"} {t.symbol} · {t.total}</summary>{t.recipient}{t.quantity!==undefined&&<small>{t.quantity.toLocaleString("en-US",{maximumSignificantDigits:10})} {t.symbol}</small>}<small>{new Date(t.time).toLocaleString()} · {t.note||"No note"}</small></details>):<p>No simulated activity yet.</p>}</section>;break;
   }
   return <div className={s.screen} style={{"--accent":config.accentColor} as React.CSSProperties}>
     <header><button aria-label="Back" onClick={back}><ArrowLeft/></button><h1>{page}</h1></header>

@@ -1,6 +1,8 @@
 "use client";
 
 import { PrismSettings, accountTag, avatarStyle, type SaveChanges } from "./prism-settings";
+import { PrismOrderReview } from "./prism-order-review";
+import type { OrderMode } from "./prism-order";
 import { PrismSend } from "./prism-send";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, BatteryFull, Bell, ChartLine, ChevronDown, ChevronRight, ChevronsUpDown, CreditCard, Delete, Ellipsis, House, Plus, Search, Shield, Signal, Star, UserRound, Wallet, Wifi, X } from "lucide-react";
@@ -60,7 +62,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField, saveC
   const [query, setQuery] = useState("");
   const [watch, setWatch] = useState(["BTC","ETH","SOL"]);
   const [symbol, setSymbol] = useState("BTC");
-  const [mode, setMode] = useState("Buy");
+  const [mode, setMode] = useState<OrderMode|"Send">("Buy");
   const [amount, setAmount] = useState("0");
   const [sheet, open] = useState<{ title:string; body:ReactNode } | null>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -73,7 +75,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField, saveC
   const balance = money(config.primaryValue);
   const initials = config.profileName.split(/\s+/).slice(0,2).map(n=>n[0]).join("").toUpperCase();
   const go = (page:number) => { open(null); setTab(page); };
-  const trade = (action:string, coin="BTC") => { setMode(action); setSymbol(coin); setAmount("0"); go(2); };
+  const trade = (action:OrderMode|"Send", coin="BTC") => { setMode(action); setSymbol(coin); setAmount("0"); go(2); };
   const profile = () => panel("Settings");
   const field = (target:EditTarget, fallback?:()=>void) => ({
     "data-editable":editMode, onClick:editMode ? ()=>onEditField?.(target) : fallback,
@@ -87,6 +89,8 @@ export function BusinessRevenue({ template, config, editMode, onEditField, saveC
   const details = (a:Asset) => open({title:a.name, body:<>
     <p>{money(a.value,true)} · {pct(a.change)}</p>
     <button className={s.primary} onClick={()=>trade("Buy",a.symbol)}>Buy {a.symbol}</button>
+    {a.held&&<button className={s.secondary} onClick={()=>trade("Sell",a.symbol)}>Sell {a.symbol}</button>}
+    <button className={s.secondary} onClick={()=>trade("Receive",a.symbol)}>Receive {a.symbol}</button>
     {a.held&&<button className={s.secondary} onClick={()=>trade("Send",a.symbol)}>Send {a.symbol}</button>}
     <button className={s.secondary} onClick={()=>{
       setWatch(w=>w.includes(a.symbol)?w.filter(v=>v!==a.symbol):[...w,a.symbol]); open(null);
@@ -127,8 +131,10 @@ export function BusinessRevenue({ template, config, editMode, onEditField, saveC
   if(settings)return <PrismSettings config={config} save={save} start={settings} close={()=>panel("")}/>;
   if(review)return <div className={s.app} style={{"--blue":config.accentColor} as CSSProperties}>
     <div className={s.status}>9:41 <Signal size={17} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={25}/></div>
-    <PrismSend asset={selected} amount={Number(amount)} config={config} icon={<Coin item={selected}/>} save={save}
-      back={()=>setReview(false)} done={()=>{setReview(false);setAmount("0");go(3)}}/>
+    {mode==="Send"?<PrismSend asset={selected} amount={Number(amount)} config={config} icon={<Coin item={selected}/>} save={save}
+      back={()=>setReview(false)} done={()=>{setReview(false);setAmount("0");go(3)}}/>:
+    <PrismOrderReview mode={mode} asset={selected} amount={Number(amount)} config={config} icon={<Coin item={selected}/>} save={save}
+      back={()=>setReview(false)} done={()=>{setReview(false);setAmount("0");go(3)}}/>}
   </div>;
   return <div className={s.app} style={{"--blue":config.accentColor,background:config.backgroundColor} as CSSProperties}>
     <div className={s.status}>9:41 <Signal size={17} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={25}/></div>
@@ -152,7 +158,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField, saveC
           <div className={s.periods}>{periods.map((p,i)=><button key={p} aria-pressed={period===i} onClick={()=>setPeriod(i)}>{p}</button>)}</div>
           <div className={s.actions}>{[Plus,ArrowLeft,ArrowRight,ChartLine].map((Icon,i)=>{
             const label=["Buy","Send","Receive","Prices"][i];
-            return <button key={label} onClick={()=>i===3?go(1):trade(label)}><span><Icon/></span>{label}</button>;
+            return <button key={label} onClick={()=>label==="Prices"?go(1):trade(label as OrderMode|"Send")}><span><Icon/></span>{label}</button>;
           })}</div>
           <h2>Your assets<button onClick={()=>go(3)}>See all</button></h2>
         </> : <>
@@ -171,16 +177,17 @@ export function BusinessRevenue({ template, config, editMode, onEditField, saveC
         {!market.length && <p>No matching assets.</p>}
       </>}
       {tab===2 && <div className={s.trade}>
-        <div className={s.switch}>{(["Send","Receive"].includes(mode)?["Send","Receive"]:["Buy","Sell"]).map(m=>
+        <div className={s.switch}>{(["Send","Receive"].includes(mode)?["Send","Receive"] as const:["Buy","Sell"] as const).map(m=>
           <button key={m} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m}</button>)}</div>
         <div className={s.amount} style={{fontSize:"min(60px, "+155/(amount.length+2)+"cqw)"}}>{money(0).replace(/[0.,]/g,"")}{amount}</div>
         {order}
+        {mode==="Sell"&&<button className={s.max} disabled={selected.units*selected.value<.005} onClick={()=>setAmount((selected.units*selected.value).toFixed(2))}>Sell all · {money(selected.units*selected.value)}</button>}
         <button className={s.picker} onClick={()=>open({title:"Select asset",body:assets.map(a=>
           <button className={s.choice} key={a.symbol} onClick={()=>{setSymbol(a.symbol);open(null);}}><Coin item={a}/>{a.name}</button>)})}>
           <Coin item={selected}/>{selected.name}<ChevronDown size={12}/></button>
         <div className={s.keys}>{keys.map(k=><button key={k} aria-label={k} onClick={()=>enter(k)}>{k==="delete"?<Delete strokeWidth={1.4} size={26}/>:k}</button>)}</div>
-        <button className={s.primary} onClick={()=>mode==="Send"&&Number(amount)>0?setReview(true):open({title:mode+" preview",body:Number(amount)?
-          <><p>{money(Number(amount))} · {order}</p></>:"Enter an amount above zero."})}>Preview {mode.toLowerCase()}</button>
+        <button className={s.primary} onClick={()=>Number(amount)>0?setReview(true):open({title:mode+" preview",body:
+          "Enter an amount above zero."})}>Preview {mode.toLowerCase()}</button>
       </div>}
       {tab===4 && <div className={s.menu}>
         <button className={s.member} onClick={()=>panel("Edit profile")}><i style={avatarStyle(config)}>{!config.prismPreferences?.photo&&initials}</i><div>{config.profileName}<small>@{accountTag(config)} · Edit profile</small></div><ChevronRight/></button>

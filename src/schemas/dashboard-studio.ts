@@ -33,6 +33,7 @@ const prismPreferencesSchema = z.object({
 });
 export type PrismPreferences = z.infer<typeof prismPreferencesSchema>;
 const transferSchema=z.object({
+  mode:z.enum(["Buy","Sell","Receive","Send"]).optional(),quantity:z.number().finite().nonnegative().optional(),
   symbol:z.string().max(12),recipient:z.string().max(100),note:z.string().max(100),
   total:z.string().max(50),time:z.number().finite()
 });

@@ -284,3 +284,23 @@ test("SprigPay persists activity without replaying previous transactions", async
   const invalid=recordSprigEntry(config,{...config.sprigHistory[0],value:-initial});
   assert.equal(dashboardConfigSchema.safeParse({...config,...invalid}).success,false);
 });
+
+test("Prismbay saves purchases, receipts and sales without replaying orders", async () => {
+  const { getDashboardTemplate } = await import("../src/templates/dashboard-studio/registry.ts");
+  const { orderPatch } = await import("../src/components/dashboard-studio/prism-order.ts");
+  const template=getDashboardTemplate("business-revenue");
+  let config=dashboardConfigSchema.parse(template.defaultConfig);
+  const coin=()=>portfolioItems(template.items,config).find(a=>a.symbol==="BNB");
+  const order=(mode,amount)=>orderPatch(config,coin(),mode,amount,"Practice wallet","Test");
+  assert.equal(coin().held,false);
+  assert.equal(order("Sell",1),null);
+  assert.equal(order("Buy",0),null);
+  for(const [mode,amount,expected] of [["Buy",100,100],["Receive",20.42,120.42],["Sell",20.42,100],["Sell",100,0]]) {
+    const next={...config,...order(mode,amount)};
+    config=dashboardConfigSchema.parse(JSON.parse(JSON.stringify(next)));
+    assert.equal(config.primaryValue,Math.round((template.defaultConfig.primaryValue+expected)*100)/100);
+    assert.equal(Math.round(coin().units*coin().value*100),Math.round(expected*100));
+  }
+  assert.equal(coin().held,false);
+  assert.deepEqual(config.prismTransfers.map(t=>t.mode),["Sell","Sell","Receive","Buy"]);
+});
