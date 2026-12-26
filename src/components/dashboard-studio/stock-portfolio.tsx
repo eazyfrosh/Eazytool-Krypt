@@ -5,6 +5,7 @@ import { ArrowDown, BadgeCheck, Banknote, BatteryMedium, ChevronDown, ChevronRig
 import type { DashboardConfig, DashboardItem, DashboardTemplate, EditableField, EditTarget, TokenTarget } from "@/templates/dashboard-studio/types";
 import { portfolioItems } from "@/templates/dashboard-studio/portfolio";
 import "@fontsource-variable/inter";
+import { Orbit, Portrait } from "./orbit";
 import s from "./stock-portfolio.module.css";
 
 type Props = {
@@ -26,11 +27,7 @@ function priceLabel(value: number, money: Money) {
   return money(value, Math.max(minimum, precision));
 }
 
-function Avatar() {
-  return <span className={s.avatar}>
-    <BadgeCheck size={22}/>
-  </span>;
-}
+function Avatar() { return <Portrait/>; }
 
 function Coin({ asset }: { asset: DashboardItem }) {
   const { symbol, color } = asset;
@@ -55,6 +52,8 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   const [search, setSearch] = useState("");
   const [picks, setPicks] = useState<Record<string, string>>({});
   const [history, setHistory] = useState<string[]>([]);
+  const [cash,setCash]=useState(0);
+  config={...config,primaryValue:config.primaryValue+cash,secondaryValue:config.secondaryValue+cash};
   const { appName } = template;
   const items = portfolioItems(template.items, config);
   const editToken: EditToken | undefined = editMode ? (symbol, field) => onEditField?.({ symbol, field }) : undefined;
@@ -83,17 +82,13 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   const balance = money(config.primaryValue);
   const matches = (item: DashboardItem) => (item.name + " " + item.symbol).toLowerCase().includes(search.trim().toLowerCase());
   const results = items.filter(item => search.trim() ? matches(item) : item.held);
-  return <div className={s.app} style={{ "--accent": config.accentColor, background: config.backgroundColor } as CSSProperties}>
-    <div className={s.status}><b>19:39 <Moon size={12} fill="#ccc" stroke="none" /></b>
-      <span><Signal size={17} strokeWidth={3}/><Wifi size={14}/><BatteryMedium size={24}/></span>
-    </div>
-    <div className={s.tabs} inert={!!sheet}>
+  const start = <div className={s.tabs} inert={!!sheet}>
       <button aria-label="Profile and settings" onClick={profile}><Avatar/></button>
       <nav aria-label="Portfolio sections">{template.navigation.map(name =>
         <button key={name} aria-pressed={tab === name} onClick={() => go(name)}>{name}</button>)}</nav>
-    </div>
-    <div ref={scroller} className={s.scroll} key={tab} inert={!!sheet}>
-      {tab === "Home" && <>
+    </div>;
+  const legacy = <>
+    {tab === "Home" && <>
         <button className={s.account} {...field("profileName", profile)}><span>{config.profileName}</span><ChevronDown size={15}/></button>
         <button className={s.total} style={{ fontSize: "min(62px, " + Math.min(16.4, 155 / balance.length) + "cqw)" }}
           {...field("primaryValue", () => open({ title: "Portfolio value", body: balance }))}>{balance}</button>
@@ -132,15 +127,25 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
         })}
         {!results.length && <p className={s.empty}>No tokens found</p>}
       </>}
-      {tab === "Trade" && <Trade items={items} money={money} open={open} editToken={editToken} record={entry => setHistory([entry, ...history])} />}
+      {tab === "Trade" && <Trade items={items} money={money} cash={config.secondaryValue} open={open} editToken={editToken} record={entry => setHistory([entry, ...history])} />}
       {tab === "Predict" && <Predict picks={picks} choose={(question, answer) => setPicks({ ...picks, [question]: answer })} open={open}/>}
       {tab === "Explore" && <Explore items={items} money={money} details={details} editToken={editToken}/>}
+  </>;
+  return <div className={s.app} style={{ "--accent": config.accentColor, background: config.backgroundColor } as CSSProperties}>
+    <div className={s.status}><b>19:54 <Moon size={12} fill="#ccc" stroke="none" /></b>
+      <span><Signal size={17} strokeWidth={3}/><Wifi size={14}/><BatteryMedium size={24}/></span>
     </div>
+    {editMode ? <>
+    {start}
+    <div ref={scroller} className={s.scroll} key={tab} inert={!!sheet}>{legacy}</div>
     {tab === "Home" && <div className={s.dock} inert={!!sheet}>
       <label><Search size={18}/><input type="search" placeholder={"Search " + appName} aria-label="Search tokens" value={search} onChange={e => {setSearch(e.target.value); scroller.current?.scrollTo(0, 0);}}/></label>
       <button aria-label="Portfolio actions" onClick={() => open({ title: "Portfolio actions", body: template.navigation.slice(1).map(name =>
         <button className={s.line} key={name} onClick={() => go(name)}>{name}<ChevronRight/></button>) })}><Plus size={22}/></button>
     </div>}
+    </> : <Orbit tab={tab} go={go} tabs={template.navigation} config={config} items={items} money={money}
+      history={history} blocked={!!sheet} open={open}
+      transact={(value,entry)=>{setCash(old=>old+value);setHistory(old=>[entry,...old])}}>{legacy}</Orbit>}
     {sheet && <div className={s.backdrop} onClick={() => open(null)}>
       <section role="dialog" aria-modal="true" aria-label={sheet.title} onClick={e => e.stopPropagation()}
         onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); open(null); } }}>
@@ -152,9 +157,11 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   </div>;
 }
 
-function Trade({ items, money, open, record, editToken }: { items: DashboardItem[]; money: Money; open: Open; record: (entry: string) => void; editToken?: EditToken }) {
-  const [pair, setPair] = useState(["SOL", "USDC"]);
-  const [amount, setAmount] = useState("0.025");
+function Trade({ items, cash, money, open, record, editToken }: { items: DashboardItem[]; cash:number; money: Money; open: Open; record: (entry: string) => void; editToken?: EditToken }) {
+  const quick=!editToken;
+  if(quick) items=[...items,{symbol:"Cash",name:"Cash",value:1,color:"#8270c9",change:0}];
+  const [pair, setPair] = useState(["SOL", quick?"Cash":"USDC"]);
+  const [amount, setAmount] = useState(quick?"":"0.025");
   const [from, to] = pair.map(symbol => items.find(item => item.symbol === symbol)!);
   const rate = +(from.value / to.value).toPrecision(3);
   const fee = .001;
@@ -179,11 +186,11 @@ function Trade({ items, money, open, record, editToken }: { items: DashboardItem
       } });
   }
   return <>
-    <h1>Swap</h1>
+    {!quick&&<h1>Swap</h1>}
     <div className={s.swap}>
       {[from, to].map((item, i) => <div className={s.amount} key={i}>
         <div className={s.quoteAmount}>{i ? "You receive" : "You pay"}
-          {i ? <output>{output}</output> : <input inputMode="decimal" aria-label="You pay" value={amount}
+          {i ? <output>{output}</output> : <input inputMode="decimal" placeholder="0" aria-label="You pay" value={amount}
             onChange={event => { const next = event.target.value.replace(",", "."); if (/^\d{0,9}(\.\d{0,8})?$/.test(next)) setAmount(next); }}/>}
           {editToken ? <button data-editable aria-label={"Edit " + item.symbol + " price"} onClick={() => editToken(item.symbol, "price")}>
             {priceLabel(item.value, money)} / {item.symbol}</button>
@@ -193,12 +200,22 @@ function Trade({ items, money, open, record, editToken }: { items: DashboardItem
       </div>)}
       <button className={s.reverse} aria-label="Reverse swap" onClick={() => { setPair([to.symbol, from.symbol]); setAmount(output); }}><ArrowDown size={19}/></button>
     </div>
-    <dl className={s.quote}>
+    {quick&&<div className={s.pad}>
+      {["25%","50%","Sell all"].map((label,i)=><button key={label} onClick={()=>{
+        const available=from.symbol==="Cash"?cash:(from as DashboardItem & {units?:number}).units??0;
+        setAmount(String(Number((available*[.25,.5,1][i]).toFixed(8))));
+      }}>{label}</button>)}
+      {["1","2","3","4","5","6","7","8","9",".","0","Backspace"].map(k=><button key={k} aria-label={k} onClick={()=>{
+        const next=k==="Backspace"?amount.slice(0,-1):amount+k;
+        if(/^\d{0,9}(\.\d{0,8})?$/.test(next))setAmount(next);
+      }}>{k==="Backspace"?"<":k}</button>)}
+    </div>}
+    {(!quick||valid)&&<dl className={s.quote}>
       <dt>Rate</dt><dd>1 {from.symbol} ≈ {rate} {to.symbol}</dd>
       <dt>Network fee</dt><dd>{money(fee, 3)}</dd>
       <dt>Provider</dt><dd>Orbitveil</dd>
-    </dl>
-    <button className={s.primary} disabled={!valid} onClick={review}>Review Order</button>
+    </dl>}
+    {(!quick||valid)&&<button className={s.primary} disabled={!valid} onClick={review}>Review Order</button>}
   </>;
 }
 

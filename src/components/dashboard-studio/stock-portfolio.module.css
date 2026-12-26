@@ -213,3 +213,11 @@
   .app .holding { padding-inline: 11px; }
   .amount button { font-size: 14px; }
 }
+
+.pad {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto;padding-top:24px}
+.app .pad button {height:44px;font-size:22px}
+.app .pad button:nth-child(-n+3) {font-size:15px;background:#191919;border-radius:24px}
+.app .pad ~ .quote {margin:10px 0}
+.pad + button {margin-top:12px}
+.app [data-page="Swap"] .swap {display:grid;gap:10px;background:none;padding:0}
+.app [data-page="Swap"] .reverse {background:var(--accent);color:#111;border:none;left:48%;width:30px;height:30px}
