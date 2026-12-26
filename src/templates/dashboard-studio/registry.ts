@@ -69,7 +69,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     supportedThemes: ["dark", "light"], navigation: ["Home", "Assets", "Market", "Activity"], primaryLabel: "Portfolio balance",
     metrics: [{ label: "24h return", factor: .024, format: "currency" }, { label: "Assets", factor: .00017, format: "number" }, { label: "Allocation", factor: .00082, format: "percent" }],
     items: [{ name: "Aster", symbol: "AST", value: 48240, change: 5.2, color: "#8b5cf6" }, { name: "Nova", symbol: "NVA", value: 12780, change: 2.1, color: "#22d3ee" }, { name: "Lumen", symbol: "LMN", value: 6410, change: -1.3, color: "#f59e0b" }],
-    defaultConfig: { ...config("Cash balance", 5000, 5, 4.5, "#ff4e57", "#000000", [42, 47, 45, 52, 56, 54, 63, 68]), theme: "dark", profileName: "Riley Foster" }, editableFields: fields,
+    defaultConfig: { ...config("Cash balance", 5000, 15, 4.5, "#ff4e57", "#000000", [42, 47, 45, 52, 56, 54, 63, 68]), theme: "dark", profileName: "Apple1247" }, editableFields: fields,
   },
   {
     id: "digital-banking", name: "Tidemint", appName: "Tidemint", category: "Banking",
@@ -168,7 +168,7 @@ export const dashboardTemplates: DashboardTemplate[] = rawDashboardTemplates.map
   devices: ["mobile"],
   editableFields: template.editableFields.filter(({key}) => {
     const allowed: Record<string, string[]> = {
-      "crypto-wallet": ["primaryValue","secondaryValue","currency","accentColor","backgroundColor"],
+      "crypto-wallet": ["profileName","primaryValue","secondaryValue","currency","accentColor","backgroundColor"],
       "digital-banking": ["profileName","primaryValue","secondaryValue","currency","accentColor","backgroundColor"],
       "digital-payments": ["profileName","primaryValue","secondaryValue","currency","accentColor","backgroundColor"],
       "crypto-exchange": ["profileName","primaryValue","secondaryValue","currency","accentColor","backgroundColor"],

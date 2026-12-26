@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { PaymentsProfile, paymentInitials } from "./payments-profile";
 import { StockPortfolio, StockThumbnail } from "./stock-portfolio";
 import { BusinessRevenue, RevenueThumbnail } from "./business-revenue";
+import { SprigProfile, type AccountState } from "./sprig-profile";
 import { CryptoPayScreen } from "./sprig-pay";
 import { CommerceWallet, WalletThumbnail } from "./commerce-wallet";
 import type { DashboardConfig, DashboardMetric, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
@@ -102,6 +103,7 @@ function PaymentsNavigation({ active, initials, onSelect }: {
 }
 
 export function DashboardRenderer({ template, config, editMode = false, onEditField }: RendererProps) {
+  const [account,setAccount] = useState<AccountState>({});
   const [options,setOptions] = useState<Record<string,boolean>>({});
   const [entries,setEntries] = useState<{name:string;value:number}[]>([]);
   const adjustment=entries.reduce((sum,entry)=>sum+entry.value,0);
@@ -127,10 +129,15 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   const sessionRows=entries.map(({name,value})=>({name,value,initials:"S",note:"Simulated · Just now",color:config.accentColor}));
 
   if (!editMode && adjustment) config = {...config,primaryValue:Math.max(0,config.primaryValue+adjustment)};
-  if (isWallet && active==="Pay" && !actionPage) {
-    return <CryptoPayScreen config={config} onNavigate={setActive}
-      onEntry={entry=>setEntries(old=>[entry,...old])}/>;
+  if (isWallet && !editMode && account.name) config = {...config,profileName:account.name};
+  const profile = isWallet && actionPage==="Profile" ? <SprigProfile name={config.profileName} reward={new Intl.NumberFormat("en-US",{style:"currency",currency:config.currency,minimumFractionDigits:0}).format(config.secondaryValue)}
+    account={account} update={setAccount} onClose={()=>setActionPage(null)}
+    editName={editMode ? ()=>onEditField?.("profileName") : undefined} /> : null;
+  if (isWallet && active==="Pay" && (!actionPage || profile)) {
+    return <><div className={profile ? "hidden" : "h-full"}><CryptoPayScreen locked={!!options.sprigLocked} toggleLock={()=>toggle("sprigLocked")} config={config} onNavigate={setActive} onProfile={()=>setActionPage("Profile")}
+      onEntry={entry=>setEntries(old=>[entry,...old])}/></div>{profile}</>;
   }
+  if (profile) return profile;
   const isProfile = isPayments && active === "Me" && !actionPage;
   return <div className={`relative h-full overflow-hidden font-sans ${isLight ? "text-[#202124]" : "text-white"}`} style={{ background: appBackground, colorScheme: isLight ? "light" : "dark", "--sim-color":config.accentColor } as React.CSSProperties}>
     <div className="sticky top-0 z-20 flex h-11 items-center justify-between px-6 pt-1 text-[11px] font-semibold backdrop-blur-xl" style={{ background: `${appBackground}ee` }}><span className="min-w-14 text-center">9:41</span><span className="flex min-w-16 items-center justify-end gap-1"><Signal className="size-3.5" strokeWidth={2.5} /><Wifi className="size-3.5" strokeWidth={2.5} /><BatteryMedium className="size-4" strokeWidth={2.5} /></span></div>

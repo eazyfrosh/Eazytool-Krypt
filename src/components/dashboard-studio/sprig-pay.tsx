@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronDown, UserRound, Clock, Download, FileText, Search, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, CircleUserRound, Scan, Clock, Bitcoin, TrendingUp, QrCode, Download, FileText, Search, X } from "lucide-react";
 import type { DashboardConfig } from "@/templates/dashboard-studio/types";
 import s from "./sprig-pay.module.css";
 
-const contacts = [
+export const contacts = [
   {name:"Mark Malone",tag:"$MarkJoan"},
   {name:"Alex Reed",tag:"$AlexDemo"},
   {name:"Maya Lane",tag:"$MayaDemo"},
@@ -13,14 +13,19 @@ const contacts = [
 const keys = ["1","2","3","4","5","6","7","8","9",".","0","<"];
 type Props = {
   config:DashboardConfig;
+  onProfile:()=>void;
+  locked:boolean;
+  toggleLock:()=>void;
   onNavigate:(screen:"Dashboard"|"Activity")=>void;
   onEntry:(entry:{name:string;value:number})=>void;
 };
 type Step = "amount" | "recipient" | "review" | "summary" | "confirmation" | "details";
 
-export function CryptoPayScreen({config,onNavigate,onEntry}:Props){
+export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,toggleLock}:Props){
   const [step,setStep]=useState<Step>("amount");
-  const [profile,setProfile]=useState(false);
+  const [tool,setTool]=useState<"Search"|"Scan"|"Card"|"Markets"|null>(null);
+  const [filter,setFilter]=useState("");
+  const [request,setRequest]=useState(false);
   const [digits,setDigits]=useState("");
   const [query,setQuery]=useState("");
   const [selected,setSelected]=useState<typeof contacts[number] | null>(null);
@@ -35,9 +40,10 @@ export function CryptoPayScreen({config,onNavigate,onEntry}:Props){
   const sign=currency.formatToParts(0).find(p=>p.type==="currency")?.value ?? "$";
   const amount=Number(digits);
   const value=currency.format(amount);
-  const display=digits ? sign+digits : "";
+  const display=sign+(digits || "0");
   const balance=currency.format(config.primaryValue);
   const received=type==="Payment from";
+  const results=contacts.filter(c=>tool==="Scan" || (c.name+" "+c.tag).toLowerCase().includes(filter.trim().toLowerCase()));
   const matches=contacts.filter(c=>(c.name+" "+c.tag).toLowerCase().includes(query.trim().toLowerCase()));
   const [hour,minute]=time.split(":");
   const when=day+" at "+(Number(hour)%12||12)+":"+minute+" "+(Number(hour)>=12?"PM":"AM");
@@ -50,37 +56,64 @@ export function CryptoPayScreen({config,onNavigate,onEntry}:Props){
   }
   function finish(){
     if(!selected || !time || step!=="review")return;
-    if(!received && status==="Completed" && amount>config.primaryValue){
+    if(!request && !received && status==="Completed" && amount>config.primaryValue){
       setError("This exceeds the practice balance of "+balance+".");
       return;
     }
-    if(status==="Completed") onEntry({name:type+" "+selected.name,value:received?amount:-amount});
+    if(!request && status==="Completed") onEntry({name:type+" "+selected.name,value:received?amount:-amount});
     setStep("summary");
   }
   function reset(){
-    setStep("amount");setDigits("");setSelected(null);setQuery("");setNote("");setStatus("Pending");
+    setRequest(false);setStep("amount");setDigits("");setSelected(null);setQuery("");setNote("");setStatus("Pending");
     setType("Payment to");setSource(false);setDay("Today");setTime("18:10");setError("");
   }
   const close = (fn:()=>void)=><button className={s.close} aria-label="Close" onClick={fn}><X/></button>;
   const practice=<strong className={s.practice}>SprigPay simulation · No money moved</strong>;
 
-  if(step==="amount")return <div className={s.pad} style={{background:config.backgroundColor==="#000000"?"#16181b":config.backgroundColor}}>
-    <div className={s.tools}>
-      <button aria-label="Profile" onClick={()=>setProfile(true)}><UserRound/></button>
-      <button aria-label="Activity" onClick={()=>onNavigate("Activity")}><Clock/></button>
-      <button aria-label="Wallet" onClick={()=>onNavigate("Dashboard")}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 2h16q2 0 2 2v2H10q-2 0-2 2v9q0 2 2 2h12v1q0 2-2 2H4q-2 0-2-2V4q0-2 2-2Zm7 6h12v9H11z"/><circle cx="15" cy="12.5" r="1.7" fill="#16181b"/></svg></button>
+  function start(isRequest:boolean){
+    if(!amount) return setError("Enter an amount to continue.");
+    setDigits(digits.replace(/\.$/,""));
+    setRequest(isRequest);
+    setType(isRequest?"Request from":"Payment to");
+    setStatus("Pending");
+    setStep("recipient");
+  }
+  if(step==="amount")return <div className={s.pad} style={{background:config.backgroundColor==="#000000"?"#18191a":config.backgroundColor}}>
+    <div className={s.keypad} inert={!!tool}>
+      <div className={s.tools}>
+        <button aria-label="Scan" onClick={()=>setTool("Scan")}><Scan strokeWidth={3}/></button>
+        <button aria-label="Search" onClick={()=>{setFilter("");setTool("Search")}}><Search/></button>
+        <button aria-label="Profile" onClick={onProfile}><CircleUserRound/></button>
+      </div>
+      <output aria-live="polite" style={{fontSize:"min(23cqw, 13cqh, "+(135/display.length)+"cqw)"}}>{display}</output>
+      <p role="status">{error || selected?.tag}</p>
+      <div className={s.keys}>{keys.map(key=><button key={key} aria-label={key==="<"?"Delete":key} onClick={()=>press(key)}>{key==="<"?<ChevronLeft strokeWidth={4}/>:key}</button>)}</div>
+      <div className={s.actions}><button onClick={()=>start(true)}>Request</button><button onClick={()=>start(false)}>Pay</button></div>
+      <nav className={s.tabs} aria-label="SprigPay tabs">
+        <button aria-label="Wallet" onClick={()=>onNavigate("Dashboard")}><svg viewBox="0 0 24 24"><path d="M2 9 11 3q1-.6 2 0l9 6M5 12v8m7-8v8m7-8v8"/></svg></button>
+        <button aria-label="Card" onClick={()=>setTool("Card")}><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="4"/><circle cx="9" cy="10" r="1" fill="currentColor"/></svg></button>
+        <button aria-label="Payment keypad" aria-current="page" onClick={reset}><svg viewBox="0 0 24 24"><path d="M18 7c-2-3-11-4-11 1 0 4 10 3 10 8 0 4-8 5-12 1M14 3l.3-1M10 22l.4-2"/></svg></button>
+        <button aria-label="Markets" onClick={()=>setTool("Markets")}><span><TrendingUp/><Bitcoin/></span></button>
+        <button aria-label="Activity" onClick={()=>onNavigate("Activity")}><Clock/></button>
+      </nav>
     </div>
-    <output aria-live="polite" style={{fontSize:"min(19cqw, 13cqh, "+(129/Math.max(1,display.length))+"cqw)"}}>{display}</output>
-    <div className={s.keys}>{keys.map(key=><button key={key} aria-label={key==="<"?"Delete":key} onClick={()=>press(key)}>{key}</button>)}</div>
-    <button className={s.pay} onClick={()=>{
-      if(!amount) return setError("Enter an amount to continue.");
-      setDigits(digits.replace(/\.$/,""));setStep("recipient");
-    }}>Pay</button>
-    <p role="status">{error}</p>
-    {profile && <div className={s.shade} onClick={()=>setProfile(false)}>
-      <section className={s.sheet} role="dialog" aria-label="Profile" onClick={e=>e.stopPropagation()}>
-        {close(()=>setProfile(false))}<h2>{config.profileName}</h2><p>SprigPay · Practice account</p>
-        <button className={s.blue} onClick={()=>onNavigate("Dashboard")}>Cash Balance · {balance}</button>
+    {tool && <div className={s.shade} onClick={()=>setTool(null)}>
+      <section className={s.sheet} role="dialog" aria-label={tool} onClick={e=>e.stopPropagation()} onKeyDown={e=>{if(e.key==="Escape")setTool(null)}}>
+        {close(()=>setTool(null))}<h2>{tool}</h2>
+        {tool==="Search" || tool==="Scan" ? <>
+          {tool==="Search" ? <label>Find people<input autoFocus placeholder="Name or tag" value={filter} onChange={e=>setFilter(e.target.value)}/></label> :
+            <p className={s.hint}>Choose a sample code to simulate a scan.</p>}
+          {results.map(c=>
+            <button key={c.tag} className={s.contact} onClick={()=>{setSelected(c);setQuery(c.tag);setError("");setTool(null)}}>
+              {tool==="Scan"?<QrCode/>:<span className={s.avatar}>{c.name[0]}</span>}<span>{c.name}<small>{c.tag}</small></span></button>)}
+          {!results.length && <p className={s.hint}>No practice contacts found.</p>}
+        </> : tool==="Card" ? <>
+          <div className={s.demoCard}>SprigPay · Practice card<strong>•••• 1247</strong>{locked?"Locked":"Active"}</div>
+          <button className={s.blue} onClick={toggleLock}>{locked?"Unlock":"Lock"} practice card</button>
+        </> : <>
+          <p className={s.hint}>Simulated market prices</p>
+          {["Bitcoin · $63,180.24","Ethereum · $1,904.08","Solana · $77.86"].map(item=><p key={item} className={s.contact}><TrendingUp/>{item}</p>)}
+        </>}
       </section>
     </div>}
   </div>;
@@ -89,10 +122,10 @@ export function CryptoPayScreen({config,onNavigate,onEntry}:Props){
     <div inert={step==="review"}>
       <header className={s.bar}>{close(()=>{setStep("amount");setSource(false);})}
         <button className={s.source} aria-expanded={source} onClick={()=>setSource(!source)}>{display}<small>Cash Balance <ChevronDown size={15}/></small></button>
-        <button className={s.green} disabled={!selected} onClick={()=>{setSource(false);setStep("review");}}>Pay</button>
+        <button className={s.green} disabled={!selected} onClick={()=>{setSource(false);setStep("review");}}>{request?"Request":"Pay"}</button>
       </header>
       {source && <button className={s.account} onClick={()=>setSource(false)}>Practice balance · {balance} <Check size={18}/></button>}
-      <div className={s.field}><label htmlFor="sprig-to">To</label><input id="sprig-to" autoComplete="off" placeholder="$SprigTag" value={query}
+      <div className={s.field}><label htmlFor="sprig-to">{request?"From":"To"}</label><input id="sprig-to" autoComplete="off" placeholder="$SprigTag" value={query}
         data-picked={!!selected} onChange={e=>{setSelected(null);setQuery(e.target.value);}}/>
         <button aria-label="Show all contacts" onClick={()=>{setQuery("");setSelected(null);document.getElementById("sprig-to")?.focus();}}><Search size={20}/></button>
       </div>
@@ -104,9 +137,10 @@ export function CryptoPayScreen({config,onNavigate,onEntry}:Props){
     </div>
     {step==="review" && <div className={s.shade} onClick={()=>{setError("");setStep("recipient");}}>
       <section className={s.sheet} role="dialog" aria-label="Payment simulation options" onClick={e=>e.stopPropagation()}>
-        {close(()=>{setError("");setStep("recipient");})}<h2>Practice payment</h2>
+        {close(()=>{setError("");setStep("recipient");})}<h2>{request?"Practice request":"Practice payment"}</h2>
+        {request ? <p>Request {display} from {selected?.name}. Your balance will stay the same.</p> : <>
         <label>Type<select value={type} onChange={e=>{setType(e.target.value);setError("");}}><option>Payment to</option><option>Payment from</option></select></label>
-        <label>Status<select aria-label="Status" value={status} onChange={e=>{setStatus(e.target.value);setError("");}}><option>Pending</option><option>Completed</option><option>Failed</option></select></label>
+        <label>Status<select aria-label="Status" value={status} onChange={e=>{setStatus(e.target.value);setError("");}}><option>Pending</option><option>Completed</option><option>Failed</option></select></label></>}
         <label>Set Day<select value={day} onChange={e=>setDay(e.target.value)}><option>Today</option><option>Yesterday</option></select></label>
         <label>Set Time<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label>
         {error && <p role="alert">{error}</p>}
@@ -130,10 +164,10 @@ export function CryptoPayScreen({config,onNavigate,onEntry}:Props){
     <span className={s.avatar}>{selected?.name[0]}</span>
     <h2>{selected?.name}</h2><p>{type} {selected?.tag}</p>
     <div className={s.amount}>{practice}<b>{value}</b><p>{note}</p><p>{when}</p></div>
-    <strong className={s.status} data-status={status}>Simulated · {status}</strong>
+    <strong className={s.status} data-status={status}>Simulated · {request?"Request pending":status}</strong>
     {step==="details"?<dl>
       <dt>Practice amount</dt><dd>{value}</dd><dt>Source</dt><dd>Demo cash</dd>
-      <dt>To</dt><dd>{received?config.profileName:selected?.name}</dd><dt>From</dt><dd>{received?selected?.name:config.profileName}</dd>
+      <dt>To</dt><dd>{received||request?config.profileName:selected?.name}</dd><dt>From</dt><dd>{received||request?selected?.name:config.profileName}</dd>
     </dl>:<div className={s.controls}>
       <button aria-label="Receipt details" onClick={()=>setStep("details")}><FileText/></button>
       {status==="Completed" && <button aria-label="Confirmation" onClick={()=>setStep("confirmation")}><Check/></button>}

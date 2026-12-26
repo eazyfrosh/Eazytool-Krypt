@@ -140,5 +140,4 @@
   .list .identity p {font-size:11px}
 }
 .phone[data-simulator="crypto-wallet"] {height:530px}
-.phone[data-simulator="crypto-wallet"] output:empty:before {content:"$5000";font-size:64px}
 .phone[data-simulator="crypto-wallet"]:after {display:none}
