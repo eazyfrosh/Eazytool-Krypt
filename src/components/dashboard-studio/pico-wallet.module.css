@@ -1,0 +1,118 @@
+.shell {
+  --blue:#0074df;
+  position:relative;
+  height:100%;
+  container-type:size;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:white;
+  color:#303136;
+  color-scheme:light;
+  font:500 14px/1.4 "Inter Variable",system-ui,sans-serif;
+}
+.shell button {cursor:pointer;font:inherit}
+.shell button:disabled {opacity:.54;cursor:default}
+.shell button:active {opacity:.68}
+.shell h2 {font-size:22px;font-weight:600}
+.status {display:flex;align-items:center;gap:4px;padding:6px 8% 0;height:37px;flex:none;color:black;font-weight:600}
+.status svg {width:16px;height:16px}
+.status svg:first-child {margin-left:auto}
+.status svg:last-child {width:23px;height:23px}
+.main,.scroll,.feed,.product {flex:1;min-height:0;overflow:auto;scrollbar-width:none}
+.main {display:flex;flex-direction:column}
+.toolbar,.dock,.method,.option,.line,.tools,.story,.tabs,.toolbar>div,.toolbar button,.dock button,.tools button,.story small {display:flex;align-items:center}
+.toolbar {gap:5%;padding:0 6%;height:61px;flex:none;color:#55585f}
+.toolbar>div {flex:1;border:1px solid #999ea8;border-radius:30px;overflow:hidden}
+.toolbar>div button {height:31px;flex:1;justify-content:center}
+.toolbar>div button+button {border-left:1px solid #999ea8}
+.toolbar>div button[aria-pressed=true] {background:#55585f;color:white}
+.portrait,.story>i {width:46px;height:46px;flex:none;border-radius:50%}
+.toolbar .portrait,.option .portrait {width:32px;height:32px}
+.summary {text-align:center;padding:clamp(12px,3.1cqh,30px) 0 4.2cqh}
+.figure {display:flex;justify-content:center;line-height:1.1;letter-spacing:-.045em}
+.figure span:is([data-part=currency],[data-part=fraction]) {font-size:.46em;line-height:1.4;letter-spacing:-.025em;margin-inline:2px}
+.summary p {font-size:13px;margin:7px 0 10px}
+.summary button[data-editable=true] {outline:2px dashed var(--blue);border-radius:8px}
+.shell .manage,.dock button {color:var(--blue);border:1px solid #79afff;border-radius:40px;font-weight:600}
+.shell .manage {padding:10px 19px;font-size:13px}
+.tabs {border-bottom:1px solid #c1c4cb}
+.tabs button {flex:1;height:45px;color:#70737f;font-size:16px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-pressed=true] {color:var(--blue);border-color:var(--blue)}
+.story {align-items:flex-start;padding:clamp(15px,3.1cqh,28px) 0 0 4.5%;gap:9px;color:#575a62;font-size:13px}
+.story>i,.product i {display:grid;place-items:center;background:#118575;color:white;font-style:normal}
+.story>div {flex:1;min-width:0;border-bottom:1px solid #dfe1e6;padding:1px 4.5% 16px 0}
+.line {text-align:left;align-items:start;justify-content:space-between;width:100%;gap:6px;overflow-wrap:anywhere}
+.line b {color:#dd171b;white-space:nowrap;font-weight:500}
+.line b[data-plus=true] {color:#008470}
+.story small {gap:4px;font-size:12px;color:#797e89;margin-top:5px}
+.story div svg {width:16px;height:16px;display:inline-block}
+.story p {font-size:15px;color:#303136;margin-top:14px;overflow-wrap:anywhere}
+.tools {gap:21px;margin-top:14px;color:#818691;font-size:12px}
+.tools button {gap:4px}
+.tools button[aria-label=Like] {color:#eb1762}
+.tools button[aria-label] svg {width:21px;height:20px}
+.dock {flex:none;gap:8px;padding:10px 4.4% max(4cqh,env(safe-area-inset-bottom))}
+.dock button {gap:7px;justify-content:center;height:48px;font-size:clamp(13px,4cqw,16px);flex:1}
+.dock button+button {flex:1.9;background:var(--blue);color:white;border:0}
+.dock b,.launch,.checkout>b,.shopButtons button+button {font-style:italic;font-weight:900;letter-spacing:-.055em}
+.dock b {font-size:25px}
+.scroll>h2 {padding:14px 5%}
+.scroll .option {padding-inline:5%}
+.shade {position:absolute;inset:0;background:#00153066;display:flex;align-items:end}
+.shade section {position:relative;background:white;border-radius:24px 24px 0 0;padding:23px 6% max(24px,env(safe-area-inset-bottom));width:100%;max-height:95%;overflow:auto;overflow-wrap:anywhere}
+.shade h2 {margin-bottom:16px}
+.shade p {color:#5d6571;margin:12px 0}
+.dismiss,.close {position:absolute;right:16px;top:16px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#f2f4f8}
+.shell .option {gap:12px;width:100%;min-height:57px;text-align:left;border-top:1px solid #eee;font-weight:600}
+.option svg {color:var(--blue);flex:none;width:21px}
+.option svg:last-child,.method svg {color:#8e93a0;margin-left:auto;width:18px}
+.shade label,.shade input {display:block;margin-top:12px}
+.shade input {width:100%;margin:5px 0;padding:12px;background:#f3f5f8;border-radius:12px;font-size:16px}
+.shell .primary,.shopButtons button {background:var(--blue);color:white;width:100%;min-height:48px;border-radius:40px;font-weight:700;margin-top:18px;font-size:16px}
+.notice {position:absolute;top:8px;background:#262830;color:white;left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:24px;white-space:nowrap}
+.shell:is([data-page=shop],[data-page=success]) .status,.domain {background:#f6f7f9}
+.domain {position:relative;text-align:center;padding-bottom:6px;border-bottom:1px solid #ddd}
+.domain button {position:absolute;left:12px;top:-6px;padding:6px}
+.product {padding:4cqh 9%;color:#080808}
+.headphones {width:45cqw;aspect-ratio:1;display:grid;place-items:center;background:#ededed;margin:15px 0 3cqh}
+.headphones svg {width:52%;height:52%;stroke-width:2.65}
+.product strong {display:block;font-size:50px;letter-spacing:-.04em;font-weight:500;margin:6px 0 2cqh}
+.product i {margin:4cqh auto 7cqh;border-radius:50%;width:102px;height:102px;background:#07851a}
+.product h3 {font-size:20px;font-weight:600}
+.product p {color:#696d76;font-size:16px;margin-top:10px}
+.shopButtons {text-align:center;font-weight:700;font-size:16px;padding:0 4% max(4cqh,env(safe-area-inset-bottom))}
+.shopButtons button {display:block;margin:12px 0;border-radius:17px;background:#00ad97;min-height:44px}
+.shopButtons button+button {background:#008cff;font-size:19px;font-weight:900}
+.shell[data-page=launch],.launch {background:#008cff;color:white}
+.shell[data-page=launch] .status {visibility:hidden}
+.launch {display:grid;flex:1;place-items:center;font-size:49px;padding-bottom:37px}
+.sky {display:flex;align-items:end;position:relative;flex:1;min-height:475px;overflow:hidden}
+.shell[data-page=checkout] {background:#69bbff}
+.sky::before,.sky::after {content:"";position:absolute;width:53%;height:16%;left:17%;top:8%;border-radius:48% 50% 42% 35% / 55% 60% 38% 45%;background:radial-gradient(ellipse 7% 3% at 30% 16%,#ffffffa6 75%,transparent),#97d3ff;transform:rotate(-21deg);box-shadow:inset 13px 8px 0 #9fdaff,inset 21px 7px 0 #65bbff,185px -75px 0 #97d3ff,-95px -160px 0 #97d3ff}
+.sky::after {top:25%;left:42%;transform:rotate(-21deg) scale(.76,.55)}
+.sky .close {z-index:1;background:#ffffffb0}
+.checkout {position:relative;display:flex;flex-direction:column;background:white;width:100%;height:66%;min-height:386px;border-radius:17px 17px 0 0;padding:16px 4.5% max(5cqh,env(safe-area-inset-bottom));box-shadow:0 -2px 9px #00377530;z-index:1}
+.checkout>b {color:var(--blue);font-size:30px;line-height:1}
+.checkout>.portrait {position:absolute;left:50%;top:0;transform:translate(-50%,-50%)}
+.checkout .figure {flex:1;padding-top:clamp(20px,6cqh,60px)}
+.checkout .method {text-align:left;gap:14px;min-height:74px;width:100%;font-weight:650;font-size:15px;overflow-wrap:anywhere}
+.method i {background:linear-gradient(140deg,#084d77,#022035);border-radius:4px;color:white;padding:10px 12px;font-size:11px}
+.method small {display:block;font-weight:400;font-size:12px;color:#737780;margin-top:5px}
+.method+.method {border-top:1px solid #c1c4cb}
+.method+.method small {font-size:14px;color:#303136}
+.checkout .primary {margin-top:8px}
+@container (height < 680px) {
+  .summary {padding:6px 0 14px}
+  .dock {padding-block:8px max(10px,env(safe-area-inset-bottom))}
+  .toolbar {height:48px}
+  .headphones {width:30cqw}
+  .product {padding-block:14px}
+  .product i {margin:12px auto}
+  .checkout {padding-bottom:16px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .main,.shade section {animation:appear .19s ease-out}
+  .shell button {transition:background-color .14s,opacity .14s}
+}
+@keyframes appear {from {opacity:.5;transform:translateY(6px)}}

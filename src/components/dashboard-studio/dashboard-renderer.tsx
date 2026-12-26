@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { PicoWallet, type Story } from "./pico-wallet";
 import { PaymentsHome, PaymentsCards, PaymentsCrypto, paymentFeed, type PicoOrder } from "./pico-circle";
 import { Gift, Waves } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
@@ -107,6 +108,7 @@ function PaymentsNavigation({ active, initials, onSelect }: {
 
 export function DashboardRenderer({ template, config, editMode = false, onEditField, saveChanges, scenario }: RendererProps) {
   const [detail,showDetail]=useState(false);
+  const [purchases,setPurchases]=useState<Story[]>([]);
   const [orders,setOrders]=useState<PicoOrder[]>([]);
   const [account,setAccount] = useState<AccountState>({});
   const [options,setOptions] = useState<Record<string,boolean>>({});
@@ -134,7 +136,7 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   const appBackground = isPayments && ["#f5f5f7","#ffffff"].includes(config.backgroundColor) ? "#efefef" : config.backgroundColor;
   const sessionRows=entries.map(({name,value})=>({name,value,initials:"S",note:"Simulated · Just now",color:config.accentColor}));
 
-  if (isPayments) config={...config,primaryValue:Math.max(0,config.primaryValue+adjustment-orders.reduce((sum,o)=>sum+o.amount,0))};
+  if (isPayments) config={...config,primaryValue:Math.max(0,config.primaryValue+adjustment+purchases.reduce((sum,item)=>sum+(item.bank||item.pending?0:item.amount),0)-orders.reduce((sum,o)=>sum+o.amount,0))};
   if (!isPayments && !editMode && adjustment) config = {...config,primaryValue:Math.max(0,config.primaryValue+adjustment)};
   if(isWallet && scenario) {
     for(const entry of [...exerciseEntries].reverse()) config={...config,...recordSprigEntry(config,entry)};
@@ -148,6 +150,10 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   }
   function adjust(value:number) {
     if(isWallet) return record({name:value>0?"Add money":"Withdraw",value,status:"Completed",timestamp:Date.now(),currency:config.currency});
+    if(isPayments){
+      setPurchases(old=>[{name:value>0?"Cedar deposit":"Bank transfer",amount:value,time:"Now",note:"Pico balance"},...old]);
+      return true;
+    }
     setEntries(old=>[{name:actionPage ?? "",value},...old]);
     return true;
   }
@@ -159,6 +165,11 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
       onEntry={record}/></div>{profile}</>;
   }
   if (profile) return profile;
+  if(isPayments && active==="Dashboard" && !actionPage) {
+    return <PicoWallet config={config} history={purchases} record={item=>setPurchases(old=>[item,...old])}
+      navigate={setActive} action={setActionPage} edit={editMode?()=>onEditField?.("primaryValue"):undefined}
+      feed={<PaymentsHome initials={paymentInitials(config.profileName,template.defaultConfig.profileName)} {...playOptions} onAction={setActionPage} />} />;
+  }
   const picoBalance=isPayments ? config.primaryValue.toLocaleString("en-US",{style:"currency",currency:config.currency}) : "";
   const fullCrypto=isPayments && active==="Crypto" && detail;
   const isProfile = isPayments && active === "Me" && !actionPage;
@@ -175,7 +186,7 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
         {active === "Activity" && <BankingActivity entries={sessionRows} config={config} onAction={setActionPage} />}
         {active === "More" && <BankingMore config={config} editMode={editMode} onEditField={onEditField} onAction={setActionPage} />}
       </> : isPayments ? <>
-        {active === "Dashboard" && <PaymentsHome initials={paymentInitials(config.profileName,template.defaultConfig.profileName)} {...playOptions} onAction={setActionPage} />}
+
         {active === "Cards" && <PaymentsCards {...playOptions} balance={picoBalance} edit={editMode?()=>onEditField?.("primaryValue"):undefined} onAction={setActionPage} />}
         {active === "Crypto" && <PaymentsCrypto {...playOptions} config={config} orders={orders} trade={o=>setOrders(old=>[o,...old])} detail={detail} show={showDetail} />}
         {active === "Me" && <PaymentsProfile template={template} config={config} balance={picoBalance} editMode={editMode} onEditField={onEditField} onAction={setActionPage} />}

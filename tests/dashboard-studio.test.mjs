@@ -101,7 +101,7 @@ test("all seven simulators produce validated independent scenario frames",async(
       assert.deepEqual(frames[12],simulate(template.id,base,kind,12,1000));
       assert.notEqual(frames[0].value,frames[12].value);
       if(kind==="recovery") assert.ok(frames[4].value<frames[0].value && frames[12].value>frames[0].value);
-      if(kind==="savings") assert.equal(frames[12].value-frames[0].value,1000);
+      if(kind==="savings") assert.equal(Math.round(frames[12].value*100)-Math.round(frames[0].value*100),100000);
       if(kind==="decline") assert.ok(frames[12].value<frames[0].value);
     }
     assert.deepEqual(base,before);
