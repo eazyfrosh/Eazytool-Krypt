@@ -10,19 +10,26 @@ import s from "./business-revenue.module.css";
 type Asset = ReturnType<typeof portfolioItems>[number];
 type Props = { template: DashboardTemplate; config: DashboardConfig; editMode: boolean; onEditField?: (key: EditTarget) => void };
 const icons = [House, ChartLine, ChevronsUpDown, Wallet, Ellipsis];
-const marks: Record<string,string> = { BTC:"₿", ETH:"◆", BNB:"◈", XRP:"✕", DOGE:"Ð", ADA:"₳", LINK:"⬡", LTC:"Ł", USDC:"$" };
+const marks: Record<string,string> = { BTC:"₿", DOGE:"Ð", ADA:"₳", LTC:"Ł" };
 const trends = [
   [16,13,10,9,6,8,5,7,5,5,7,3,0,0], [9,10,10,7,8,6,5,7,7,6,3,5,2],
   [15,12,9,9,10,7,8,9,5,6,9,9,7,8], [8,7,8,11,12,12,13,16,17,17,17],
   [11,12,16,11,8,3,0,0], [8,9,8,6,8,7,8,3,2,0,2],
 ];
+const assetTrends:Record<string,number[]> = {
+  DOGE:[6,7,10,10,10,8,7,7,8,7,9,7,6,4],
+  ADA:[16,13,9,7,6,6,5,4,3,7,8,9,6,3],
+  LINK:[13,10,12,13,13,10,7,4,4,1,1,1,2,3],
+  LTC:[4,5,7,6,7,10,9,14,13,16,17],
+  USDC:[7,7,7,7,7],
+};
 const periods = ["1H","1D","1W","1M","1Y","ALL"];
 const filters = ["Top","Gainers","Losers","New","Watchlist"];
 const pct = (n:number) => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
 function Chart({ data, large = false }: { data: number[]; large?: boolean }) {
   const low = Math.min(...data);
   const span = Math.max(...data) - low || 1;
-  const points = data.map((n,i) => [i * 100 / (data.length - 1), 90 - (n-low)*80/span].join(",")).join(" ");
+  const points = data.map((n,i) => [i * 100 / (data.length - 1), large ? 90 - (n-low)*80/span : 50 - (n-low-span/2)*5].join(",")).join(" ");
   return <svg aria-hidden="true" className={large ? s.chart : s.spark} viewBox="0 0 100 100" preserveAspectRatio="none">
     <polyline points={points} stroke="currentColor" strokeWidth={large ? 2.1 : 1.7} fill="none" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
   </svg>;
@@ -31,6 +38,10 @@ function Coin({ item }: { item: DashboardItem }) {
   return <span className={s.coin} style={{background:item.color}} aria-hidden="true">
     {item.symbol === "SOL" ? <svg viewBox="0 0 30 24"><path fill="#2adac2" d="M5 1H29L24 6H0Z"/><path fill="#718cec" d="M0 9H24L29 14H5Z"/><path fill="#b04bed" d="M5 17H29L24 22H0Z"/></svg>
     : item.symbol === "USDT" ? <svg viewBox="0 0 24 24"><path stroke="white" strokeWidth="4" d="M3 5H21M12 5V23"/><ellipse cx="12" cy="12" rx="11" ry="2" stroke="white" fill="none"/></svg>
+    : item.symbol === "ETH" ? <svg viewBox="0 0 24 24"><path fill="white" d="M12 7 18 12 12 17 6 12Z"/></svg>
+    : item.symbol === "XRP" ? <svg viewBox="0 0 24 24"><path d="M7 7 17 17M7 17 17 7" stroke="white" strokeWidth="2.4"/></svg>
+    : item.symbol === "BNB" ? <svg viewBox="0 0 24 24"><path fill="white" d="M12 6 18 12 12 18 6 12Z"/><path stroke={item.color} fill="none" d="m8 14 4-4 4 4"/></svg>
+    : item.symbol === "LINK" ? <svg viewBox="0 0 24 24"><path fill="none" stroke="white" strokeWidth="2" d="m12 7 4 2.5v5L12 17l-4-2.5v-5Z"/></svg>
     : item.symbol === "USDC" ? <b>$</b> : marks[item.symbol]}
   </span>;
 }
@@ -84,10 +95,10 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
     const original = template.items.find(item=>item.symbol===symbol)!;
     const changedUnits = units !== (original.holding ?? 0) / original.value;
     const quantity = units.toLocaleString("en-US",{minimumFractionDigits:precision, maximumFractionDigits:changedUnits?12:precision || 6});
-    const line = trends[template.items.indexOf(original) % trends.length];
+    const line = assetTrends[symbol] ?? trends[template.items.indexOf(original) % trends.length];
     const valueField = (key:TokenTarget["field"], text:string) => editMode ?
       <button {...field({symbol,field:key})}>{text}</button> : <span>{text}</span>;
-    return <div key={symbol} className={s.row} data-prices={prices} data-down={change<0}>
+    return <div key={symbol} className={s.row} data-view={prices?"prices":tab===3?"holdings":"home"} data-down={change<0}>
       {!editMode && <button className={s.hit} aria-label={a.name} onClick={()=>details(a)}/>}
       {prices && <small>{i+1}</small>}<Coin item={a}/>
       <div className={s.name}>{a.name}<div>{prices ? symbol : <>{valueField("units",quantity+" "+symbol)}
@@ -123,7 +134,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
           </div>
         </div>
         {tab===0 ? <>
-          <div data-down={config.growth<0}><Chart data={lineData} large/></div>
+          <div className={s.chartFrame} data-down={config.growth<0}><Chart data={lineData} large/></div>
           <div className={s.periods}>{periods.map((p,i)=><button key={p} aria-pressed={period===i} onClick={()=>setPeriod(i)}>{p}</button>)}</div>
           <div className={s.actions}>{[Plus,ArrowLeft,ArrowRight,ChartLine].map((Icon,i)=>{
             const label=["Buy","Send","Receive","Prices"][i];
@@ -131,7 +142,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
           })}</div>
           <h2>Your assets<button onClick={()=>go(3)}>See all</button></h2>
         </> : <>
-          <div className={s.bar}>{holdings.map(a=><span key={a.symbol} style={{flex:a.units*a.value,background:a.color}}/>)}</div>
+          <div className={s.bar} aria-label="Asset allocation">{holdings.map(a=><span key={a.symbol} style={{flex:a.units*a.value,background:a.color}}/>)}</div>
           <div className={s.legend}>{holdings.map(a=><button key={a.symbol} onClick={()=>details(a)}>
             <i style={{background:a.color}}/>{a.symbol} <strong>{(100*a.units*a.value/total).toFixed(1)}%</strong></button>)}</div>
           <h2>Holdings</h2>
@@ -160,7 +171,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
       {tab===4 && <div className={s.menu}>{menu.map(({icon:Icon,name,note,body})=>
         <button key={name} onClick={body?()=>open({title:name,body}):profile}><span><Icon/></span><div>{name}<small>{note}</small></div><ChevronRight/></button>)}</div>}
     </div>
-    <nav inert={!!sheet} aria-label="Business Revenue sections">{template.navigation.map((name,i)=>{
+    <nav inert={!!sheet} aria-label="Prismbay sections">{template.navigation.map((name,i)=>{
       const Icon=icons[i];
       return <button key={name} aria-label={name} aria-current={tab===i?"page":undefined} onClick={()=>i===2?trade("Buy"):go(i)}>
         <span><Icon/></span>{i!==2 && name}</button>;

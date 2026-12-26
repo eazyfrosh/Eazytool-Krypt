@@ -19,7 +19,7 @@
 .app button:active {opacity:.66}
 .app [data-editable=true]{outline:1px dashed var(--blue);outline-offset:1px;border-radius:5px}
 .app svg {flex:none}
-.status,.app header,.app h2,.change,.actions,.periods,.row,.filters,.search,.legend,.legend button,.switch,.picker,.choice,.menu button,.app nav,.thumbnail div {display:flex;align-items:center}
+.status,.app header,.app h2,.change,.actions,.periods,.filters,.search,.legend,.legend button,.switch,.picker,.choice,.menu button,.app nav,.thumbnail div {display:flex;align-items:center}
 .status {flex:none;height:39px;padding:7px 7.7% 0;gap:8px}
 .status svg:first-child {margin-left:auto}
 .app header {flex:none;height:41px;padding:0 4.5%}
@@ -33,7 +33,7 @@
 .change {color:var(--muted);gap:6px;flex-wrap:wrap;font-weight:570}
 .change button:first-child,.spark,.cost div,.chart,.thumbnail b {color:var(--trend)}
 .change small {font-size:9px;vertical-align:2px;margin-right:2px}
-.chart {display:block;width:111.36%;margin:clamp(18px,4cqh,32px) -5.68% clamp(32px,8.7cqh,70px);height:clamp(45px,7.5cqh,62px)}
+.chart {display:block;width:111.36%;margin:clamp(12px,calc(10cqh - 48px),32px) -5.68% clamp(22px,calc(20cqh - 90px),70px);height:clamp(42px,7.5cqh,62px)}
 .periods button {flex:1;color:var(--grey);font-size:12px;font-weight:710;height:29px;border-radius:8px}
 .periods button[aria-pressed=true]{color:var(--blue);background:var(--soft)}
 .actions {justify-content:space-between;margin:18px -2% 30px}
@@ -41,24 +41,32 @@
 .actions span,.menu span {color:var(--blue);background:var(--soft);border-radius:50%;width:50px;height:50px;margin:0 auto 7px}
 .app h2 {font-size:19px;letter-spacing:-.03em;font-weight:620;justify-content:space-between;margin-bottom:6px}
 .app h2 button {color:var(--blue);font-size:13px;font-weight:500}
-.row {min-height:61px;position:relative;gap:4%;padding:4px 0;font-size:15px}
-.row[data-prices=true] {min-height:55px;font-size:14px}
-.row small {font-size:12px;text-align:center;color:var(--muted);width:5%}
+.row {
+  display:grid;align-items:center;position:relative;min-height:61px;
+  grid-template-columns:38px minmax(0,1fr) 16% 25%;
+  column-gap:4%;padding-block:5px;font-size:15px;
+}
+.row[data-view=holdings] {grid-template-columns:38px minmax(0,1fr) 26%}
+.row[data-view=prices] {
+  grid-template-columns:5% 34px minmax(0,1fr) 17% 23.5%;
+  min-height:55px;font-size:14px;
+}
+.row small {font-size:12px;color:var(--muted)}
 .hit {position:absolute;inset:0;width:100%}
 .coin {width:38px;aspect-ratio:1;flex:none;border-radius:50%;color:white;font-weight:800}
 .coin svg {width:68%}
 .coin b {font-size:20px;line-height:1.26;border-inline:2px solid white;border-radius:50%;width:76%;text-align:center}
-[data-prices=true] .coin {width:34px}
-.name {flex:1;min-width:0;overflow-wrap:anywhere}
+[data-view=prices] .coin {width:34px}
+.name {min-width:0;overflow-wrap:anywhere}
 .name div,.cost div,.menu small {font-size:12.5px;font-weight:430;display:block;margin-top:2px}
 .name div,.menu small {color:var(--grey)}
-.cost {text-align:right;max-width:40%;overflow-wrap:anywhere}
+.cost {text-align:right;min-width:0;overflow-wrap:anywhere}
 .cost div {font-weight:570}
-.spark {width:16%;height:19px}
-[data-prices=true] .spark {width:17%}
+.spark {width:100%;height:19px}
 .search,.filters {margin-inline:-2px}
 .search {background:var(--soft);color:var(--grey);height:42px;border-radius:14px;padding:0 14px;gap:10px;margin-top:2px}
 .search input {min-width:0;flex:1;font-size:15px;font-weight:420;outline:none}
+.search input::placeholder {color:#777;opacity:1}
 .search:focus-within {outline:1px solid var(--blue)}
 .filters {overflow:auto;scrollbar-width:none;margin:13px -5.68% 4px -.6%;gap:7px;padding-right:10px}
 .filters button {flex:none;font-size:13px;padding:8px 15px;border:1px solid var(--line);border-radius:25px;color:var(--grey);font-weight:610;line-height:15px}
@@ -86,7 +94,7 @@
 .menu span {width:38px;height:38px;margin:0}
 .menu span svg {width:17px}
 .menu button>svg {width:14px;color:var(--muted);margin-left:auto}
-.app nav {border-top:1px solid var(--line);padding:clamp(9px,2.6cqh,21px) 4% 5px;align-items:start;flex:none}
+.app nav {border-top:1px solid var(--line);padding:clamp(9px,2.6cqh,21px) 1.5% max(7px,env(safe-area-inset-bottom));align-items:start;flex:none}
 .app nav button {flex:1;font-weight:620;color:var(--muted);font-size:11px}
 .app nav button[aria-current=page]{color:var(--blue)}
 .app nav span {margin:auto auto 4px}
@@ -107,7 +115,10 @@
 .thumbnail div b {margin-left:auto}
 @media(min-width:1024px){.app footer{padding-bottom:17px}}
 @container(max-width:350px){
-  .row,.row[data-prices=true] {gap:2.6%;font-size:13px}
+  .row {column-gap:2.5%;font-size:13px;grid-template-columns:34px minmax(0,1fr) 15% 27%}
+  .row[data-view=holdings] {grid-template-columns:34px minmax(0,1fr) 27%}
+  .row[data-view=prices] {font-size:13px;grid-template-columns:5% 30px minmax(0,1fr) 15% 26%}
+  .row .coin {width:100%}
   .name div,.cost div {font-size:11px}
   .app nav {padding-inline:2%}
   .app nav button {font-size:10px}
@@ -122,4 +133,4 @@
   .trade .primary {height:42px}
 }
 @media(min-width:1024px){.app nav{padding-bottom:19px}}
-.app .scroll>div[data-down]{display:flow-root}
+.chartFrame {display:flow-root}
