@@ -1,0 +1,24 @@
+.shell,.loading,.play {background:#0c0b10;color:white;font-family:"Inter Variable",system-ui,sans-serif}
+.shell {min-height:100dvh;padding:max(24px,env(safe-area-inset-top)) 20px max(26px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 15%,color-mix(in srgb,var(--tone) 12%,transparent),transparent 48%),#0c0b10}
+.shell header,.shell a,.shell button,.steps h2,.banner {display:flex;align-items:center;gap:9px}
+.shell header {margin:auto;max-width:680px;justify-content:space-between;font-size:14px;color:#ddd9e8}
+.shell a {padding-block:8px}
+.shell section {max-width:370px;margin:clamp(30px,10vh,108px) auto 0;text-align:center}
+.loading,.mark {display:grid;place-items:center}
+.loading {height:100dvh}
+.mark {width:106px;height:106px;margin:auto;background:linear-gradient(140deg,color-mix(in srgb,var(--tone) 33%,#101018),#101018 76%);border:1px solid #ffffff20;box-shadow:0 16px 52px #0005;border-radius:26px;color:var(--tone)}
+.shell h1 {font-weight:660;letter-spacing:-.05em;font-size:36px;margin:20px auto 4px}
+.shell strong,.banner {color:#d6baff;text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.11em}
+.shell p {margin:18px auto 26px;max-width:335px;font-size:15px;line-height:1.6;color:#b6b2c1}
+.shell button {margin-top:12px;width:100%;justify-content:center;padding:15px;border-radius:14px;font-weight:600;cursor:pointer}
+.install {background:#c6adff;color:#1b1031}
+.try,.steps {border:1px solid #ffffff18;background:#ffffff09}
+.steps {padding:18px;border-radius:16px;text-align:left;margin-top:14px;font-size:14px}
+.steps h2 {font-weight:630}
+.steps ol {list-style:decimal;padding-left:20px}
+.steps li,.steps p {font-size:14px;color:#c7c4d0;margin:10px 0 0}
+.shell small {display:block;color:#a29bac;margin-top:22px;font-size:12px}
+.play {height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.banner {background:#1c152b;justify-content:center;padding:9px;font-size:10px}
+.banner button {margin-left:6px;color:white;padding:4px 12px;background:#ffffff14;border-radius:9px;cursor:pointer}
+.screen {width:100%;margin:auto;max-width:540px;min-height:0;flex:1;overflow:hidden}

@@ -61,7 +61,8 @@
 .launch {margin:0 12px 12px;padding:12px 16px;border-radius:12px;background:#b088ff10;border:1px solid #b896ff26;color:#d4bfff;gap:10px;font-weight:580;font-size:13px}
 .launch:after {content:"";position:absolute;inset:0;border-radius:22px}
 .launch svg:first-child {width:14px;fill:currentColor}
-.launch svg:last-child {margin-left:auto}
+.launch svg:nth-child(3) {margin-left:auto}
+.install,.launch b,.launch svg:nth-child(4) {display:none}
 .launch:hover,.launch:focus-visible {background:#7950e0;border-color:#a688fb;color:white}
 .list,.saves {display:grid;gap:12px}
 .list .card {display:flex;align-items:center;gap:14px;padding:8px 20px}
@@ -99,7 +100,7 @@
   .views button {padding:5px}
   .saved a {width:100%;justify-content:center}
   .list .launch {font-size:0;gap:0;padding:10px}
-  .list .launch svg:last-child {display:none}
+  .list .launch svg:nth-child(3) {display:none}
   .list .card {gap:8px;padding:8px 12px}
   .identity h2 {font-size:17px}
 }
@@ -116,4 +117,25 @@
   .inner nav a {padding:9px 4px}
   .library .inner nav svg {width:14px}
   .phone {transform:translateX(-50%) scale(.52)}
+}
+@media (max-width:1023px), (pointer:coarse) {
+  .grid .card {display:grid;grid-template-columns:1fr auto;gap:0 8px}
+  .grid .identity,.grid .scene {grid-column:span 2}
+  .install,.grid .launch {display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;padding:12px;border:1px solid #ffffff1c;border-radius:12px;font-size:13px;font-weight:600}
+  .install {margin-left:8px;background:#c3abff;color:#190f27}
+  .install:after {content:"";position:absolute;inset:0;border-radius:22px}
+  .install svg {width:16px;height:16px}
+  .launch:after,.launch span,.launch svg:first-child,.launch svg:nth-child(3) {display:none}
+  .launch svg:nth-child(4),.launch b {display:block}
+  .launch {position:relative;z-index:1}
+  .grid .launch {margin-right:8px}
+  .list .install,.list .launch {font-size:0;gap:0;margin:0;padding:10px}
+  .list .launch b {display:none}
+  .list .card {gap:6px;padding-inline:10px}
+  .list .identity {min-width:0;gap:8px}
+  .list .identity h2 {font-size:15px;overflow-wrap:anywhere}
+}
+@media(max-width:410px){
+  .list .identity .tile {display:none}
+  .list .identity p {font-size:11px}
 }

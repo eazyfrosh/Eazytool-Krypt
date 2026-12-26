@@ -11,15 +11,7 @@ const links = [
   ["/favorites", "Favorites", Heart],
   ["/saved", "My Simulations", Layers3],
 ] as const;
-export const brands: Record<string, [string,string,string]> = {
-  "crypto-wallet": ["leaf","Payments","#22dd85"],
-  "digital-banking": ["wave","Payments","#479aff"],
-  "digital-payments": ["orbit","Payments","#27c3ff"],
-  "crypto-exchange": ["landmark","Banking","#4585ff"],
-  "stock-portfolio": ["spark","Crypto","#b18aff"],
-  "business-revenue": ["prism","Crypto","#5469ff"],
-  ecommerce: ["flame","Banking","#eba478"],
-};
+export { brands } from "./app-brand";
 
 export function Library({active,children}:{active:string;children:ReactNode}) {
   const guide = useRef<HTMLDialogElement>(null);
@@ -35,7 +27,7 @@ export function Library({active,children}:{active:string;children:ReactNode}) {
       <form method="dialog"><button aria-label="Close guide"><X/></button></form>
       <h2>Simulator Studio</h2>
       <p>Explore fictional apps with sample data. No money moves.</p>
-      <h3><Play/>Play</h3><p>Launch a simulator and explore its screens. Switch modes using the studio toolbar.</p>
+      <h3><Play/>Play</h3><p>On mobile, tap a simulator to install it or play in your browser. Choose Studio for editing and scenarios.</p>
       <h3><Pencil/>Edit</h3><p>Tap outlined values or open the field list. Save a copy to My Simulations on this browser.</p>
       <h3><Layers3/>Scenario</h3><p>Choose an exercise and move the timeline. Apply a result to keep it or leave to discard it.</p>
       <h3><Maximize2/>Present</h3><p>Hide studio tools and keep interacting. Press Escape or use the exit control to return.</p>

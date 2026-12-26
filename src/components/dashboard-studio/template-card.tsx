@@ -1,17 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, Heart, Play, Leaf, Waves, Orbit, Landmark, Sparkles, Triangle, Flame } from "lucide-react";
+import { ArrowUpRight, Heart, Play, Download, SlidersHorizontal } from "lucide-react";
 import type { CSSProperties } from "react";
 import { DashboardRenderer } from "./dashboard-renderer";
 import { useDashboardPreferences } from "@/stores/dashboard-preferences-store";
 import type { DashboardTemplate } from "@/templates/dashboard-studio/types";
-import { brands } from "./library";
+import { brands, appMark } from "./app-brand";
 import s from "./library.module.css";
 
 export function AppIcon({id}:{id:string}) {
-  const [asset,,color]=brands[id];
-  const Mark = ({leaf:Leaf,wave:Waves,orbit:Orbit,landmark:Landmark,spark:Sparkles,prism:Triangle,flame:Flame})[asset] ?? Orbit;
+  const {Mark,color}=appMark(id);
   return <span className={s.tile} style={{color, background:color+"1f",border:"1px solid "+color+"36"}}><Mark size={23}/></span>;
 }
 
@@ -26,6 +25,8 @@ export function TemplateCard({ template }: { template: DashboardTemplate }) {
     <button className={s.heart} aria-label={favorite?"Remove from favorites":"Add to favorites"} aria-pressed={favorite}
       onClick={()=>toggleFavorite(template.id)}><Heart/></button>
     <div className={s.identity}><AppIcon id={template.id}/><div><h2>{template.name}</h2><p>{group}</p></div></div>
-    <Link href={"/studio/"+template.id} className={s.launch} aria-label={"Launch Simulator · "+template.name}><Play/>Launch Simulator<ArrowUpRight/></Link>
+    {/* A document navigation lets the browser discover the selected app's own manifest. */}
+    <a href={"/apps/"+template.id} className={s.install} aria-label={"Install "+template.name}><Download/>Install app</a>
+    <Link href={"/studio/"+template.id} className={s.launch} aria-label={"Launch Simulator · "+template.name}><Play/><span>Launch Simulator</span><ArrowUpRight/><SlidersHorizontal/><b>Studio</b></Link>
   </article>;
 }
