@@ -24,10 +24,26 @@ export const sprigEntrySchema = z.object({
 });
 export type SprigEntry = z.infer<typeof sprigEntrySchema>;
 
+const prismPreferencesSchema = z.object({
+  photo:z.string().max(200000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/).optional(),
+  handle:z.string().regex(/^[a-zA-Z0-9_.]{1,32}$/).optional(),
+  flags:z.record(z.string().max(40),z.boolean()).optional(),
+
+  limit:z.number().min(1).max(100000000).optional(),
+});
+export type PrismPreferences = z.infer<typeof prismPreferencesSchema>;
+const transferSchema=z.object({
+  symbol:z.string().max(12),recipient:z.string().max(100),note:z.string().max(100),
+  total:z.string().max(50),time:z.number().finite()
+});
+export type PrismTransfer=z.infer<typeof transferSchema>;
+
 export const dashboardConfigSchema = z.object({
   dailyCash: z.number().finite().min(0).max(100_000_000).optional(),
   creditLimit: z.number().finite().min(0).max(100_000_000).optional(),
   tokens: z.record(z.string().regex(/^[A-Z0-9]{1,12}$/), tokenValuesSchema).optional(),
+  prismPreferences: prismPreferencesSchema.optional(),
+  prismTransfers:z.array(transferSchema).optional(),
   sprigHistory: z.array(sprigEntrySchema).optional(),
   sprigTag: z.string().regex(/^\$[a-z0-9_]{1,32}$/i).optional(),
   sprigPhoto: z.string().max(200000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/).optional(),

@@ -121,7 +121,7 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
     return <CommerceWallet template={template} config={config} editMode={editMode} onEditField={onEditField} />;
   }
   if (template.id === "business-revenue") {
-    return <BusinessRevenue template={template} config={config} editMode={editMode} onEditField={onEditField} />;
+    return <BusinessRevenue saveChanges={scenario?undefined:saveChanges} template={template} config={config} editMode={editMode} onEditField={onEditField} />;
   }
   if (template.id === "stock-portfolio") {
     return <StockPortfolio template={template} config={config} editMode={editMode} onEditField={onEditField} />;

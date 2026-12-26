@@ -1,0 +1,30 @@
+.page,.done {flex:1;min-height:0;overflow:auto;scrollbar-width:none;display:flex;flex-direction:column;background:#fff;font:450 clamp(14px,4.1cqw,18px)/1.35 "Inter Variable",sans-serif;letter-spacing:-.015em;color:#111}
+.body {flex:1;padding:0 6.2%;overflow-wrap:anywhere}
+.back {width:44px;height:44px;display:grid;place-items:center;margin:9px 0 4px -13px}
+.back svg {width:21px}
+.icon {display:grid;place-items:center}
+.icon>span {width:12.5cqw;font-size:7.5cqw}
+.body h1 {font-size:clamp(23px,7cqw,32px);letter-spacing:-.04em;text-align:center;margin:9px 0 2px}
+.body h1 span,.body>p,.body dd,.note small,.body label input {color:#5a5a60}
+.body>p {text-align:center}
+.note,.body dl>div {display:flex;justify-content:space-between;align-items:center;gap:10px}
+.note {padding:20px 6.2% 15px;margin:0 -7.1% 17px;border-bottom:1px solid #ececef}
+.note small {display:block;font-size:.88em}
+.note button {flex:none;padding:9px 16px;background:#f5f6f8;border-radius:26px;font-weight:560;font-size:.88em}
+.body input {display:block;width:100%;font:inherit;padding:4px 0 7px;min-width:0}
+.body>input {background:#f4f6fb;border-radius:10px;padding:12px;margin-bottom:14px}
+.body dl {margin-top:7px}
+.body dl>div {min-height:clamp(43px,12.2cqw,54px)}
+.body dt button {display:flex;align-items:center;gap:4px}
+.body dt svg {color:#686871}
+.body dl>div:last-child,.body dl>div:last-child dd {font-weight:650;color:#111}
+.body dd {text-align:right}
+.page footer {text-align:left;font:inherit;letter-spacing:inherit;border-top:1px solid #e4e5e8;padding:15px 4.2% max(14px,env(safe-area-inset-bottom))}
+.page footer p,.info {font-size:clamp(12px,3.45cqw,15px);color:#67676e;margin:14px 2% 0;line-height:1.25}
+.page footer p button {color:var(--blue)}
+.send,.done button {width:100%;font-size:16px;min-height:54px;padding:16px;background:var(--blue);color:white;font-weight:650;border-radius:35px}
+.page footer [role=alert] {color:#b21b33;margin:0 0 12px}
+.send:disabled {opacity:.45}
+.done {padding:8%;text-align:center;justify-content:center;gap:14px}
+.done svg {margin:0 auto;background:#e1f8f0;color:#008657;width:62px;height:62px;border-radius:50%;padding:13px}
+.done h1 {font-size:22px;font-weight:670}

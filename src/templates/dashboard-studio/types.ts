@@ -24,6 +24,8 @@ export interface DashboardConfig {
   creditLimit?: number;
   tokens?: Record<string, TokenValues>;
   profileName: string;
+  prismPreferences?: import("@/schemas/dashboard-studio").PrismPreferences;
+  prismTransfers?: import("@/schemas/dashboard-studio").PrismTransfer[];
   sprigHistory?: import("@/schemas/dashboard-studio").SprigEntry[];
   sprigTag?: string;
   sprigPhoto?: string;

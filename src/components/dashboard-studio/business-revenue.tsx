@@ -1,5 +1,7 @@
 "use client";
 
+import { PrismSettings, accountTag, avatarStyle, type SaveChanges } from "./prism-settings";
+import { PrismSend } from "./prism-send";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, BatteryFull, Bell, ChartLine, ChevronDown, ChevronRight, ChevronsUpDown, CreditCard, Delete, Ellipsis, House, Plus, Search, Shield, Signal, Star, UserRound, Wallet, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardItem, DashboardTemplate, EditTarget, TokenTarget } from "@/templates/dashboard-studio/types";
@@ -8,7 +10,7 @@ import "@fontsource-variable/inter";
 import s from "./business-revenue.module.css";
 
 type Asset = ReturnType<typeof portfolioItems>[number];
-type Props = { template: DashboardTemplate; config: DashboardConfig; editMode: boolean; onEditField?: (key: EditTarget) => void };
+type Props = { saveChanges?:SaveChanges; template: DashboardTemplate; config: DashboardConfig; editMode: boolean; onEditField?: (key: EditTarget) => void };
 const icons = [House, ChartLine, ChevronsUpDown, Wallet, Ellipsis];
 const marks: Record<string,string> = { BTC:"₿", DOGE:"Ð", ADA:"₳", LTC:"Ł" };
 const trends = [
@@ -46,7 +48,12 @@ function Coin({ item }: { item: DashboardItem }) {
   </span>;
 }
 
-export function BusinessRevenue({ template, config, editMode, onEditField }: Props) {
+export function BusinessRevenue({ template, config, editMode, onEditField, saveChanges }: Props) {
+  const [preview,setPreview]=useState<Partial<DashboardConfig>>({});
+  const save:SaveChanges=saveChanges??(patch=>{setPreview(old=>({...old,...patch}));return true});
+  if(!saveChanges)config={...config,...preview};
+  const [settings,panel]=useState("");
+  const [review,setReview]=useState(false);
   const [tab, setTab] = useState(0);
   const [period, setPeriod] = useState(2);
   const [filter, setFilter] = useState("Top");
@@ -67,19 +74,20 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
   const initials = config.profileName.split(/\s+/).slice(0,2).map(n=>n[0]).join("").toUpperCase();
   const go = (page:number) => { open(null); setTab(page); };
   const trade = (action:string, coin="BTC") => { setMode(action); setSymbol(coin); setAmount("0"); go(2); };
-  const profile = () => open({title:"Profile & settings", body:<><b>{config.profileName}</b><p>Display currency · {config.currency}</p><p>Use Edit in the studio toolbar to customize your profile and portfolio.</p></>});
+  const profile = () => panel("Settings");
   const field = (target:EditTarget, fallback?:()=>void) => ({
     "data-editable":editMode, onClick:editMode ? ()=>onEditField?.(target) : fallback,
   });
   const menu = [
-    {icon:CreditCard, name:"Prismbay Wallet", note:"Spend crypto, earn rewards", body:"Virtual demo card •••• 4242 · Spending is disabled in this preview."},
-    {icon:Star, name:"Rewards", note:"Earn up to 5.1% APY on USDC", body:"Sample yearly rewards on your USD Coin balance · "+money((holdings.find(a=>a.symbol==="USDC")?.units ?? 0)*.051)},
-    {icon:Shield, name:"Security", note:"2FA, passkeys, vault", body:"Two-factor authentication · On. Passkeys and vault access are unavailable in this simulation."},
-    {icon:UserRound, name:"Profile & settings", note:"Payment methods, limits", body:""},
+    {icon:CreditCard,name:"Prismbay Wallet",note:config.prismPreferences?.flags?.lock?"Frozen":"Card controls and alerts",page:"Card settings"},
+    {icon:Star,name:"Rewards",note:config.prismPreferences?.flags?.rewards?"Enrolled":"Earn up to 5.1% APY on USDC",page:"Rewards"},
+    {icon:Shield,name:"Security",note:"Card controls and transfer confirmation",page:"Security"},
+    {icon:UserRound,name:"Profile & settings",note:"Personal details, payment methods and limits",page:"Settings"},
   ];
   const details = (a:Asset) => open({title:a.name, body:<>
     <p>{money(a.value,true)} · {pct(a.change)}</p>
     <button className={s.primary} onClick={()=>trade("Buy",a.symbol)}>Buy {a.symbol}</button>
+    {a.held&&<button className={s.secondary} onClick={()=>trade("Send",a.symbol)}>Send {a.symbol}</button>}
     <button className={s.secondary} onClick={()=>{
       setWatch(w=>w.includes(a.symbol)?w.filter(v=>v!==a.symbol):[...w,a.symbol]); open(null);
     }}>{watch.includes(a.symbol)?"Remove from":"Add to"} watchlist</button>
@@ -116,12 +124,18 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
   };
   const order = (Number(amount)/selected.value).toFixed(8)+" "+symbol;
   const lineData = period===2 ? config.chartData.map(p=>p.value) : trends[period];
+  if(settings)return <PrismSettings config={config} save={save} start={settings} close={()=>panel("")}/>;
+  if(review)return <div className={s.app} style={{"--blue":config.accentColor} as CSSProperties}>
+    <div className={s.status}>9:41 <Signal size={17} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={25}/></div>
+    <PrismSend asset={selected} amount={Number(amount)} config={config} icon={<Coin item={selected}/>} save={save}
+      back={()=>setReview(false)} done={()=>{setReview(false);setAmount("0");go(3)}}/>
+  </div>;
   return <div className={s.app} style={{"--blue":config.accentColor,background:config.backgroundColor} as CSSProperties}>
     <div className={s.status}>9:41 <Signal size={17} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={25}/></div>
     <header inert={!!sheet}>
-      <button className={s.avatar} aria-label="Profile" {...field("profileName",profile)}>{initials}</button>
+      <button className={s.avatar} style={avatarStyle(config)} aria-label="Profile" {...field("profileName",profile)}>{!config.prismPreferences?.photo&&initials}</button>
       <button aria-label="Search" onClick={()=>{go(1);setFilter("Top");requestAnimationFrame(()=>search.current?.focus());}}><Search/></button>
-      <button aria-label="Notifications" onClick={()=>open({title:"Notifications",body:"Portfolio update · "+pct(config.growth)+" today"})}><Bell/></button>
+      <button aria-label="Notifications" onClick={()=>panel("Notifications")}><Bell/></button>
     </header>
     <div key={tab} className={s.scroll} inert={!!sheet}>
       {(tab===0 || tab===3) && <>
@@ -165,11 +179,13 @@ export function BusinessRevenue({ template, config, editMode, onEditField }: Pro
           <button className={s.choice} key={a.symbol} onClick={()=>{setSymbol(a.symbol);open(null);}}><Coin item={a}/>{a.name}</button>)})}>
           <Coin item={selected}/>{selected.name}<ChevronDown size={12}/></button>
         <div className={s.keys}>{keys.map(k=><button key={k} aria-label={k} onClick={()=>enter(k)}>{k==="delete"?<Delete strokeWidth={1.4} size={26}/>:k}</button>)}</div>
-        <button className={s.primary} onClick={()=>open({title:mode+" preview",body:Number(amount)?
+        <button className={s.primary} onClick={()=>mode==="Send"&&Number(amount)>0?setReview(true):open({title:mode+" preview",body:Number(amount)?
           <><p>{money(Number(amount))} · {order}</p></>:"Enter an amount above zero."})}>Preview {mode.toLowerCase()}</button>
       </div>}
-      {tab===4 && <div className={s.menu}>{menu.map(({icon:Icon,name,note,body})=>
-        <button key={name} onClick={body?()=>open({title:name,body}):profile}><span><Icon/></span><div>{name}<small>{note}</small></div><ChevronRight/></button>)}</div>}
+      {tab===4 && <div className={s.menu}>
+        <button className={s.member} onClick={()=>panel("Edit profile")}><i style={avatarStyle(config)}>{!config.prismPreferences?.photo&&initials}</i><div>{config.profileName}<small>@{accountTag(config)} · Edit profile</small></div><ChevronRight/></button>
+        {menu.map(({icon:Icon,name,note,page})=>
+        <button key={name} onClick={()=>panel(page)}><span><Icon/></span><div>{name}<small>{note}</small></div><ChevronRight/></button>)}</div>}
     </div>
     <nav inert={!!sheet} aria-label="Prismbay sections">{template.navigation.map((name,i)=>{
       const Icon=icons[i];
