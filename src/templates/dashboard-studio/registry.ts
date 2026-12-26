@@ -80,7 +80,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     defaultConfig: { ...config("Hello", 1842.50, 3500, 4.8, "#0878e8", "#f3f6fa", [68, 54, 61, 47, 58, 44, 51, 39]), theme: "light", profileName: "Alex Carter" }, editableFields: fields,
   },
   {
-    id: "digital-payments", name: "Pico Circle", appName: "Pico Circle", category: "Digital payments", isNew: true,
+    id: "digital-payments", name: "Vico Circle", appName: "Vico Circle", category: "Digital payments", isNew: true,
     description: "A playful wallet with payment activity and category insights.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Wallet", "Pay", "Activity", "Profile"], primaryLabel: "Wallet balance",
     metrics: [{ label: "This week", factor: .14, format: "currency" }, { label: "Cashback", factor: .008, format: "currency" }, { label: "Payments", factor: .006, format: "number" }],

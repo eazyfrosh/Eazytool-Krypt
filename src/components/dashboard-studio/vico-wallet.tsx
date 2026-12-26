@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowUpRight, BatteryMedium, Bike, Bitcoin, ChartPie, Check, ChevronRight, CircleUserRound, CreditCard, DollarSign, Globe, Headphones, Heart, Landmark, List, LockKeyhole, Menu, MessageCircle, Plane, Plus, QrCode, Share, Signal, Store, Users, Wifi, X } from "lucide-react";
 import type { DashboardConfig } from "@/templates/dashboard-studio/types";
-import s from "./pico-wallet.module.css";
+import s from "./vico-wallet.module.css";
 
 type Page="wallet"|"shop"|"launch"|"checkout"|"success";
 type Sheet="Menu"|"Manage balance"|"Payment method"|"Delivery"|"Scan"|"Pay or Request"|"Split"|"Share"|"Comments"|"Details";
@@ -31,7 +31,7 @@ function Portrait({person=0}:{person?:number}){
     <path d="M20 27q4 6 8 0" fill="white"/>
   </svg>
 }
-export function PicoWallet({config,feed,history,record,navigate,action,edit}:Props){
+export function VicoWallet({config,feed,history,record,navigate,action,edit}:Props){
   const [page,setPage]=useState<Page>("wallet");
   const [sheet,open]=useState<Sheet|null>(null);
   const [segment,setSegment]=useState(2);
@@ -92,8 +92,8 @@ export function PicoWallet({config,feed,history,record,navigate,action,edit}:Pro
           {option("Find people",()=>action("Search people and businesses"),<Plus/>)}
         </div>:<div className={s.scroll}>
           <div className={s.summary}>
-            <button aria-label="Pico balance" data-editable={!!edit} onClick={edit??(()=>open("Manage balance"))}>{figure(config.primaryValue)}</button>
-            <p>Pico balance</p><button className={s.manage} onClick={()=>open("Manage balance")}>Manage balance</button>
+            <button aria-label="Vico balance" data-editable={!!edit} onClick={edit??(()=>open("Manage balance"))}>{figure(config.primaryValue)}</button>
+            <p>Vico balance</p><button className={s.manage} onClick={()=>open("Manage balance")}>Manage balance</button>
           </div>
           <div className={s.tabs}>{["Your stories","Transactions"].map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>setTab(i)}>{t}</button>)}</div>
           {items.map((item,i)=>{
@@ -115,7 +115,7 @@ export function PicoWallet({config,feed,history,record,navigate,action,edit}:Pro
             </div></article>
           })}
         </div>}
-        <div className={s.dock}><button onClick={()=>open("Scan")}><QrCode/>Scan</button><button onClick={()=>pay()}><b>P</b> Pay or Request</button></div>
+        <div className={s.dock}><button onClick={()=>open("Scan")}><QrCode/>Scan</button><button onClick={()=>pay()}><b>V</b> Pay or Request</button></div>
       </>}
       {merchant&&<>
         <div className={s.domain}><button aria-label="Back to wallet" onClick={()=>go("wallet")}><ArrowLeft size={19}/></button>merchant.com</div>
@@ -125,20 +125,20 @@ export function PicoWallet({config,feed,history,record,navigate,action,edit}:Pro
           <strong>{money(100)}</strong>
           {page==="success"&&<><h2>Thanks for shopping with us</h2><i><Check size={59} strokeWidth={4}/></i></>}
           <h3>{page==="shop"?"Studio Wireless":"Order confirmed"}</h3>
-          <p>{page==="shop"?"Over-ear headphones with soft ear cushions and up to 30 hours of listening time.":"Headphones · "+(bank?"Cedar Bank •• 1020":"Pico balance")}</p>
+          <p>{page==="shop"?"Over-ear headphones with soft ear cushions and up to 30 hours of listening time.":"Headphones · "+(bank?"Cedar Bank •• 1020":"Vico balance")}</p>
           <p>{page==="shop"?"Free delivery included.":addresses[delivery]}</p>
         </div>
         <div className={s.shopButtons}>{page==="shop"?<>
           <button onClick={()=>go("checkout")}>Check Out</button>Or
-          <button onClick={()=>go("launch")}>Pico Circle</button></>:<button onClick={()=>{setSegment(2);setTab(1);go("wallet")}}>View transactions</button>}
+          <button onClick={()=>go("launch")}>Vico Circle</button></>:<button onClick={()=>{setSegment(2);setTab(1);go("wallet")}}>View transactions</button>}
         </div>
       </>}
-      {page==="launch"&&<div className={s.launch}>Pico Circle</div>}
+      {page==="launch"&&<div className={s.launch}>Vico Circle</div>}
       {page==="checkout"&&<div className={s.sky}>
         <button className={s.close} aria-label="Cancel checkout" onClick={()=>go("shop")}><X/></button>
         <section className={s.checkout}>
-          <b>P</b><Portrait person={3}/>{figure(100)}
-          <button className={s.method} onClick={()=>open("Payment method")}><i>{bank?"Cedar":"Pico"}</i><span>{bank?"Cedar Bank":"Pico balance"}<small>{bank?"Bank •• 1020":money(config.primaryValue)}</small></span><ChevronRight/></button>
+          <b>V</b><Portrait person={3}/>{figure(100)}
+          <button className={s.method} onClick={()=>open("Payment method")}><i>{bank?"Cedar":"Vico"}</i><span>{bank?"Cedar Bank":"Vico balance"}<small>{bank?"Bank •• 1020":money(config.primaryValue)}</small></span><ChevronRight/></button>
           <button className={s.method} onClick={()=>open("Delivery")}><span>{delivery?"Pickup":"Ship to "+config.profileName}<small>{addresses[delivery]}</small></span><ChevronRight/></button>
           <button className={s.primary} disabled={!bank&&config.primaryValue<100} onClick={()=>{record(purchase);go("success")}}>{!bank&&config.primaryValue<100?"Choose another payment method":"Continue"}</button>
         </section>
@@ -160,7 +160,7 @@ export function PicoWallet({config,feed,history,record,navigate,action,edit}:Pro
         {option("Cards",()=>navigate("Cards"),<CreditCard/>)}</>}
       {sheet==="Payment method"&&<>
         {option("Cedar Bank •• 1020",()=>{setBank(true);open(null)},<Landmark/>)}
-        {option("Pico balance · "+money(config.primaryValue),()=>{setBank(false);open(null)},<DollarSign/>)}</>}
+        {option("Vico balance · "+money(config.primaryValue),()=>{setBank(false);open(null)},<DollarSign/>)}</>}
       {sheet==="Delivery"&&addresses.map((a,i)=><div key={a}>{option(a,()=>{setDelivery(i);open(null)})}</div>)}
       {sheet==="Scan"&&<><p>Choose a practice code to scan.</p>{option("Merchant.com",()=>go("shop"),<QrCode/>)}{option("Bryan Kying",()=>pay("Bryan Kying"),<QrCode/>)}</>}
       {sheet==="Pay or Request"&&<form onSubmit={e=>{e.preventDefault();finish()}}>
@@ -173,7 +173,7 @@ export function PicoWallet({config,feed,history,record,navigate,action,edit}:Pro
       {sheet==="Split"&&<><p>Split {money(Math.abs(selected.amount))} equally with a friend.</p>{option("Request half from Bryan",()=>pay("Bryan Kying",String(-selected.amount/2),true),<ChartPie/>)}</>}
       {sheet==="Share"&&<><p>Share a practice story about your headphones with your circle.</p><button className={s.primary} onClick={()=>{share(!shared);open(null);notify(shared?"Story private":"Shared in this simulation")}}>{shared?"Make private":"Share story"}</button></>}
       {sheet==="Comments"&&<form onSubmit={e=>{e.preventDefault();post([...comments,comment.trim()]);setComment("")}}>{comments.map((c,i)=><p key={i}>{c}</p>)}<input placeholder="Add a comment" maxLength={120} value={comment} onChange={e=>setComment(e.target.value)}/><button className={s.primary} disabled={!comment.trim()}>Post</button></form>}
-      {sheet==="Details"&&<><p>{selected.name} · {money(selected.amount)}</p><p>{selected.note}</p><p>{selected.pending?"Pending request":selected.bank?"Cedar Bank •• 1020":"Pico balance"} · Simulation</p>{selected.merchant&&option("Shop again",()=>go("shop"),<ArrowUpRight/>)}</>}
+      {sheet==="Details"&&<><p>{selected.name} · {money(selected.amount)}</p><p>{selected.note}</p><p>{selected.pending?"Pending request":selected.bank?"Cedar Bank •• 1020":"Vico balance"} · Simulation</p>{selected.merchant&&option("Shop again",()=>go("shop"),<ArrowUpRight/>)}</>}
     </section></div>}
   </div>
 }

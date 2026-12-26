@@ -78,8 +78,8 @@ export function SprigProfile({name,reward,account,update,onClose,editName,photo,
         <label>Cashtag<input autoFocus autoCapitalize="none" value={handle} onChange={e=>setHandle(e.target.value.replace(/^\$/, ""))}/></label>
         <p>Saved on this device.</p><button>Save</button>
       </form> : panel==="Linked apps & businesses" ? <>
-        <p>{account.app?"Pico Circle linked":"No apps linked"}</p>
-        <button onClick={()=>update({...account,app:!account.app})}>{account.app?"Unlink":"Link"} Pico Circle</button>
+        <p>{account.app?"Vico Circle linked":"No apps linked"}</p>
+        <button onClick={()=>update({...account,app:!account.app})}>{account.app?"Unlink":"Link"} Vico Circle</button>
       </> : panel==="Security & privacy" ? <>
         <p>Hide your handle in the practice sharing preview.</p>
         <button aria-pressed={!!account.privateMode} onClick={()=>update({...account,privateMode:!account.privateMode})}>Private profile · {account.privateMode?"On":"Off"}</button>

@@ -45,7 +45,7 @@ test("registry contains seven unique dashboard templates", async () => {
   const ids = [...source.matchAll(/\bid: "([a-z-]+)", name:/g)].map((match) => match[1]);
   assert.equal(ids.length, 7);
   assert.equal(new Set(ids).size, 7);
-  assert.deepEqual((await import("../src/templates/dashboard-studio/registry.ts")).dashboardTemplates.map(t=>t.name),["SprigPay","Tidemint","Pico Circle","Asterfold","Orbitveil","Prismbay","Embercard"]);
+  assert.deepEqual((await import("../src/templates/dashboard-studio/registry.ts")).dashboardTemplates.map(t=>t.name),["SprigPay","Tidemint","Vico Circle","Asterfold","Orbitveil","Prismbay","Embercard"]);
 });
 
 test("the studio identifies simulated data outside the hideable controls", async () => {
@@ -153,10 +153,10 @@ test("crypto wallet includes balance, keypad payment and activity screens", asyn
 
 test("digital payments includes social feed, cards, crypto and profile screens", async () => {
   const renderer = await readFile(rendererPath, "utf8");
-  const pico=await readFile(new URL("./pico-circle.tsx", rendererPath),"utf8");
-  assert.match(pico, /function PaymentsHome/);
-  assert.match(pico, /function PaymentsCards/);
-  assert.match(pico, /function PaymentsCrypto/);
+  const vico=await readFile(new URL("./vico-circle.tsx", rendererPath),"utf8");
+  assert.match(vico, /function PaymentsHome/);
+  assert.match(vico, /function PaymentsCards/);
+  assert.match(vico, /function PaymentsCrypto/);
   assert.match(renderer, /<PaymentsProfile /);
   assert.match(renderer, /paymentsNavigation/);
   assert.match(renderer, /id: "PayRequest", label: "Pay\/Request"/);

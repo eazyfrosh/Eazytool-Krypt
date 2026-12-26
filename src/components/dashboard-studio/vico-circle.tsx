@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, Banknote, Bell, Check, ChevronLeft, ChevronRight, CreditCard, Eye, EyeOff, Globe, Heart, House, Leaf, LockKeyhole, MessageCircle, MoreHorizontal, Plus, QrCode, RefreshCw, Search, Settings, SmilePlus, Star, UnlockKeyhole, X } from "lucide-react";
 import type { DashboardConfig } from "@/templates/dashboard-studio/types";
-import s from "./pico-circle.module.css";
+import s from "./vico-circle.module.css";
 
 type Controls={options:Record<string,boolean>;toggle:(key:string)=>void;onAction:(label:string)=>void};
 export const paymentFeed=[
@@ -38,18 +38,18 @@ export function PaymentsHome({options,toggle,onAction,initials}:Controls & {init
 const offers=[["Staples","5%","#cc151d"],["DoorDash","5%","#eb3d17"],["Chipotle","4%","#872822"]];
 const cardRows=[
   [{label:"Add money",icon:Plus},{label:"Auto reloads",icon:RefreshCw},{label:"Direct Deposit",icon:CreditCard}],
-  [{label:"Card settings",icon:Settings},{label:"Pico Stash",icon:Star}]
+  [{label:"Card settings",icon:Settings},{label:"Vico Stash",icon:Star}]
 ];
 export function PaymentsCards({onAction,options,toggle,balance,edit}:Controls & {balance:string;edit?:()=>void}){
   return <div className={s.app}>
     <h1>Cards</h1>
-    <div className={s.debit}><span><b>P</b> Debit</span>
+    <div className={s.debit}><span><b>V</b> Debit</span>
       <div><button aria-label="Card digits" onClick={()=>toggle("digits")}>{options.digits?"Demo •••• 7153":"••7153"}{options.digits?<EyeOff/>:<Eye/>}</button>
         <button aria-label="Card lock" aria-pressed={!!options.lock} onClick={()=>toggle("lock")}>{options.lock?<LockKeyhole/>:<UnlockKeyhole/>}</button>
         <i/></div>
     </div>
     {cardRows.map((group,index)=><section key={index} className={s.cardGroup}>
-      {!index && <><div className={s.routing}>Pico balance<button onClick={()=>onAction("Account details")}>Account &amp; routing <Eye size={15}/></button></div>
+      {!index && <><div className={s.routing}>Vico balance<button onClick={()=>onAction("Account details")}>Account &amp; routing <Eye size={15}/></button></div>
         <button className={s.balance} data-editable={!!edit} onClick={edit??(()=>toggle("hidden"))}>{options.hidden&&!edit?"••••••":balance}</button></>}
       {group.map(({label,icon:Icon})=><button className={s.cardRow} key={label} onClick={()=>label==="Auto reloads"?toggle(label):onAction(label==="Add money"?"Add cash":label)}>
         <i><Icon/></i>{label}{options[label]&&<Check size={16}/>}<ChevronRight/></button>)}
@@ -57,7 +57,7 @@ export function PaymentsCards({onAction,options,toggle,balance,edit}:Controls & 
     <div className={s.caption}>Limited time offers<button onClick={()=>onAction("Rewards")}>See all</button></div>
     <section>{offers.map(([name,rate,color])=><div key={name} className={s.offer}><i style={{background:color}}>{name[0]}</i><span>{name}<small>{rate} cash back</small></span>
       <button aria-pressed={!!options[name]} onClick={()=>toggle(name)}>{options[name]?"Activated":"Activate"}</button></div>)}</section>
-    <button className={s.credit} onClick={()=>onAction("Credit card")}><CreditCard/>Pico Credit Card<ChevronRight/></button>
+    <button className={s.credit} onClick={()=>onAction("Credit card")}><CreditCard/>Vico Credit Card<ChevronRight/></button>
   </div>;
 }
 
@@ -70,7 +70,7 @@ const coins=[
   {name:"Chainlink",ticker:"LINK",price:8.59,change:3.36,color:"#295ada",mark:"⬡"}
 ];
 type Coin=typeof coins[number];
-export type PicoOrder={ticker:string;value:number;amount:number;date:string};
+export type VicoOrder={ticker:string;value:number;amount:number;date:string};
 function Mark({coin}: {coin:Coin}){
   return <i className={s.mark} style={{background:coin.color,color:coin.ticker==="ETH"?"black":"white"}}>{coin.mark||<svg viewBox="0 0 30 24"><path fill="#2adac2" d="M5 1H29L24 6H0Z"/><path fill="#718cec" d="M0 9H24L29 14H5Z"/><path fill="#b04bed" d="M5 17H29L24 22H0Z"/></svg>}</i>
 }
@@ -86,7 +86,7 @@ const periods=["24h","1w","1m","6m","1y","All"];
 const keys=["1","2","3","4","5","6","7","8","9",".","0","⌫"];
 
 type CryptoProps=Pick<Controls,"options"|"toggle"> & {
-  config:DashboardConfig; orders:PicoOrder[]; trade:(order:PicoOrder)=>void;
+  config:DashboardConfig; orders:VicoOrder[]; trade:(order:VicoOrder)=>void;
   detail: boolean; show:(visible:boolean)=>void;
 };
 export function PaymentsCrypto({config,orders,trade,detail,show,options,toggle}:CryptoProps){
@@ -137,7 +137,7 @@ export function PaymentsCrypto({config,orders,trade,detail,show,options,toggle}:
     <div inert={review}>
       <div className={s.orderTitle}><button aria-label="Cancel" onClick={()=>setSide("")}><X/></button>{side} {name}</div>
       <output style={{fontSize:"min(20cqw, "+(142/(input.length+1))+"cqw, 10cqh)"}}>{money(0).replace(/[0.,]/g,"")}{input||"0"}</output>
-      <small>{buy?"Pico":name} balance: {money(available)}</small>
+      <small>{buy?"Vico":name} balance: {money(available)}</small>
       <div className={s.quick}>{[10,25,50,100].map(n=><button key={n} onClick={()=>setInput(String(n))}>{money(n).replace(/[.,]00$/,"")}</button>)}</div>
       <div className={s.keys}>{keys.map(k=><button key={k} aria-label={k==="⌫"?"Delete":k} onClick={()=>press(k)}>{k==="⌫"?<ChevronLeft/>:k}</button>)}</div>
       <button className={s.primary} disabled={!valid} onClick={()=>setReview(true)}>{amount>available?"Insufficient balance":"Review"}</button>
@@ -149,7 +149,7 @@ export function PaymentsCrypto({config,orders,trade,detail,show,options,toggle}:
         <section>
           <div>{name} price<b>{money(price)}</b></div><div>Fee<b>{money(fee)}</b></div>
           <div>You’ll get<b>{buy?(net/price).toFixed(8).replace(/0+$/,"").replace(/\.$/,"")+" "+ticker:money(net)}</b></div>
-          <div>{buy?"Pay with":"Deposit to"}<b>Pico balance</b></div>
+          <div>{buy?"Pay with":"Deposit to"}<b>Vico balance</b></div>
         </section>
         <p>Practice order using simulated prices. No real funds or assets will move.</p>
         <button className={s.primary} onClick={submit}>{side}</button>
@@ -174,7 +174,7 @@ export function PaymentsCrypto({config,orders,trade,detail,show,options,toggle}:
     {alerts}
     <div className={s.caption}>Activity</div>
     <section>{history.map((o,i)=><div key={i} className={s.coin}><Mark coin={asset}/><span>{name} {o.value>0?"purchase":"sale"}<small>{o.date} <LockKeyhole size={12}/></small></span><span className={o.value>0?s.loss:s.gain}>{money(-o.amount)}</span></div>)}{!history.length&&<p>No activity yet</p>}</section>
-    <section><h2>About {name}</h2><p>{name} ({ticker}) is a digital asset. Explore its example price history and practice trading with your Pico balance.</p></section>
+    <section><h2>About {name}</h2><p>{name} ({ticker}) is a digital asset. Explore its example price history and practice trading with your Vico balance.</p></section>
     </div>{message}<div className={s.trade}>{["Sell","Buy"].map(label=><button key={label} onClick={()=>{setInput("");setSide(label)}}>{label}</button>)}</div>
   </div>
 }

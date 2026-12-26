@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { createElement } from "react";
-import { appMark } from "@/components/dashboard-studio/app-brand";
+import { appMark, vicoPath } from "@/components/dashboard-studio/app-brand";
 import { dashboardTemplates, getDashboardTemplate } from "@/templates/dashboard-studio/registry";
 
 export const dynamic = "force-static";
@@ -27,8 +27,12 @@ export async function GET(_request:Request,{params}:{params:Promise<{templateId:
   const size=sizes.find(n=>asset===n+".png");
   if(!size) return new Response(null,{status:404});
   const {Mark,color}=appMark(template.id);
+  const markSize=Math.round(size*.55);
+  const icon=templateId==="digital-payments"
+    ? createElement("svg",{width:markSize,height:markSize,viewBox:"0 0 24 24"},createElement("path",{d:vicoPath,fill:color}))
+    : createElement(Mark,{size:markSize,color,strokeWidth:1.9});
   return new ImageResponse(createElement("div",{style:{
     display:"flex",alignItems:"center",justifyContent:"center",width:size,height:size,
     backgroundImage:"linear-gradient(140deg, "+color+"55, #101018 76%)",backgroundColor:"#101018",
-  }},createElement(Mark,{size:Math.round(size*.55),color,strokeWidth:1.9})),{width:size,height:size});
+  }},icon),{width:size,height:size});
 }

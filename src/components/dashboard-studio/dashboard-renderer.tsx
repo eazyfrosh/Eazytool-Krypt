@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { PicoWallet, type Story } from "./pico-wallet";
-import { PaymentsHome, PaymentsCards, PaymentsCrypto, paymentFeed, type PicoOrder } from "./pico-circle";
+import { VicoWallet, type Story } from "./vico-wallet";
+import { PaymentsHome, PaymentsCards, PaymentsCrypto, paymentFeed, type VicoOrder } from "./vico-circle";
 import { Gift, Waves } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BadgeDollarSign, Banknote, BatteryMedium, Bell, Bitcoin, Building2, Check, CheckCircle2, ChevronRight, CircleDollarSign, Clock3, Copy, CreditCard, EyeOff, FileText, HelpCircle, House, Smile, Landmark, LockKeyhole, LogOut, MoreHorizontal, Moon, Pencil, PiggyBank, Plus, QrCode, Search, Send, Settings, ShieldCheck, Signal, SlidersHorizontal, Smartphone, Star, TrendingUp, Trophy, UserRound, WalletCards, Wifi, Zap } from "lucide-react";
@@ -95,7 +95,7 @@ function PaymentsNavigation({ active, initials, onSelect }: {
         <button key={id} onClick={() => onSelect(id)} aria-current={active === id ? "page" : undefined}
           className={id === "PayRequest" ? "payments-primary" : undefined}>
           <span className={id === "Me" ? "payments-icon payments-me" : "payments-icon"} aria-hidden="true">
-            {id === "PayRequest" ? "P" : id === "Me" ? initials :
+            {id === "PayRequest" ? "V" : id === "Me" ? initials :
               id === "Crypto" ? <Bitcoin className="size-[21px] rounded-full bg-current p-0.5" stroke="white" /> :
               <Icon size={22} fill="currentColor" stroke={id === "Cards" ? "white" : "currentColor"} />}
           </span>
@@ -109,7 +109,7 @@ function PaymentsNavigation({ active, initials, onSelect }: {
 export function DashboardRenderer({ template, config, editMode = false, onEditField, saveChanges, scenario }: RendererProps) {
   const [detail,showDetail]=useState(false);
   const [purchases,setPurchases]=useState<Story[]>([]);
-  const [orders,setOrders]=useState<PicoOrder[]>([]);
+  const [orders,setOrders]=useState<VicoOrder[]>([]);
   const [account,setAccount] = useState<AccountState>({});
   const [options,setOptions] = useState<Record<string,boolean>>({});
   const [exerciseEntries,setExerciseEntries]=useState<SprigEntry[]>([]);
@@ -151,7 +151,7 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   function adjust(value:number) {
     if(isWallet) return record({name:value>0?"Add money":"Withdraw",value,status:"Completed",timestamp:Date.now(),currency:config.currency});
     if(isPayments){
-      setPurchases(old=>[{name:value>0?"Cedar deposit":"Bank transfer",amount:value,time:"Now",note:"Pico balance"},...old]);
+      setPurchases(old=>[{name:value>0?"Cedar deposit":"Bank transfer",amount:value,time:"Now",note:"Vico balance"},...old]);
       return true;
     }
     setEntries(old=>[{name:actionPage ?? "",value},...old]);
@@ -166,11 +166,11 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   }
   if (profile) return profile;
   if(isPayments && active==="Dashboard" && !actionPage) {
-    return <PicoWallet config={config} history={purchases} record={item=>setPurchases(old=>[item,...old])}
+    return <VicoWallet config={config} history={purchases} record={item=>setPurchases(old=>[item,...old])}
       navigate={setActive} action={setActionPage} edit={editMode?()=>onEditField?.("primaryValue"):undefined}
       feed={<PaymentsHome initials={paymentInitials(config.profileName,template.defaultConfig.profileName)} {...playOptions} onAction={setActionPage} />} />;
   }
-  const picoBalance=isPayments ? config.primaryValue.toLocaleString("en-US",{style:"currency",currency:config.currency}) : "";
+  const vicoBalance=isPayments ? config.primaryValue.toLocaleString("en-US",{style:"currency",currency:config.currency}) : "";
   const fullCrypto=isPayments && active==="Crypto" && detail;
   const isProfile = isPayments && active === "Me" && !actionPage;
   return <div className={`relative h-full overflow-hidden font-sans ${isLight ? "text-[#202124]" : "text-white"}`} style={{ background: appBackground, colorScheme: isLight ? "light" : "dark", "--sim-color":config.accentColor } as React.CSSProperties}>
@@ -187,9 +187,9 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
         {active === "More" && <BankingMore config={config} editMode={editMode} onEditField={onEditField} onAction={setActionPage} />}
       </> : isPayments ? <>
 
-        {active === "Cards" && <PaymentsCards {...playOptions} balance={picoBalance} edit={editMode?()=>onEditField?.("primaryValue"):undefined} onAction={setActionPage} />}
+        {active === "Cards" && <PaymentsCards {...playOptions} balance={vicoBalance} edit={editMode?()=>onEditField?.("primaryValue"):undefined} onAction={setActionPage} />}
         {active === "Crypto" && <PaymentsCrypto {...playOptions} config={config} orders={orders} trade={o=>setOrders(old=>[o,...old])} detail={detail} show={showDetail} />}
-        {active === "Me" && <PaymentsProfile template={template} config={config} balance={picoBalance} editMode={editMode} onEditField={onEditField} onAction={setActionPage} />}
+        {active === "Me" && <PaymentsProfile template={template} config={config} balance={vicoBalance} editMode={editMode} onEditField={onEditField} onAction={setActionPage} />}
       </> : isExchange ? <>
         {active === "Dashboard" && <ExchangeHome navigate={setActive} config={config} editMode={editMode} onEditField={onEditField} onAction={setActionPage} />}
         {active === "PayTransfer" && <ExchangeTransfer onAction={setActionPage} />}
