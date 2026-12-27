@@ -93,7 +93,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     supportedThemes: ["light"], navigation: ["Accounts", "Transfer", "Plan", "Benefits", "Menu"], primaryLabel: "Available balance",
     metrics: [{ label: "Day P&L", factor: .031, format: "currency" }, { label: "Open orders", factor: .00008, format: "number" }, { label: "Buying power", factor: .42, format: "currency" }],
     items: [{ name: "Aster / USD", symbol: "AST", value: 64218, change: 3.4, color: "#22c55e" }, { name: "Nova / USD", symbol: "NVA", value: 3482, change: -1.8, color: "#3b82f6" }, { name: "Lumen / USD", symbol: "LMN", value: 172, change: 8.1, color: "#eab308" }],
-    defaultConfig: { ...config("Accounts", 4820.55, 12300, 6.75, "#0876c9", "#f4f6f8", [496, 312, 232, 120, 80]), theme: "light", profileName: "Eazy Jordan" }, editableFields: fields,
+    defaultConfig: { ...config("Accounts", 2.18, 6, 6.75, "#0060b9", "#f6f6f8", [496, 312, 232, 120, 80]), theme: "light", profileName: "Eazy Jordan" }, editableFields: fields,
   },
   {
     id: "stock-portfolio", name: "Orbitveil", appName: "Orbitveil", category: "Trading",

@@ -225,8 +225,12 @@ test("draft validation retains token precision, supports old drafts and rejects 
 
 test("crypto exchange includes five mobile financial screens", async () => {
   const renderer = await readFile(rendererPath, "utf8");
-  for (const screen of ["ExchangeHome", "ExchangeTransfer", "ExchangePlan", "ExchangeBenefits", "ExchangeMenu"]) assert.match(renderer, new RegExp(`function ${screen}`));
-  assert.match(renderer, /exchangeNavigation/);
+  for (const screen of ["ExchangeTransfer", "ExchangePlan", "ExchangeBenefits", "ExchangeMenu"]) assert.match(renderer, new RegExp(`function ${screen}`));
+  const accounts=await readFile(new URL("./asterfold.tsx",rendererPath),"utf8");
+  assert.match(accounts,/function ExchangeHome/);
+  assert.match(accounts,/exchangeNavigation/);
+  assert.match(accounts,/Recibos digitales/);
+  assert.match(accounts,/<Confirmation payment=/);
   assert.match(renderer, /Pay & transfer/);
   assert.match(renderer, /Benefits & rewards/);
   const registry = await readFile(registryPath, "utf8");
@@ -243,7 +247,7 @@ test("all mobile navbars share responsive icon and label rules", async () => {
   assert.match(styles, /\.payments-primary .payments-icon/);
   assert.match(styles, /font-size: clamp\([^)]*cqw/);
   const renderer = await readFile(rendererPath, "utf8");
-  assert.match(renderer, /label: "Transfer"/);
+  assert.match(await readFile(new URL("./asterfold.tsx",rendererPath),"utf8"), /Paga y transfiere/);
   assert.match(renderer, /label: "Pay\/Request"/);
 });
 

@@ -1,0 +1,113 @@
+.app{
+  height:100%;position:relative;display:flex;flex-direction:column;overflow:hidden;
+  container-type:inline-size;background:var(--paper);color:#17191e;color-scheme:light;
+  font:400 clamp(13px,3.6cqw,16px)/1.35 system-ui,sans-serif;
+}
+.app button{cursor:pointer;transition:opacity .15s}
+.app button:active{opacity:.55}
+.app button:disabled{cursor:default;opacity:.45}
+.app svg{flex:none}
+.app button:focus-visible{outline:2px solid #7951de}
+.status,.toolbar,.intro>button,.intro section div,.quick,.summary,.heading,.accounts div>button:first-child,.row,.info,.more,.receipt button,.shade h2{display:flex;align-items:center}
+.status{height:39px;flex:none;font-size:12px;gap:3px;padding:0 7%;font-weight:600}
+.status b{margin-right:auto;font-size:14px}
+.status[data-intro=true]{background:#155da6;color:white}
+.content,.scroll,.intro{min-height:0;flex:1}
+.content{display:flex;flex-direction:column}
+.scroll,.intro{overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+.toolbar{flex:none;height:44px;padding:0 4.4%;gap:13px;color:#505359}
+.toolbar button{position:relative;min-width:29px;min-height:35px;display:grid;place-items:center}
+.toolbar svg{width:21px;stroke-width:1.6}
+.toolbar button svg+svg,.profile:after{position:absolute;right:0}
+.toolbar button svg+svg{width:13px;bottom:6px;border-radius:50%;background:#555;color:white}
+.profile{margin-left:auto}
+.profile:after{content:"";width:8px;height:8px;background:var(--blue);border-radius:50%;top:6px;border:1px solid white}
+.home{padding:10px 3.95% 16px}
+.home h1,.detail h1,.form h1{font-size:6.35cqw;font-weight:570;line-height:1.24}
+.home h1,.home>p{margin-left:4px}
+.home>p{margin-top:9px;font-size:13px}
+.quick{overflow:auto;scrollbar-width:none;margin:14px -4.3% 14px 0;gap:8px;padding:1px 0 3px}
+.quick button{flex:none;white-space:nowrap;height:34px;min-width:52px;padding:0 14px;border-radius:30px;background:white;box-shadow:0 1px 2px #0002;color:#07589d;font-size:12px;font-weight:520}
+.quick svg{margin:auto}
+.summary,.products{background:white;border:1px solid #e8e8ec;border-radius:7px;width:100%;padding:15px 13px}
+.summary{gap:12px;text-align:left;min-height:78px;font-weight:560;font-size:15px}
+.summary svg:first-child{color:#0579bb}
+.summary svg:last-child{margin-left:auto;align-self:flex-start;color:#555}
+.summary em{background:#e8e8ea;font:400 12px system-ui;padding:1px 3px;border-radius:3px;white-space:nowrap}
+.summary small,.amount small,.transaction small{display:block;font-size:13px;color:#555;font-weight:400;margin-top:3px}
+.heading{font-size:22px;font-weight:560;justify-content:space-between;margin:21px 0 13px}
+.heading button{color:#52555a}
+.accounts{background:white;border:1px solid var(--blue);border-radius:4px;overflow:hidden}
+.accounts h2{padding:14px;color:white;background:var(--blue);font-size:13px;font-weight:500}
+.accounts>div{margin-left:13px;padding:15px 17px 13px 0;position:relative}
+.accounts>div+div{border-top:1px solid #ddd}
+.accounts>div:after{content:"";position:absolute;right:6px;top:41px;width:4px;height:17px;border-inline:1px solid #aaa}
+.accounts div>button:first-child{font-size:12px;color:#282a30}
+.amount{display:block;margin:8px 0 0 auto;text-align:right;font-size:6.5cqw;font-weight:300;line-height:1.25;overflow-wrap:anywhere;max-width:100%}
+.amount[data-editable=true]{outline:2px dashed #815dd9;border-radius:5px}
+.products{margin-top:22px}
+.products h2,.detail h2,.detail strong{font-size:15px;font-weight:560}
+.products>div{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px -6px 23px}
+.products button{font-size:clamp(11px,3.4cqw,15px);color:#075395;font-weight:550;align-self:start}
+.products i{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 5px;border-radius:50%;background:#e9f6ff;color:#006cae}
+.products i svg,.summary svg:first-child{stroke-width:2.1}.summary svg:first-child{background:#e9f6ff;padding:2px;border-radius:4px}
+.products>button{display:block;margin-left:auto;border:1px solid;border-radius:3px;padding:4px 7px}
+.nav{flex:none;display:grid;grid-template-columns:.85fr 1.1fr 1.25fr .9fr;background:white;border-top:1px solid #dedee2;padding:9px 1% max(30px,env(safe-area-inset-bottom))}
+.nav button{color:#555;font-size:clamp(8px,2.42cqw,11px);padding-bottom:5px}
+.nav svg{margin:0 auto 3px;stroke-width:1.5}
+.nav [aria-pressed=true]{color:var(--blue);font-weight:600}
+.nav [aria-pressed=true] svg{stroke:var(--blue);stroke-width:2.3}
+.detail{padding:7px 0 0}
+.detail h1{margin:0 4.7% 22px}
+.detail section{margin:0 4.7% 14px;padding:13px 4.7% 0;background:white}
+.detail .amount{margin-top:25px}
+.detail section>div{display:flex;align-items:center;height:42px;border-top:1px solid #ddd;margin-top:12px}
+.detail section>div button,.more{flex:1;color:#005da9;font-weight:600;font-size:13px}
+.detail section>div button+button{border-left:1px solid #ddd}
+.detail section>div svg{margin:auto}
+.detail article{background:white;border-top:4px solid var(--blue);padding:13px 4.7% 0}
+.detail article p{padding:10px 0;font-size:13px}
+.info,.row{width:100%;text-align:left;gap:6px;min-height:32px;color:#585a60;font-size:13px}
+.info b,.row svg:last-child{margin-left:auto;color:#202124;font-weight:550}
+.info svg{fill:#56565a;stroke:white}
+.more{height:44px;gap:4px;width:100%;justify-content:center;border-top:1px solid #eee}
+.more[aria-expanded=true] svg{transform:rotate(180deg)}
+.row{min-height:49px;border-bottom:1px solid #ddd;color:#222}
+.transaction{text-align:left;display:block;width:100%;padding:11px 3% 10px 0;font-size:12px;font-weight:570;min-height:82px}
+.transaction+.transaction{border-top:1px solid #eee}
+.transaction b{float:right;color:#920524;font-size:15px;font-weight:520}
+.transaction b[data-credit=true]{color:#007850}
+.form{padding:4% 6%}
+.form label{display:block;font-size:15px;font-weight:600;margin:20px 0 5px}
+.form input,.form select{width:100%;font-size:16px;font-weight:400;border:1px solid #bbc3ce;background:white;border-radius:6px;padding:13px 9px;margin-top:5px}
+.form p{color:#505460;margin:8px 0}
+.form>button:not(.row),.intro section button{width:100%;background:var(--blue);color:white;border-radius:4px;min-height:42px;margin:20px 0 10px;font-weight:600}
+.shade{position:absolute;inset:0;display:grid;align-items:end;background:#07182855}
+.shade section{background:white;border-radius:18px 18px 0 0;padding:20px 6% max(32px,env(safe-area-inset-bottom));max-height:90%;overflow:auto}
+.shade h2{font-size:18px;font-weight:600;justify-content:space-between;margin-bottom:14px}
+.intro{background:#155da6;display:flex;align-items:center;justify-content:center;flex-direction:column;padding-bottom:39px}
+.intro>button{color:white;font-size:23px;letter-spacing:.04em;gap:8px;font-weight:650}
+.intro[data-login=true]{justify-content:start;padding-top:12%;background:linear-gradient(#155da6 71%,white 71%)}
+.intro section{width:82%;padding:13px;background:white;border:1px solid #ccc;border-radius:3px;margin-top: min(65cqw,26vh)}
+.intro section p{border-bottom:1px solid #ddd;min-height:33px;margin:5px 0;overflow-wrap:anywhere}
+.intro section svg{float:right;color:var(--blue)}
+.intro section div{font-size:11px;gap:5px;margin-top:16px}
+.intro section span{margin-left:auto}
+.intro aside{display:grid;justify-items:center;gap:9px;background:#e1e5eded;position:absolute;top:40%;border-radius:9px;padding:25px;font-weight:600;pointer-events:none}
+.success{background:#f5f6fa;min-height:100%;text-align:center;color:#202124;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.success h1,.success h2{font-size:5cqw;font-weight:700}
+.success h1{background:white;border-bottom:1px solid #ddd;padding:7cqw 0}
+.check{width:20cqw;height:20cqw;display:grid;place-items:center;margin:14cqw auto 4cqw;background:#00794e;color:white;border-radius:50%}
+.receipt{background:white;border-radius:10px;width:90%;margin:7.5cqw auto 4cqw;padding:5cqw 2.5cqw 0;color:#424345}
+.receipt dl{text-align:left;margin:0 2.5cqw;font-size:4.3cqw}
+.receipt dd{font-size:4.95cqw;font-weight:580;margin:2cqw 0 5cqw;overflow-wrap:anywhere}
+.receipt button,.success>button{color:#075aa8;font-size:4.3cqw;font-weight:600}
+.receipt button{width:100%;justify-content:center;gap:12px;border-top:1px solid #ddd;padding:6.5cqw 0}
+.success p{color:#53575d;font-size:12px}
+.success>button{padding:11px 32px}
+@media(prefers-reduced-motion:no-preference){
+  .scroll,.shade section{animation:enter .2s ease-out}
+  .intro aside svg{animation:pulse .7s ease-in-out infinite alternate}
+}
+@keyframes enter{from{opacity:.45;transform:translateY(6px)}}
+@keyframes pulse{to{opacity:.35}}

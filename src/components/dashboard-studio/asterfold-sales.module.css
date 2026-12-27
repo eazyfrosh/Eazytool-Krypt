@@ -1,0 +1,43 @@
+.sale,.review{display:flex;flex-direction:column;min-height:100%;background:#fff;color:#17191d;font-size:clamp(14px,3.85cqw,17px)}
+.sale header,.review header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 4%;min-height:55px;background:#f5f7fa;font-size:17px;font-weight:540}
+.sale header{background:#0059a5;color:white;min-height:47px;font-weight:500;font-size:15px}
+.sale header button,.review header button{display:flex;align-items:center;min-height:40px}
+.sale header button:last-child,.review header button:last-child{justify-self:end;font-size:14px}
+.review header button:last-child{color:#005a96}
+.review section{text-align:center;padding:12px 6% 25px;border-bottom:16px solid #f7f7f8}
+.review i{display:grid;place-items:center;margin:auto;background:#e4f3ff;color:#035fae;border-radius:50%;height:48px;width:48px}
+.review strong{display:block;margin:8px 0 13px;font-weight:560;overflow-wrap:anywhere}
+.review output,.display output{display:block;font-size:clamp(34px,12cqw,58px);font-weight:250;margin-top:6px;overflow-wrap:anywhere}
+.review dl{padding:0 5% 24px}
+.review dl div{display:flex;justify-content:space-between;gap:12px;margin-top:19px}
+.review dt{flex:none}
+.review dd{text-align:right;overflow-wrap:anywhere}
+.sale footer,.review footer{margin-top:auto;padding:20px 5% max(22px,env(safe-area-inset-bottom))}
+.review p{color:#53565a;margin-bottom:12px}
+.sale footer button,.review footer button{background:#005dab;color:white;width:100%;min-height:40px;border-radius:4px;font-weight:550}
+.sale footer{border-top:1px solid #e8e8ee;padding:18px 3.5% max(34px,env(safe-area-inset-bottom))}
+.sale footer button{background:#007ed8;font-size:15px}
+.tabs{display:flex;border-bottom:1px solid #ddd}
+.tabs button{flex:1;height:42px;color:#555;font-size:14px;border-bottom:3px solid transparent}
+.tabs button[aria-pressed=true]{border-color:#182655;color:#17295a}
+.display{text-align:center;width:76%;margin:12% auto 9%;border-bottom:1px solid #14589f;color:#494b50}
+.display output{font-size:clamp(28px,9.6cqw,42px);color:#17191d;margin:0}
+.keys{display:grid;flex:1;grid-template-columns:repeat(3,1fr)}
+.keys button{display:grid;place-items:center;min-height:55px;font-size:20px;color:#162958}
+.menu,.list{padding:12px 6%}
+.menu{border-bottom:1px solid #ddd;display:flex;justify-content:space-between;color:#005da9}
+.menu button{min-height:38px}
+.list h2,.reader h2{font-size:20px;font-weight:600;margin:16px 0}
+.line{display:flex;align-items:center;width:100%;gap:12px;min-height:48px;border-bottom:1px solid #eee}
+.line svg{color:#005da9}
+.line span{margin-left:auto}
+.reader{text-align:center;padding:8% 6%}
+.reader h2{font-size:34px;font-weight:350}
+.card,.reader button{width:min(70cqw,300px);margin:auto;color:white;border-radius:14px;background:linear-gradient(130deg,#006b94,#003c71);box-shadow:0 4px 16px #00306030}
+.card{padding:18px;letter-spacing:.08em;font-weight:700;text-align:left;font-size:17px;aspect-ratio:1.65}
+.card small{display:block;margin-top:13%;font-size:13px}
+.card svg{float:right}
+.reader button{display:flex;align-items:center;justify-content:center;gap:8px;margin:-12% auto 24px;background:linear-gradient(130deg,#058be5,#00559c);aspect-ratio:2.2;width:85%}
+.reader>small{display:block;margin-top:9px;color:#525865}
+@media(prefers-reduced-motion:no-preference){.reader button svg:first-child{animation:wave 1.4s ease-in-out infinite alternate}}
+@keyframes wave{to{opacity:.45}}
