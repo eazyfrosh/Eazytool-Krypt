@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {ArrowDownLeft, ArrowUpRight, Check, ChevronRight, X} from "lucide-react";
+import {ArrowDownLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, X} from "lucide-react";
 import s from "./commerce-wallet.module.css";
 
 export type CashEntry = {person:string; amount:number; request:boolean};
@@ -22,6 +22,8 @@ export function EmberCash({brunch,dismiss,balance,money,edit,entries,record}:Pro
   const [payingBrunch,setPayingBrunch]=useState(false);
   const [review,setReview]=useState(false);
   const [notice,setNotice]=useState("");
+  const [completed,setCompleted]=useState<CashEntry|null>(null);
+  const [completedAt,setCompletedAt]=useState("");
   const value=Number(amount);
   const valid=person.trim().length>0 && /^\d{1,8}(\.\d{1,2})?$/.test(amount) && value>0 && (request||value<=balance);
   function start(invite:boolean){
@@ -32,8 +34,17 @@ export function EmberCash({brunch,dismiss,balance,money,edit,entries,record}:Pro
     if(!valid)return;
     record({person:person.trim(),amount:value,request});
     if(payingBrunch&&!request&&person.trim()==="Liz Dizon"&&value===37.24)dismiss();
-    setNotice(request?"Payment request added":"Payment sent");setOpen(false);
+    setOpen(false);
+    if(request)setNotice("Payment request added");
+    else {setCompleted({person:person.trim(),amount:value,request:false});setCompletedAt(new Date().toLocaleString("en-US",{month:"numeric",day:"numeric",year:"2-digit",hour:"numeric",minute:"2-digit"}));}
   }
+  if(completed)return <section className={s.receipt}>
+    <button className={s.receiptBack} aria-label="Back to wallet" onClick={()=>setCompleted(null)}><ChevronLeft/></button>
+    <div className={s.receiptHero}><strong>{money(completed.amount)}</strong><span>To {completed.person}</span><span>{completedAt}</span></div>
+    <section className={s.receiptCard}><strong>Status: Completed</strong><span>Sent to {completed.person}</span><hr/><strong>Sent <b>{money(completed.amount)}</b></strong></section>
+    <button className={s.sendAgain} onClick={()=>{setPerson(completed.person);setAmount("");setRequest(false);setReview(false);setPayingBrunch(false);setCompleted(null);setOpen(true)}}>Send Again</button>
+    <section className={s.receiptId}><span>Transaction ID</span><strong>EMB-{Date.now().toString(36).toUpperCase()}</strong></section>
+  </section>;
   return <>
     <section className={s.cashStrip}>
       <div><small>Cash balance</small><button data-editable={!!edit} onClick={edit??(()=>start(false))}>{money(balance)}</button></div>

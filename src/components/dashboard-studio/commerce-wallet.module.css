@@ -144,3 +144,14 @@
 .panel .cashField input{width:100%;padding:10px;margin:4px 0;border-radius:9px;background:#f5f1f3;font-size:16px;color:#29202b}
 .notice{color:#25684a;padding:8px;font-size:14px}
 .thumb .card span{font-size:11px}
+.receipt{height:100%;overflow:auto;padding:18px 20px 28px;background:#f2f2f7;color:#17171a}
+.receiptBack{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;margin:4px 0 18px}
+.receiptHero{display:flex;align-items:center;flex-direction:column;gap:8px;padding:0 0 32px;color:#77747b}
+.receiptHero strong{font-size:clamp(42px,12cqw,62px);line-height:1.05;color:#111;font-weight:730;letter-spacing:-.055em}
+.receiptCard,.sendAgain,.receiptId{display:block;width:100%;margin:0 0 12px;padding:18px 16px;border-radius:20px;background:#fff;text-align:left}
+.receiptCard>strong,.receiptCard>span,.receiptId>span,.receiptId>strong{display:block}
+.receiptCard>span,.receiptId>span{margin-top:5px;color:#77747b}
+.receiptCard hr{height:1px;border:0;background:#e3e2e7;margin:18px 0}
+.receiptCard>strong:last-child{display:flex;justify-content:space-between}
+.sendAgain{color:#0878ed;font-size:16px}
+.receiptId>strong{margin-top:5px;font-weight:550}
