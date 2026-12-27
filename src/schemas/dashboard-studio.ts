@@ -45,6 +45,7 @@ export const dashboardConfigSchema = z.object({
   tokens: z.record(z.string().regex(/^[A-Z0-9]{1,12}$/), tokenValuesSchema).optional(),
   prismPreferences: prismPreferencesSchema.optional(),
   prismTransfers:z.array(transferSchema).optional(),
+  sprigReload: z.boolean().optional(),
   sprigHistory: z.array(sprigEntrySchema).optional(),
   sprigTag: z.string().regex(/^\$[a-z0-9_]{1,32}$/i).optional(),
   sprigPhoto: z.string().max(200000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/).optional(),

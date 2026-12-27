@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { SprigMoney } from "./sprig-money";
 import { ExchangeHome } from "./asterfold";
 import { VicoWallet, type Story } from "./vico-wallet";
 import { PaymentsHome, PaymentsCards, PaymentsCrypto, paymentFeed, type VicoOrder } from "./vico-circle";
@@ -160,6 +161,11 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
       onEntry={record}/></div>{profile}</>;
   }
   if (profile) return profile;
+  if (isWallet && !actionPage && (active==="Dashboard" || active==="Activity")) {
+    return <SprigMoney config={config} tab={active} navigate={setActive} record={record} action={setActionPage}
+      saveReload={scenario?undefined:enabled=>saveChanges?.({sprigReload:enabled})??false}
+      profile={()=>setActionPage("Profile")} editBalance={editMode?()=>onEditField?.("primaryValue"):undefined}/>;
+  }
   if (isExchange) return <ExchangeHome config={config} editMode={editMode} skipIntro={editMode||!!scenario} onEditField={onEditField}
     render={(page,current,action,other,back)=>{
       if(other) return <ActionScreen {...playOptions} adjust={adjust} title={other} template={template} config={current} isLight onBack={back}/>;

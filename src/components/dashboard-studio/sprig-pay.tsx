@@ -84,9 +84,9 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
     setStatus("Pending");
     setStep("recipient");
   }
-  if(step==="amount")return <div className={s.pad} style={{background:config.backgroundColor==="#000000"?"#18191a":config.backgroundColor}}>
+  if(step==="amount")return <div className={s.pad} style={{background:config.backgroundColor==="#000000"?"linear-gradient(155deg,#126e50,#058753 59%,#116749)":config.backgroundColor}}>
     <div className={s.keypad} inert={!!tool}>
-      <div className={s.tools}>
+      <div className={s.tools}><strong className={s.brand}>SprigPay</strong>
         <button aria-label="Scan" onClick={()=>setTool("Scan")}><Scan strokeWidth={3}/></button>
         <button aria-label="Search" onClick={()=>{setFilter("");setTool("Search")}}><Search/></button>
         <button aria-label="Profile" onClick={onProfile}><CircleUserRound/></button>

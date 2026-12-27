@@ -282,7 +282,7 @@ test("SprigPay persists activity without replaying previous transactions", async
     const next={...config,...recordSprigEntry(config,entry)};
     config=dashboardConfigSchema.parse(JSON.parse(JSON.stringify(next)));
   }
-  assert.equal(config.primaryValue,initial-10.05);
+  assert.equal(config.primaryValue,(Math.round(initial*100)-1005)/100);
   assert.deepEqual(config.sprigHistory.map(e=>e.status),["Completed","Failed","Pending","Completed"]);
   assert.equal(config.sprigHistory[0].note,"Lunch");
   const invalid=recordSprigEntry(config,{...config.sprigHistory[0],value:-initial});

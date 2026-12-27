@@ -90,3 +90,5 @@
 .confirm h2 {font-weight:720;font-size:20px;margin:10px 0}
 .confirm .controls {margin-top:auto;align-self:end}
 @keyframes open {from {opacity:.5;translate:0 12px}to{opacity:1;translate:0 0}}
+
+.brand{position:absolute;left:50%;transform:translateX(-50%);top:13px;font-weight:750;letter-spacing:-.035em}.pad .actions button{background:#ffffff24}.pad .tabs{color:#c7e9d6}.pad .actions button:last-child{background:#ebffef;color:#125839}

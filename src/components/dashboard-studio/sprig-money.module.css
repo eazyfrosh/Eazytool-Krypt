@@ -1,0 +1,42 @@
+.app{height:100%;display:flex;flex-direction:column;container-type:inline-size;font:500 15px/1.4 system-ui,sans-serif;background:#f4f7f3;color:#152e24;color-scheme:light}
+.app header,.app nav,.cash div,.entry,.row,.search{display:flex;align-items:center;gap:10px}
+.app header{padding:12px 5%;border-bottom:1px solid #d9e4dc;background:#fbfdf9;color:#176447}
+.app header button:last-child{margin-left:auto}
+.app main{flex:1;min-height:0;overflow:auto;padding:16px 5%;scrollbar-width:none}
+.app h1{font-size:30px;font-weight:740;letter-spacing:-.045em;margin:2px 0 16px}
+.app h2{font-size:19px;font-weight:680;margin:20px 0 10px}
+.app small,.app p{color:#547063;font-size:13px}
+.cash,.info,.tiles button,.row,.entry,.search,.done dl{background:white;border-radius:17px;padding:15px}
+.cash{background:#dff3e4;border-left:5px solid #278358}
+.cash>button,.cash small{display:block}
+.cash>button{font-size:clamp(24px,9cqw,52px);font-weight:700;letter-spacing:-.055em;overflow-wrap:anywhere}
+.cash button[data-editable=true]{outline:2px dashed #7652db}
+.cash div{margin-top:18px}
+.cash div button,.primary{display:flex;justify-content:center;align-items:center;gap:5px;flex:1;background:#146344;color:white;border-radius:12px;padding:11px 5px;font-weight:650}
+.cash div svg{width:17px}
+.row,.entry{width:100%;text-align:left;margin:9px 0;justify-content:space-between}
+.app b,.app small{display:block}
+.tiles{display:grid;grid-template-columns:1.1fr 1fr;gap:10px}
+.tiles button{text-align:left}
+.tiles svg{color:#287757;margin-bottom:12px}
+.tiles strong{display:block;font-size:clamp(18px,5.4cqw,26px);overflow-wrap:anywhere}
+.app nav{justify-content:space-around;padding:9px 2% max(14px,env(safe-area-inset-bottom));background:white;border-top:1px solid #d9e4dc}
+.app nav button{display:grid;justify-items:center;gap:3px;color:#648273;font-size:10px}
+.app nav [aria-current]{color:#005733;font-weight:700}
+.search input{width:100%;min-width:0}
+.entry i,.done i{border-radius:50%;background:#daf4de;color:#106846;padding:9px}
+.entry span{flex:1}
+.pad{min-height:100%;display:flex;flex-direction:column;text-align:center}
+.pad output{font-size:clamp(24px,12cqw,58px);letter-spacing:-.045em;margin:auto 0 0;font-weight:650}
+.pad>div{display:grid;grid-template-columns:repeat(3,1fr);margin:7% 0 4%;min-height:215px}
+.pad div button{display:grid;place-items:center;font-size:23px}
+.primary{width:100%;flex:none;min-height:46px}
+.primary:disabled{opacity:.45}
+.done i{display:inline-grid;margin:12px 0}
+.done h3{margin-top:25px;font-weight:680}
+.done dl div{margin:9px 0}
+.done dt{font-size:13px;color:#587561}
+.done .primary{margin-top:24px}
+.info{font-size:22px}
+
+.cash .hide{float:right;border:0;color:#276749;font-size:12px}
