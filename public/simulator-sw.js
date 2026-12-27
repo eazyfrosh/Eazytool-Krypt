@@ -30,6 +30,17 @@ self.addEventListener("message",event=>{
   if (event.data==="prepare") event.waitUntil(prepare().catch(()=>{}));
 });
 
+self.addEventListener("notificationclick", event => {
+  if (!event.notification.data?.openSimulator) return;
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const simulator = windows.find(client => new URL(client.url).pathname === start.pathname);
+    if (simulator) await simulator.focus();
+    else await self.clients.openWindow(start.href);
+  })());
+});
+
 self.addEventListener("fetch",event=>{
   const request = event.request;
   if (request.method !== "GET") return;

@@ -52,8 +52,9 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   const [search, setSearch] = useState("");
   const [picks, setPicks] = useState<Record<string, string>>({});
   const [history, setHistory] = useState<string[]>([]);
-  const [cash,setCash]=useState(0);
-  config={...config,primaryValue:config.primaryValue+cash,secondaryValue:config.secondaryValue+cash};
+  const [funding, setFunding] = useState({ cashCents: 0, hasDeposit: false });
+  const cash = funding.cashCents / 100;
+  config = { ...config, primaryValue: config.primaryValue + cash, secondaryValue: config.secondaryValue + cash };
   const { appName } = template;
   const items = portfolioItems(template.items, config);
   const editToken: EditToken | undefined = editMode ? (symbol, field) => onEditField?.({ symbol, field }) : undefined;
@@ -87,14 +88,17 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
       <nav aria-label="Portfolio sections">{template.navigation.map(name =>
         <button key={name} aria-pressed={tab === name} onClick={() => go(name)}>{name}</button>)}</nav>
     </div>;
-  const legacy = <>
-    {tab === "Home" && <>
+  const balanceSummary = <>
         <button className={s.account} {...field("profileName", profile)}><span>{config.profileName}</span><ChevronDown size={15}/></button>
         <button className={s.total} style={{ fontSize: "min(62px, " + Math.min(16.4, 155 / balance.length) + "cqw)" }}
           {...field("primaryValue", () => open({ title: "Portfolio value", body: balance }))}>{balance}</button>
         <button className={s.growth} data-down={change < 0} {...field("growth", () => open({ title: "Portfolio change", body: config.growth + "% today" }))}>
           {change >= 0 && "+"}{money(change, 4)} <b>{change >= 0 && "+"}{config.growth.toFixed(2)}%</b>
         </button>
+  </>;
+  const legacy = <>
+    {tab === "Home" && <>
+        {balanceSummary}
         <button className={s.cash} {...field("secondaryValue", () => open({ title: "Cash", body: "Available balance · " + money(config.secondaryValue), action: "Trade", confirm: () => go("Trade") }))}>
           <Banknote size={34} strokeWidth={1.5}/> Cash <strong>{money(config.secondaryValue)}</strong>
         </button>
@@ -145,7 +149,14 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
     </div>}
     </> : <Orbit tab={tab} go={go} tabs={template.navigation} config={config} items={items} money={money}
       history={history} blocked={!!sheet} open={open}
-      transact={(value,entry)=>{setCash(old=>old+value);setHistory(old=>[entry,...old])}}>{legacy}</Orbit>}
+      fundedSummary={funding.hasDeposit ? balanceSummary : undefined}
+      transact={(value, entry) => {
+        setFunding(previous => ({
+          cashCents: previous.cashCents + Math.round(value * 100),
+          hasDeposit: previous.hasDeposit || value > 0,
+        }));
+        setHistory(previous => [entry, ...previous]);
+      }}>{legacy}</Orbit>}
     {sheet && <div className={s.backdrop} onClick={() => open(null)}>
       <section role="dialog" aria-modal="true" aria-label={sheet.title} onClick={e => e.stopPropagation()}
         onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); open(null); } }}>

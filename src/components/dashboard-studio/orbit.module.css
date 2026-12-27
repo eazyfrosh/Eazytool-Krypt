@@ -133,7 +133,7 @@
 .pattern{background:#191919;margin-top:16%}
 .pattern svg{position:absolute;inset:0;width:100%}
 .pattern strong{position:relative}
-.panel[data-page="Add Cash"] output,.panel[data-page="Send amount"] output{font-size:clamp(42px,19cqw,74px);margin-top:20%;color:#aaa}
+.panel[data-page="Add Cash"] output,.panel[data-page="Send amount"] output,.panel[data-page="Withdraw"] output{font-size:clamp(42px,19cqw,74px);margin-top:20%;color:#aaa}
 .panel[data-page="Swap"] header{margin-bottom:8%}
 .panel[data-page="Swap"] header button{margin-right:26%}
 .orbit .group button{font-size:15px}

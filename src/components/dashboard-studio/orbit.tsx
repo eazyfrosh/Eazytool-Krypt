@@ -8,7 +8,7 @@ import s from "./orbit.module.css";
 type Props={
   tab:string; go:(name:string)=>void; tabs:string[]; config:DashboardConfig;
   items:DashboardItem[]; money:(value:number,decimals?:number)=>string;
-  history:string[]; blocked:boolean; children:ReactNode;
+  history:string[]; blocked:boolean; children:ReactNode; fundedSummary?:ReactNode;
   open:(sheet:{title:string;body:ReactNode;action?:string;confirm?:()=>void}|null)=>void;
   transact:(amount:number,entry:string)=>void;
 };
@@ -56,7 +56,30 @@ const groups=[
   [["Developer Settings",Wallet]],
   [["Help & Support",CircleHelp],["Invite your friends",Heart],["About Orbitveil",Info]]
 ] as const;
-const shortcuts=[["Send",Send],["Receive",QrCode],["Add Cash",CircleDollarSign],["Trade",Shuffle]] as const;
+const shortcuts=[["Send",Send],["Receive",QrCode],["Add Cash",CircleDollarSign],["Withdraw",Wallet],["Trade",Shuffle]] as const;
+
+function canNotify() {
+  return "Notification" in window && "serviceWorker" in navigator &&
+    (window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true) &&
+    window.location.pathname === "/apps/stock-portfolio";
+}
+
+async function notifyActivity(title: string, entry: string) {
+  if (!canNotify() || Notification.permission !== "granted") return;
+  try {
+    const registration = await navigator.serviceWorker.getRegistration("/apps/stock-portfolio");
+    if (registration?.active) {
+      await registration.showNotification("Orbitveil · " + title, {
+        body: entry + " · Simulation",
+        icon: "/apps/stock-portfolio/192.png",
+        data: { openSimulator: true },
+      });
+    }
+  } catch {
+    // The completed transaction remains visible in History if system alerts fail.
+  }
+}
 const preferences:Record<string,string[]>={
   "Preferences":["Hide balances","Compact market rows","Show news"],
   "Security & Privacy":["Use Face ID Authentication","Require authentication","Upgrade Wallet Security","Blocked Accounts","Show Wallet Shortcuts","Share Anonymous Analytics"],
@@ -77,7 +100,7 @@ const info:Record<string,string>={
   "Prediction Markets":"Choose an outcome on Predict and save your practice pick in this session.",
   "View Disclosures":"All activity and market information here are fictional. No funds move."
 };
-export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,open,transact}:Props){
+export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,fundedSummary,open,transact}:Props){
   const [stack,setStack]=useState<string[]>([]);
   const page=stack.at(-1)??"";
   const [query,search]=useState("");
@@ -139,10 +162,47 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,o
   const handle="@"+name;
   const amountValue=Number(amount)||0;
   const sending=page==="Send amount";
+  const withdrawing=page==="Withdraw";
+  const debiting=sending || withdrawing;
+  const insufficient=debiting && amountValue>config.secondaryValue;
+
+  async function enableNotifications() {
+    if (!canNotify()) {
+      note("Activity notifications", "Open Orbitveil from your home screen to enable device alerts.");
+      return;
+    }
+    try {
+      const permission = await Notification.requestPermission();
+      note("Activity notifications", permission === "granted"
+        ? "Alerts are on for simulated deposits, transfers and withdrawals."
+        : permission === "denied"
+          ? "Allow Orbitveil notifications in your device or browser settings."
+          : "You can enable alerts later in Orbitveil settings.");
+    } catch {
+      note("Activity notifications", "Device alerts are unavailable. You can still see completed activity in History.");
+    }
+  }
+
   function confirm(){
-    const entry=sending?"Send "+money(amountValue)+" to "+recipient:"Add "+money(amountValue)+" via "+bank;
-    open({title:"Review",body:entry,action:"Confirm simulation",confirm:()=>{
-      transact(sending?-amountValue:amountValue,entry);reset();note("Simulation complete",entry+" · Added to History.");
+    if (amountValue <= 0 || insufficient) return;
+    const amountLabel = money(amountValue);
+    const destination = sending ? " to " + recipient : withdrawing ? " to Practice bank" : " via " + bank;
+    const action = sending ? "Send" : withdrawing ? "Withdraw" : "Add";
+    const entry = sending ? "Sent " + amountLabel + " to " + recipient
+      : withdrawing ? "Withdrew " + amountLabel + " to Practice bank"
+      : "Added " + amountLabel + " via " + bank;
+    const title = sending ? "Transfer complete" : withdrawing ? "Withdrawal complete" : "Cash added";
+    open({title:"Review",body:action + " " + amountLabel + destination,action:"Confirm simulation",confirm:()=>{
+      transact(debiting?-amountValue:amountValue,entry);
+      if(debiting)reset();
+      else jump("Home");
+      void notifyActivity(title, entry);
+      const body = entry + " · Added to History.";
+      if (canNotify() && Notification.permission === "default") {
+        open({title:"Simulation complete",body,action:"Enable activity notifications",confirm:enableNotifications});
+      } else {
+        note("Simulation complete",body);
+      }
     }});
   }
   const legacyPage=["Portfolio","Swap","Predictions","Market rankings"].includes(page);
@@ -156,11 +216,15 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,o
         {query?<>{markets.filter(m=>matches(m.name+" "+m.symbol)).map(row)}
           {!markets.some(m=>matches(m.name+" "+m.symbol))&&<p>No markets found</p>}</>:<>
         {tab==="Home"&&<>
-          <div className={s.welcome}>
+          {fundedSummary ? <>
+            {prefs["Hide balances"] ? <h2 aria-label="Portfolio balance hidden">••••</h2> : fundedSummary}
+            {link("View portfolio",()=>legacy("Home"))}
+            {chip("Add Funds",()=>select("Add Funds",["Add Cash","Receive"],push))}
+          </> : <div className={s.welcome}>
             <button aria-label="View portfolio" onClick={()=>legacy("Home")}><WelcomeArt/></button>
             <h2>Welcome to Orbitveil</h2><p>Add cash or crypto to start trading</p>
             {primary("Add Funds",()=>select("Add Funds",["Add Cash","Receive"],push))}
-          </div>
+          </div>}
           {promo&&<div className={s.promo}>
             <button onClick={()=>jump("Predict")}><small>6 days ’til 2027 <Gift size={13}/></small>Will NVDA price be higher or lower in the next 5 min?<b>Make your call ›</b><i><Gift size={60}/></i></button>
             <button aria-label="Dismiss" onClick={()=>showPromo(false)}><X size={15}/></button>
@@ -232,8 +296,15 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,o
       {legacyPage&&children}
       {page==="Settings"&&<>
         {find("Search")}
+        {matches("Activity notifications")&&<div className={s.group}>{link("Activity notifications",()=>push("Activity notifications"))}</div>}
         {matches(handle)&&<div className={s.group}><button onClick={()=>push("Manage Profile")}><Portrait/>{handle}<ChevronRight/></button></div>}
         {groups.map(group=><div key={group[0][0]} className={s.group}>{group.filter(([t])=>matches(t)).map(([t,Icon])=><button key={t} onClick={()=>show(t)}><Icon size={17}/>{t}<small>{t==="Manage Accounts"?"1":t==="Active Networks"?"All":""}</small><ChevronRight/></button>)}</div>)}
+      </>}
+      {page==="Activity notifications"&&<>
+        <p>Get device alerts when Orbitveil completes a simulated deposit, transfer or withdrawal.</p>
+        {canNotify() && Notification.permission === "granted"
+          ? <p role="status">Activity notifications are on. Manage access in your device or browser settings.</p>
+          : primary("Enable notifications",enableNotifications)}
       </>}
       {preferences[page]?.map(t=><div className={s.group} key={t}><button role="switch" aria-checked={!!prefs[t]} onClick={()=>update({...prefs,[t]:!prefs[t]})} disabled={page==="Active Networks"&&prefs[t]&&preferences[page].filter(n=>prefs[n]).length===1}>{t}<u/></button></div>)}
       {page==="Manage Accounts"&&link("Account 1",()=>legacy("Home"),prefs["Hide balances"]?"••••":money(config.primaryValue))}
@@ -272,13 +343,13 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,o
         {link(cash?"Cash":network,()=>select("Receive",["Solana","Ethereum","Bitcoin"].filter(n=>prefs[n]),v=>{setNetwork(v);selectCash(false);copy(false)}),code.slice(0,16))}
         <div className={s.bottom}>{primary(copied?"Copied":"Copy Address",()=>clipboard(code))}{chip("Share",()=>note("Share practice address",code))}</div>
       </>}
-      {(page==="Add Cash"||sending)&&<>
+      {(page==="Add Cash"||debiting)&&<>
         <output>{money(amountValue,amount.includes(".")?2:0)}</output>
         <div className={s.bottom}>
-          {sending?<p>To {recipient} · Available {money(config.secondaryValue)}</p>:link(bank,()=>select("Payment method",["Apple Pay","Demo debit","Practice bank"],setBank))}
-          <div className={s.rail}>{(sending?[.25,.5,1]:[50,100,500]).map(v=><span key={v}>{chip(sending?v*100+"%":money(v,0),()=>enter(String(sending?Math.floor(config.secondaryValue*v*100)/100:v)))}</span>)}</div>
+          {debiting?<p>To {withdrawing?"Practice bank":recipient} · Available {money(config.secondaryValue)}</p>:link(bank,()=>select("Payment method",["Apple Pay","Demo debit","Practice bank"],setBank))}
+          <div className={s.rail}>{(debiting?[.25,.5,1]:[50,100,500]).map(v=><span key={v}>{chip(debiting?v*100+"%":money(v,0),()=>enter(String(debiting?Math.floor(config.secondaryValue*v*100)/100:v)))}</span>)}</div>
           <div className={s.keys}>{["1","2","3","4","5","6","7","8","9",".","0","Backspace"].map(k=><button aria-label={k} key={k} onClick={()=>{const next=k==="Backspace"?amount.slice(0,-1):amount+k;if(/^\d{0,7}(\.\d{0,2})?$/.test(next))enter(next)}}>{k==="Backspace"?<Delete/>:k}</button>)}</div>
-          {amountValue>0&&primary(sending&&amountValue>config.secondaryValue?"Insufficient cash":"Review",confirm,sending&&amountValue>config.secondaryValue)}
+          {amountValue>0&&primary(insufficient?"Insufficient cash":"Review",confirm,insufficient)}
         </div>
       </>}
     </section>}
