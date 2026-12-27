@@ -7,7 +7,7 @@ const Vico = createLucideIcon("Vico", [
 
 export const brands: Record<string, [string,string,string]> = {
   "crypto-wallet": ["leaf","Payments","#22dd85"],
-  "digital-banking": ["wave","Payments","#479aff"],
+  "digital-banking": ["wave","Payments","#0070E0"],
   "digital-payments": ["vico","Payments","#27c3ff"],
   "crypto-exchange": ["landmark","Banking","#4585ff"],
   "stock-portfolio": ["spark","Crypto","#b18aff"],

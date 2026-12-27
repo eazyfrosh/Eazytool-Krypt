@@ -1,53 +1,53 @@
-.home,.flow{padding:15px 5% 20px;color:#123348;line-height:1.4;font:500 15px/1.4 system-ui,sans-serif;container-type:inline-size}
+.home,.flow{padding:15px 5% 20px;color:#001C64;line-height:1.4;font:500 15px/1.4 system-ui,sans-serif;container-type:inline-size}
 .home header,.flow header,.sectionTitle,.choice,.contacts,.hero div,.hero div button,.sectionTitle button,.plastic span,.flow dl div{display:flex;align-items:center;gap:9px}
-.home header{background:#113651;color:#b7f3e1;padding:13px 15px;border-radius:16px;font-weight:740;font-size:19px}
+.home header{background:#001C64;color:#FFD140;padding:13px 15px;border-radius:16px;font-weight:740;font-size:19px}
 .home header button:first-child{margin-right:auto}
 .home header button:last-child{margin-left:auto}
-.hello{margin:17px 0 9px;color:#396070;font-size:14px}
+.hello{margin:17px 0 9px;color:#003087;font-size:14px}
 .home h1,.flow h1{font-size:28px;font-weight:700;letter-spacing:-.045em}
 .home h2,.flow h2{font-size:18px;font-weight:650;margin:18px 0 9px}
-.hero{background:linear-gradient(135deg,#123953,#124d60 60%,#246a72);color:#f6fffd;border-radius:19px;padding:20px}
-.hero>span{font-size:13px;color:#b4e9df}
+.hero{background:linear-gradient(135deg,#001C64,#003087 60%,#0070E0);color:#FFFFFF;border-radius:19px;padding:20px}
+.hero>span{font-size:13px;color:#DEEAFE}
 .hero>button,.flow output{display:block;font-size:clamp(24px,10cqw,44px);letter-spacing:-.055em;font-weight:650;overflow-wrap:anywhere}
 .hero div{margin-top:17px}
-.hero div button{background:#c0f3df;color:#123948;border-radius:11px;padding:10px 15px;font-size:14px}
+.hero div button{background:#FFD140;color:#001C64;border-radius:11px;padding:10px 15px;font-size:14px}
 .hero div button+button{background:#ffffff1e;color:white}
 .hero div svg{width:17px}
-.home [data-editable=true]{outline:2px dashed #9e87f0}
+.home [data-editable=true]{outline:2px dashed #0070E0}
 .contacts{justify-content:space-around;padding:12px;background:white;border-radius:16px}
 .contacts button{font-size:12px}
-.contacts i,.crest,.check{display:grid;place-items:center;border-radius:50%;background:#d5f3ea;color:#185865;width:43px;height:43px;margin:0 auto 4px;font-style:normal;font-size:18px}
-.contacts [data-color="1"]{background:#e7e0ff}
-.contacts [data-color="2"]{background:#ffead5}
-.choice,.method{width:100%;margin-top:10px;background:white;border:1px solid #d8e7e8;padding:14px;text-align:left;border-radius:13px}
-.choice svg:first-child{color:#28747a}
+.contacts i,.crest,.check{display:grid;place-items:center;border-radius:50%;background:#E5F0FF;color:#003087;width:43px;height:43px;margin:0 auto 4px;font-style:normal;font-size:18px}
+.contacts [data-color="1"]{background:#D8E7FF}
+.contacts [data-color="2"]{background:#FFF1BA}
+.choice,.method{width:100%;margin-top:10px;background:white;border:1px solid #D9E3F0;padding:14px;text-align:left;border-radius:13px}
+.choice svg:first-child{color:#0070E0}
 .choice svg:last-child,.sectionTitle button{margin-left:auto}
 .sectionTitle{justify-content:space-between}
-.sectionTitle button{font-size:12px;color:#176a75;font-weight:650}
+.sectionTitle button{font-size:12px;color:#003087;font-weight:650}
 .sectionTitle h1{margin:4px 0 14px}
 .cards{display:flex;gap:10px;overflow:auto;scrollbar-width:none}
 .cards button{min-width:78%;text-align:left}
-.plastic{position:relative;padding:18px;color:white;border-radius:17px;min-height:140px;background:radial-gradient(ellipse at 95% -50%,#71d4ba77 35%,transparent 36%),linear-gradient(125deg,#195f72,#124254 75%,#153544);text-align:left}
+.plastic{position:relative;padding:18px;color:white;border-radius:17px;min-height:140px;background:radial-gradient(ellipse at 95% -50%,#0070E077 35%,transparent 36%),linear-gradient(125deg,#003087,#003087 75%,#001C64);text-align:left}
 .plastic>svg{position:absolute;right:16px;top:16px}
 .plastic b,.plastic small{display:block}
 .plastic b{margin-top:27px;font-size:22px;letter-spacing:.065em}
-.flow{background:#f5f9f9;min-height:100%;display:flex;flex-direction:column}
+.flow{background:#F5F8FC;min-height:100%;display:flex;flex-direction:column}
 .flow header{margin-bottom:20px}
 .flow header button{margin-right:5px}
 .flow .crest{margin:0;width:32px;height:32px}
-.flow p,.method small{font-size:14px;color:#546f78;margin:9px 0 15px}
-.flow label{display:block;font-size:13px;color:#486976;margin-top:15px}
-.flow select{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px;background:white;border:1px solid #9cb8bc;border-radius:10px;color:#143348;font-size:16px}
+.flow p,.method small{font-size:14px;color:#465872;margin:9px 0 15px}
+.flow label{display:block;font-size:13px;color:#445777;margin-top:15px}
+.flow select{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px;background:white;border:1px solid #93A7C2;border-radius:10px;color:#001C64;font-size:16px}
 .flow dl{background:white;border-radius:14px;padding:4px 15px;margin-top:18px}
-.flow dl div{align-items:start;justify-content:space-between;border-bottom:1px solid #edf1f3;padding:12px 0}
+.flow dl div{align-items:start;justify-content:space-between;border-bottom:1px solid #E4EBF4;padding:12px 0}
 .flow dd{text-align:right;font-weight:600}
-.flow dt{font-size:13px;color:#55707a}
-.primary,.secondary{width:100%;min-height:45px;background:#125c69;color:white;border-radius:12px;margin:19px 0 0;font-weight:650}
-.secondary{background:#d9ede9;color:#17515c}
+.flow dt{font-size:13px;color:#465872}
+.primary,.secondary{width:100%;min-height:45px;background:#0070E0;color:white;border-radius:12px;margin:19px 0 0;font-weight:650}
+.secondary{background:#E5F0FF;color:#003087}
 .primary:disabled{opacity:.5}
 .flow output{margin:20px 0 0}
 .method small{display:block;margin:4px 0 0}
-.method[aria-pressed=true]{border-color:#206d71;background:#e1f5ee}
+.method[aria-pressed=true]{border-color:#0070E0;background:#E5F0FF}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:15px 0 2px}
 .pad button{display:grid;place-items:center;background:white;border-radius:12px;min-height:46px;font-size:20px}
 .check{margin:8px 0 12px}
