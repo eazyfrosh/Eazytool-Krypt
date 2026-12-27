@@ -20,6 +20,7 @@ export interface ChartPoint {
 }
 
 export interface DashboardConfig {
+  emberCash?: number;
   dailyCash?: number;
   creditLimit?: number;
   tokens?: Record<string, TokenValues>;

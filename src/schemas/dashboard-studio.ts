@@ -40,6 +40,7 @@ const transferSchema=z.object({
 export type PrismTransfer=z.infer<typeof transferSchema>;
 
 export const dashboardConfigSchema = z.object({
+  emberCash: z.number().finite().min(0).max(100_000_000).optional(),
   dailyCash: z.number().finite().min(0).max(100_000_000).optional(),
   creditLimit: z.number().finite().min(0).max(100_000_000).optional(),
   tokens: z.record(z.string().regex(/^[A-Z0-9]{1,12}$/), tokenValuesSchema).optional(),

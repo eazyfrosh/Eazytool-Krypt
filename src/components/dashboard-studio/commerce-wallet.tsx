@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { Flame, BatteryFull, BusFront, ChevronLeft, ChevronRight, DollarSign, Ellipsis, Film, Nfc, ShoppingBag, ShoppingCart, Signal, Utensils, Wifi, X } from "lucide-react";
+import { Flame, BatteryFull, BusFront, ChevronLeft, ChevronRight, DollarSign, Ellipsis, Film, Nfc, ShoppingBag, ShoppingCart, Signal, Search, Utensils, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
 import "@fontsource-variable/inter";
+import {EmberCash,CashRows,type CashEntry} from "./ember-cash";
 import s from "./commerce-wallet.module.css";
 
 type Props = { template: DashboardTemplate; config: DashboardConfig; editMode: boolean; onEditField?: (target: EditTarget) => void };
@@ -18,7 +19,7 @@ const icons = [ShoppingBag, ShoppingCart, Utensils, BusFront, Film];
 
 function Card({ name }: { name: string }) {
   return <span className={s.card}>
-    <Flame size={21} fill="currentColor"/>
+    <strong className={s.wordmark}><Flame size={20}/>Embercard Cash</strong>
     <Nfc size={15} strokeWidth={1.5}/>
     <span>{name}</span><i/>
   </span>;
@@ -31,6 +32,10 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
   const [week, setWeek] = useState(1);
   const [amount, setAmount] = useState("");
   const [preview, setPreview] = useState(false);
+  const [entries,setEntries]=useState<CashEntry[]>([]);
+  const [brunch,setBrunch]=useState(true);
+  const [filter,setFilter]=useState("");
+  const available=Math.max(0, Math.round(((config.emberCash??226.78)-entries.reduce((sum,e)=>sum+(e.request?0:e.amount),0))*100)/100);
   const home = page === "Wallet";
   const cash = page === "Daily Cash";
   const { primaryValue: balance, secondaryValue: spending, creditLimit = 6000, dailyCash = 48.2 } = config;
@@ -40,6 +45,7 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
   function go(next: Page) {
     setMenu(false);
     setPurchase(null);
+    setFilter("");
     setPage(next);
     setAmount("");
     setPreview(false);
@@ -63,9 +69,12 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
     })}</div>
     {page==="Spending" && <p className="pb-4">W{week+1} · {money(weeks[week].value * spending / weekTotal,true)}</p>}
   </section>;
+  const query = filter.trim().toLowerCase();
+  const visibleEntries = entries.filter(entry => entry.person.toLowerCase().includes(query));
+  const visibleMerchants = merchants.filter(entry => home || cash || entry[0].toLowerCase().includes(query));
   const activity = <section className={s.panel}>
     {(cash || home) && <h2>{home ? "Latest Transactions" : "Earned From"}</h2>}
-    {merchants.slice(0,home ? 3 : merchants.length).map(entry => {
+    {visibleMerchants.slice(0,home ? 3 : merchants.length).map(entry => {
       const [name, value, rate, category] = entry;
       const Icon = icons[category];
       return <button className={s.row} key={name} onClick={()=>setPurchase(entry)}>
@@ -78,13 +87,14 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
   </section>;
   return <div className={s.app} style={{"--blue":config.accentColor,background:config.theme==="dark"?"#f2f2f7":config.backgroundColor} as CSSProperties}>
     <div className={s.status}>9:41<Signal size={17} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={25}/></div>
-    <header>
+    <header>{home&&<><strong className={s.walletTitle}>Wallet</strong><button aria-label="Search transactions" onClick={()=>go("Transactions")}><Search size={18}/></button></>}
       {!home && <><button onClick={()=>go("Wallet")}><ChevronLeft size={20}/>Wallet</button><h1>{page}</h1></>}
       <button className={s.more} aria-label="Wallet menu" onClick={()=>setMenu(true)}><Ellipsis size={15} strokeWidth={3}/></button>
     </header>
     <main key={page} inert={menu || !!purchase} data-home={home}>
       {home && <button className={s.front} aria-label="Cardholder" {...tap("profileName","Card Balance")}><Card name={config.profileName}/></button>}
-      {(home || page==="Card Balance") && <section className={s.panel}>
+      {home&&<EmberCash balance={available} edit={editMode?()=>onEditField?.("emberCash"):undefined} brunch={brunch} dismiss={()=>setBrunch(false)} money={money} entries={entries} record={entry=>setEntries(old=>[entry,...old])}/>}
+      {page==="Card Balance" && <section className={s.panel}>
         <h2><button {...tap("dashboardTitle","Card Balance")}>{config.dashboardTitle}</button></h2>
         <button className={s.balance} {...tap("primaryValue","Card Balance")}>{money(balance)}</button>
         <div className={s.paid}>No Payment Due · Paid</div>
@@ -93,16 +103,6 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
           {home && <button onClick={()=>go("Card Balance")}>Show Balance Details</button>}
         </div>
       </section>}
-      {home && <>
-        <button className={s.summary} {...tap("secondaryValue","Spending")}>
-          <span className={s.icon}><ShoppingBag/></span><span className={s.label}>Spending<small>This month · 6 categories</small></span>
-          <span>{money(spending,true)}</span><ChevronRight/>
-        </button>
-        <button className={s.summary} {...tap("dailyCash","Daily Cash")}>
-          <span className={s.gold}><DollarSign/></span><span className={s.label}>Daily Cash<small>Earned this month</small></span>
-          <span>{money(dailyCash)}</span><ChevronRight/>
-        </button>
-      </>}
       {page==="Card Balance" && <>
         <section className={s.panel}>
           <div className={s.detail}>Available Credit<span>{money(Math.max(0,creditLimit-balance))}</span></div>
@@ -126,7 +126,9 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
       </>}
       {cash && <div className={s.hero}><span className={s.gold}><DollarSign/></span>Daily Cash earned this month
         <button {...tap("dailyCash","Daily Cash")}>{money(dailyCash)}</button></div>}
-      {(cash || home || page==="Transactions") && activity}
+      {page==="Transactions"&&<><label className={s.find}><Search size={17}/><input aria-label="Search transactions" type="search" autoFocus placeholder="Search transactions" value={filter} onChange={e=>setFilter(e.target.value)}/></label>{visibleEntries.length>0&&<CashRows entries={visibleEntries} money={money}/>}</>}
+      {(cash || home || page==="Transactions") && visibleMerchants.length>0 && activity}
+      {page==="Transactions" && !visibleMerchants.length && !visibleEntries.length && <p role="status">No matching transactions.</p>}
       {page==="Pay" && <section className={s.panel}>
         <h2>{preview?"Payment preview":"Payment amount"}</h2>
         {preview ? <><div className={s.balance}>{money(Number(amount))}</div><p>Remaining balance · {money(balance-Number(amount))}</p>
@@ -153,6 +155,6 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
 
 export function WalletThumbnail({template}:{template:DashboardTemplate}) {
   return <div className={s.thumb}><Card name={template.defaultConfig.profileName}/>
-    <section className={s.panel}><h2>Card Balance</h2><strong>$1,240.55</strong><div className={s.paid}>No Payment Due · Paid</div></section>
+    <section className={s.panel}><h2>Cash balance</h2><strong>{new Intl.NumberFormat("en-US",{style:"currency",currency:template.defaultConfig.currency}).format(template.defaultConfig.emberCash??226.78)}</strong></section>
   </div>;
 }
