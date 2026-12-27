@@ -26,7 +26,6 @@ export interface DashboardConfig {
   profileName: string;
   prismPreferences?: import("@/schemas/dashboard-studio").PrismPreferences;
   prismTransfers?: import("@/schemas/dashboard-studio").PrismTransfer[];
-  sprigReload?: boolean;
   sprigHistory?: import("@/schemas/dashboard-studio").SprigEntry[];
   sprigTag?: string;
   sprigPhoto?: string;
