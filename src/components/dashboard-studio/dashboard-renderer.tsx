@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { TideHome, TideWallet, TideFlow, tideActions } from "./tidemint";
 import { ExchangeHome } from "./asterfold";
 import { VicoWallet, type Story } from "./vico-wallet";
 import { PaymentsHome, PaymentsCards, PaymentsCrypto, paymentFeed, type VicoOrder } from "./vico-circle";
-import { Gift, Waves } from "lucide-react";
+import { Waves } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BadgeDollarSign, Banknote, BatteryMedium, Bell, Bitcoin, Building2, Check, CheckCircle2, ChevronRight, CircleDollarSign, Clock3, Copy, CreditCard, EyeOff, FileText, HelpCircle, House, Smile, Landmark, LockKeyhole, LogOut, MoreHorizontal, Moon, Pencil, PiggyBank, Plus, QrCode, Search, Send, Settings, ShieldCheck, Signal, SlidersHorizontal, Smartphone, TrendingUp, Trophy, UserRound, WalletCards, Wifi, Zap } from "lucide-react";
 import { motion } from "framer-motion";
@@ -36,7 +37,6 @@ function EditableTap({ field, editMode, onEditField, className = "", children }:
   return <button type="button" onClick={(event) => { event.stopPropagation(); onEditField?.(field); }} className={`group/edit relative w-full rounded-xl text-left outline outline-2 outline-violet-500/70 ${className}`} aria-label={`Edit ${field}`}>{children}<span className="absolute -right-2 -top-2 z-10 grid size-6 place-items-center rounded-full bg-violet-600 text-white shadow-lg"><Pencil className="size-3" /></span></button>;
 }
 
-function TideMark() { return <Waves className="size-4 text-blue-600"/>; }
 
 function DashboardChart({ config }: { config: DashboardConfig }) {
   const common = { data: config.chartData, margin: { top: 8, right: 3, bottom: 0, left: 3 } };
@@ -102,13 +102,14 @@ function PaymentsNavigation({ active, initials, onSelect }: {
 }
 
 export function DashboardRenderer({ template, config, editMode = false, onEditField, saveChanges, scenario }: RendererProps) {
+  const [tideSources,setTideSources]=useState([0,1]);
   const [detail,showDetail]=useState(false);
   const [purchases,setPurchases]=useState<Story[]>([]);
   const [orders,setOrders]=useState<VicoOrder[]>([]);
   const [account,setAccount] = useState<AccountState>({});
   const [options,setOptions] = useState<Record<string,boolean>>({});
   const [exerciseEntries,setExerciseEntries]=useState<SprigEntry[]>([]);
-  const [entries,setEntries] = useState<{name:string;value:number}[]>([]);
+  const [entries,setEntries] = useState<{name:string;value:number;note?:string}[]>([]);
   const adjustment=entries.reduce((sum,entry)=>sum+entry.value,0);
   const toggle=(key:string)=>setOptions(prev=>({...prev,[key]:!prev[key]}));
   const playOptions={options,toggle};
@@ -129,7 +130,7 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   const isExchange = template.id === "crypto-exchange";
   const isLight = isBanking || isPayments || isExchange || (!isWallet && config.theme === "light");
   const appBackground = isPayments && ["#f5f5f7","#ffffff"].includes(config.backgroundColor) ? "#efefef" : config.backgroundColor;
-  const sessionRows=entries.map(({name,value})=>({name,value,initials:"S",note:"Simulated · Just now",color:config.accentColor}));
+  const sessionRows=entries.map(({name,value,note},index)=>({id:index,name,value,initials:"S",note:note??"Simulated · Just now",color:config.accentColor}));
 
   if (isPayments) config={...config,primaryValue:Math.max(0,config.primaryValue+adjustment+purchases.reduce((sum,item)=>sum+(item.bank||item.pending?0:item.amount),0)-orders.reduce((sum,o)=>sum+o.amount,0))};
   if (!isPayments && !editMode && adjustment) config = {...config,primaryValue:Math.max(0,config.primaryValue+adjustment)};
@@ -174,19 +175,30 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
       navigate={setActive} action={setActionPage} edit={editMode?()=>onEditField?.("primaryValue"):undefined}
       feed={<PaymentsHome initials={paymentInitials(config.profileName,template.defaultConfig.profileName)} {...playOptions} onAction={setActionPage} />} />;
   }
+  const tideActivity=()=>{setActionPage(null);setActive("Activity")};
+  const tideRows=<BankActivityRows config={config} rows={[...sessionRows,...bankingActivity]} limit={3} onAction={setActionPage}/>;
+  const selectedRow=actionPage?.startsWith("Tide entry ")?sessionRows[Number(actionPage.slice(11))]:undefined;
   const vicoBalance=isPayments ? config.primaryValue.toLocaleString("en-US",{style:"currency",currency:config.currency}) : "";
   const fullCrypto=isPayments && active==="Crypto" && detail;
   const isProfile = isPayments && active === "Me" && !actionPage;
   return <div className={`relative h-full overflow-hidden font-sans ${isLight ? "text-[#202124]" : "text-white"}`} style={{ background: appBackground, colorScheme: isLight ? "light" : "dark", "--sim-color":config.accentColor } as React.CSSProperties}>
     <div className="sticky top-0 z-20 flex h-11 items-center justify-between px-6 pt-1 text-[11px] font-semibold backdrop-blur-xl" style={{ background: `${appBackground}ee` }}><span className="min-w-14 text-center">{isPayments?"8:40":"9:41"}</span>{isPayments&&<span className="absolute left-1/2 top-2 h-8 w-[42%] max-w-40 -translate-x-1/2 rounded-full bg-black"><span className="absolute left-2.5 top-2.5 size-3 rounded-full bg-red-500"/></span>}<span className="flex min-w-16 items-center justify-end gap-1"><Signal className="size-3.5" strokeWidth={2.5} /><Wifi className="size-3.5" strokeWidth={2.5} /><BatteryMedium className="size-4" strokeWidth={2.5} /></span></div>
     <div key={actionPage ?? active} className={`sim-screen h-[calc(100%-2.75rem)] min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scrollbar-none ${actionPage ? "pb-10" : fullCrypto ? "relative !overflow-hidden" : isPayments ? "pb-[106px]" : "pb-24"}`} style={isProfile ? { backgroundColor: "white" } : undefined}>
-      {actionPage ? <ActionScreen {...playOptions} adjust={adjust} title={actionPage} template={template} config={config} isLight={isLight} onBack={() => setActionPage(null)} /> : <>
+      {isBanking && actionPage && (tideActions.includes(actionPage)||actionPage.startsWith("Source ")) ?
+        <TideFlow config={config} title={actionPage} onAction={setActionPage} linked={tideSources}
+          link={index=>setTideSources(old=>old.includes(index)?old:[...old,index])}
+          post={(value,name,note)=>setEntries(old=>[{value,name,note:"Simulated "+note},...old])}
+          close={()=>setActionPage(null)} rows={tideRows} activity={tideActivity}/> :
+        isBanking && selectedRow ? <div className="p-5"><ScreenHeader isLight title="Transaction details" onBack={()=>setActionPage(null)}/>
+          <h2 className="my-4 text-2xl font-semibold">{selectedRow.name}</h2><p className="text-3xl">{formatDashboardValue(selectedRow.value,config.currency)}</p>
+          <p className="mt-5">{selectedRow.note}</p><p>Completed</p></div> :
+        actionPage ? <ActionScreen {...playOptions} adjust={adjust} title={actionPage} template={template} config={config} isLight={isLight} onBack={() => setActionPage(null)} /> : <>
       {isWallet ? <>
         {active === "Dashboard" && <CryptoWalletHome config={config} editMode={editMode} onEditField={onEditField} onAction={setActionPage} />}
         {active === "Activity" && <CryptoActivityScreen entries={config.sprigHistory ?? []} config={config} onAction={setActionPage} />}
       </> : isBanking ? <>
-        {active === "Dashboard" && <BankingHome config={config} editMode={editMode} onEditField={onEditField} onAction={setActionPage} onMore={() => setActive("More")} onActivity={() => setActive("Activity")} />}
-        {active === "Wallet" && <BankingWallet config={config} onAction={setActionPage} />}
+        {active === "Dashboard" && <BankingHome config={config} editBalance={editMode?()=>onEditField?.("primaryValue"):undefined} editName={editMode?()=>onEditField?.("profileName"):undefined} onAction={setActionPage} profile={()=>setActive("More")} activity={tideActivity} rows={tideRows}/>}
+        {active === "Wallet" && <BankingWallet config={config} onAction={setActionPage} linked={tideSources} activity={tideActivity}/>}
         {active === "Activity" && <BankingActivity entries={sessionRows} config={config} onAction={setActionPage} />}
         {active === "More" && <BankingMore config={config} editMode={editMode} onEditField={onEditField} onAction={setActionPage} />}
       </> : isPayments ? <>
@@ -238,25 +250,12 @@ const bankingActivity = [
 ];
 
 function BankActivityRows({ config, limit, onAction, rows=bankingActivity }: {rows?:typeof bankingActivity; config: DashboardConfig; limit?: number; onAction: (value: string) => void }) {
-  return <div className="overflow-hidden rounded-[1.25rem] bg-white shadow-[0_10px_26px_-24px_#001a3d]">{rows.slice(0, limit).map((item,i) => <button key={i} onClick={() => onAction(item.initials==="S" && item.note.startsWith("Simulated") ? "Account balance" : `${item.name} activity`)} className="flex w-full items-center gap-3 border-t border-black/[.07] px-4 py-3 text-left first:border-0"><span className="grid size-11 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: item.color }}>{item.initials}</span><span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold">{item.name}</span><span className="mt-0.5 block text-[10px] text-[#7b838d]">{item.note}</span></span><span className={`text-[13px] font-semibold ${item.value > 0 ? "text-[#078d16]" : ""}`}>{item.value > 0 ? "+" : "−"}{formatDashboardValue(Math.abs(item.value), config.currency)}</span></button>)}</div>;
+  return <div className="overflow-hidden rounded-[1.25rem] bg-white shadow-[0_10px_26px_-24px_#001a3d]">{rows.slice(0, limit).map((item,i) => <button key={i} onClick={() => onAction("id" in item ? "Tide entry "+item.id : `${item.name} activity`)} className="flex w-full items-center gap-3 border-t border-black/[.07] px-4 py-3 text-left first:border-0"><span className="grid size-11 shrink-0 place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: item.color }}>{item.initials}</span><span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold">{item.name}</span><span className="mt-0.5 block text-[10px] text-[#7b838d]">{item.note}</span></span><span className={`text-[13px] font-semibold ${item.value > 0 ? "text-[#078d16]" : ""}`}>{item.value > 0 ? "+" : "−"}{formatDashboardValue(Math.abs(item.value), config.currency)}</span></button>)}</div>;
 }
 
-function BankingHome({ config, editMode, onEditField, onAction, onMore, onActivity }: { config: DashboardConfig; editMode: boolean; onEditField?: (field: EditableKey) => void; onAction: (value: string) => void; onMore: () => void; onActivity: () => void }) {
-  const initials = config.profileName.split(" ").map((part) => part[0]).join("").slice(0, 2);
-  const firstName = config.profileName.split(" ")[0];
-  const quickActions = [{ label: "Send", icon: ArrowRight, action: "Send money" }, { label: "Request", icon: ArrowLeft, action: "Request money" }, { label: "Send to bank", icon: Landmark, action: "Transfer to bank" }, { label: "Add money", icon: Plus, action: "Add cash" }];
-  return <div className="px-4 pb-5 text-[#252a30]"><header className="flex items-center justify-between pb-4 pt-3"><button onClick={()=>editMode ? onEditField?.("profileName") : onMore()} className={editMode?"flex items-center gap-3 rounded-lg outline outline-violet-500":"flex items-center gap-3"}><span className="grid size-11 place-items-center rounded-full bg-[#075ab9] text-sm font-bold text-white shadow-lg">{initials}</span><span className="text-[17px] font-semibold">Hello, {firstName}</span></button><div className="flex gap-2"><button onClick={() => onAction("Notifications")} className="grid size-10 place-items-center rounded-full bg-white shadow-sm"><Bell className="size-4.5 text-[#004ca8]" /></button><button onClick={() => onAction("Cards") } className="grid size-10 place-items-center rounded-full bg-white shadow-sm"><CreditCard className="size-4.5 text-[#004ca8]" /></button></div></header>
-    <section style={{backgroundImage:`linear-gradient(130deg,${config.accentColor},color-mix(in srgb,${config.accentColor},black 40%))`}} className="relative overflow-hidden rounded-[1.65rem] bg-gradient-to-br from-[#0878e8] via-[#0968ce] to-[#06479b] p-5 text-white shadow-[0_16px_28px_-18px_#0757b9]"><span className="absolute -right-12 -top-14 size-44 rounded-full bg-white/[.07]" /><span className="absolute -right-2 bottom-[-55px] size-40 rounded-full bg-white/[.05]" /><p className="relative flex items-center gap-2 text-[12px] font-semibold"><span className="grid size-5 place-items-center rounded bg-white"><TideMark /></span>Tidemint balance</p><button onClick={() => editMode ? onEditField?.("primaryValue") : onAction("Account balance")} className={`relative mt-1 block rounded-lg text-left ${editMode ? "outline outline-2 outline-white" : ""}`}><span className="text-[35px] font-bold tracking-[-.04em]">{formatDashboardValue(config.primaryValue, config.currency)}</span></button><div className="relative mt-4 flex gap-2"><button onClick={() => onAction("Add cash")} className="rounded-full bg-white/15 px-4 py-2.5 text-[12px] font-semibold backdrop-blur">＋ Add money</button><button onClick={() => onAction("Transfer money")} className="rounded-full bg-white/15 px-4 py-2.5 text-[12px] font-semibold backdrop-blur">↕ Transfer</button></div></section>
-    <section className="mt-5 grid grid-cols-4 gap-2">{quickActions.map(({ label, icon: Icon, action }, index) => <button key={label} onClick={() => onAction(action)} className="text-center"><span className={`mx-auto grid size-12 place-items-center rounded-full ${index === 3 ? "bg-[#0064c9] text-white shadow-lg" : "bg-[#e1effc] text-[#0b1721]"}`}><Icon className="size-5" /></span><span className="mt-2 block text-[9px] font-medium">{label}</span></button>)}</section>
-    <button onClick={() => onAction("Rewards center")} className="mt-5 flex w-full items-center gap-3 rounded-[1.2rem] bg-white p-4 text-left shadow-[0_10px_26px_-24px_#001a3d]"><span className="grid size-10 place-items-center rounded-xl bg-[#fff0bf] text-xl"><Gift className="size-5 text-amber-600"/></span><span className="min-w-0 flex-1"><span className="block text-[11px] font-semibold">You&apos;ve earned <b className="text-[#0878e8]">$12.40</b> in rewards</span><span className="mt-1 block text-[10px] text-[#7b838d]">Cashback ready to redeem</span></span><ChevronRight className="size-4 text-[#737b84]" /></button>
-    <section className="mt-5"><div className="mb-3 flex items-center justify-between px-1"><h2 className="text-[16px] font-semibold">Recent activity</h2><button onClick={onActivity} className="text-[11px] font-semibold text-[#0878e8]">See all</button></div><BankActivityRows config={config} limit={4} onAction={onAction} /></section>
-  </div>;
-}
+function BankingHome(props:Parameters<typeof TideHome>[0]) {return <TideHome {...props}/>}
 
-function BankingWallet({ config, onAction }: { config: DashboardConfig; onAction: (value: string) => void }) {
-  const accounts = [{ name: "Tidemint balance", note: "Available now", value: formatDashboardValue(config.primaryValue, config.currency), icon: WalletCards, color: "#075ab9" }, { name: "Cedar Checking", note: "Checking ·· 1234", value: "Linked", icon: Landmark, color: "#078bc8" }, { name: "Tidemint Debit", note: "Debit ·· 7788", value: "Active", icon: CreditCard, color: "#1b1d1f" }, { name: "Tidemint Savings", note: "High-yield account", value: formatDashboardValue(config.secondaryValue, config.currency), icon: PiggyBank, color: "#078d16" }];
-  return <div className="px-4 pb-5 text-[#252a30]"><h1 className="pb-5 pt-3 text-[24px] font-bold">Finances</h1><p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-wider text-[#747d86]">Accounts</p><div className="space-y-2">{accounts.map(({ name, note, value, icon: Icon, color }) => <button key={name} onClick={() => onAction(name)} className="flex w-full items-center gap-3 rounded-[1.2rem] bg-white p-4 text-left shadow-[0_10px_26px_-24px_#001a3d]"><span className="grid size-11 place-items-center rounded-xl text-white" style={{ background: color }}><Icon className="size-5" /></span><span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-semibold">{name}</span><span className="text-[10px] text-[#7b838d]">{note}</span></span><span className={`text-[12px] font-semibold ${value === "Linked" ? "text-[#0878e8]" : ""}`}>{value}</span></button>)}</div><p className="mb-2 mt-5 px-1 text-[10px] font-bold uppercase tracking-wider text-[#747d86]">Crypto</p><div className="overflow-hidden rounded-[1.2rem] bg-white">{[{ name: "Bitcoin", note: "$0.0142 BTC", value: "$918.20", color: "#ff9417" }, { name: "Ethereum", note: "0.21 ETH", value: "$742.55", color: "#637fea" }].map((asset) => <button key={asset.name} onClick={() => onAction(asset.name)} className="flex w-full items-center gap-3 border-t border-black/[.07] p-4 text-left first:border-0"><span className="grid size-11 place-items-center rounded-full text-sm font-bold text-white" style={{ background: asset.color }}>₿</span><span className="flex-1"><span className="block text-[13px] font-semibold">{asset.name}</span><span className="text-[10px] text-[#7b838d]">{asset.note}</span></span><span className="text-[13px] font-semibold">{asset.value}</span></button>)}</div></div>;
-}
+function BankingWallet(props:Parameters<typeof TideWallet>[0]) {return <TideWallet {...props}/>}
 
 function BankingActivity({ config, onAction, entries }: {entries:typeof bankingActivity; config: DashboardConfig; onAction: (value: string) => void }) {
   const [filter, setFilter] = useState("All");
@@ -414,7 +413,11 @@ export function DashboardThumbnail({ template }: { template: DashboardTemplate }
   if (template.id === "business-revenue") return <RevenueThumbnail template={template} />;
   if (template.id === "stock-portfolio") return <StockThumbnail template={template} />;
   if (template.id === "crypto-wallet") return <div className="h-full bg-black p-4 text-white"><div className="flex items-center justify-between"><span className="grid size-8 place-items-center rounded-full bg-[#1c1c1f]"><WalletCards className="size-3.5" /></span><div className="flex gap-2"><span className="grid size-8 place-items-center rounded-full bg-[#1c1c1f]"><Search className="size-3.5" /></span><span className="grid size-8 place-items-center rounded-full bg-[var(--sim-color)]"><UserRound className="size-3.5" /></span></div></div><p className="mt-5 text-[10px] font-semibold">Cash balance</p><p className="mt-1 text-[32px] font-bold leading-none tracking-tight">{formatDashboardValue(config.primaryValue, config.currency)}</p><div className="mt-5 grid grid-cols-2 gap-2"><span className="rounded-full bg-[#1c1c1f] py-2 text-center text-[8px] font-semibold">Add money</span><span className="rounded-full bg-[#1c1c1f] py-2 text-center text-[8px] font-semibold">Withdraw</span></div><div className="mt-3 flex items-center gap-2 rounded-xl bg-[#171719] p-3"><span className="h-6 w-4 rounded border border-[#00e676]" /><span className="text-[8px] font-semibold">Orbit Green</span><span className="ml-auto text-[7px]">Earn status</span></div><p className="mt-4 text-[13px] font-bold">More for you</p><div className="mt-2 rounded-xl bg-[#171719] p-3"><p className="text-[7px]">Orbit Mobile</p><p className="mt-1 max-w-36 text-[15px] font-bold leading-tight">Unlimited data for $40/month</p><div className="mt-3 grid h-14 place-items-center rounded-lg bg-[#202023]"><Smartphone className="size-8 text-[#7566a6]" /></div></div></div>;
-  if (template.id === "digital-banking") return <div className="h-full bg-[#f3f6fa] p-4 text-[#252a30]"><div className="flex items-center justify-between"><div className="flex items-center gap-2"><span className="grid size-8 place-items-center rounded-full bg-white shadow-sm"><TideMark /></span><span className="text-[10px] font-semibold">Hello, Alex</span></div><div className="flex gap-1"><span className="size-7 rounded-full bg-white" /><span className="size-7 rounded-full bg-white" /></div></div><div className="relative mt-3 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0878e8] to-[#06479b] p-4 text-white"><span className="absolute -right-8 -top-10 size-24 rounded-full bg-white/10" /><p className="text-[8px] font-semibold">Tidemint balance</p><p className="mt-1 text-xl font-bold">{formatDashboardValue(config.primaryValue, config.currency)}</p><div className="mt-3 flex gap-2"><span className="rounded-full bg-white/15 px-3 py-1.5 text-[7px]">＋ Add money</span><span className="rounded-full bg-white/15 px-3 py-1.5 text-[7px]">↕ Transfer</span></div></div><div className="mt-3 grid grid-cols-4 gap-2">{["Send", "Request", "Bank", "Add"].map((label) => <div key={label} className="text-center"><span className="mx-auto block size-7 rounded-full bg-[#e1effc]" /><span className="mt-1 block text-[6px]">{label}</span></div>)}</div><div className="mt-3 rounded-xl bg-white p-3"><p className="text-[9px] font-semibold">Recent activity</p>{["Streambox", "Emma Carter", "City Ride"].map((name, index) => <div key={name} className="mt-2 flex items-center gap-2"><span className="size-6 rounded-full" style={{ background: ["#e50922", "#6754d8", "#090909"][index] }} /><span className="text-[7px] font-medium">{name}</span><span className="ml-auto text-[7px] font-semibold">{index === 1 ? "+$50.00" : index === 0 ? "−$15.99" : "−$23.40"}</span></div>)}</div></div>;
+  if(template.id==="digital-banking")return <div className="h-full bg-[#f4f8f7] p-3 text-[#123348]">
+    <div className="flex items-center gap-2 rounded-xl bg-[#113651] p-2 font-bold text-[#b7f3e1]"><Waves size={16}/> Tidemint</div>
+    <div className="my-2 rounded-xl bg-[#195365] p-3 text-white"><small>Available balance</small><p className="text-xl font-semibold">{formatDashboardValue(config.primaryValue,config.currency)}</p></div>
+    <b>Send again</b><div className="my-2 flex gap-3">{["EC","JL","SG"].map(n=><span key={n} className="rounded-full bg-[#cef1e4] p-2">{n}</span>)}</div>
+    <p className="rounded-lg bg-white p-2">Link a card or bank</p><b>Recent activity</b></div>;
   if (template.id === "digital-payments") return <div className="h-full bg-[#f5f5f7] p-4 text-[#303137]"><div className="flex items-center gap-2"><span className="flex-1 rounded-full bg-[#e5e6ea] px-3 py-2 text-[7px] text-black/40">⌕ Find people & businesses</span><span className="grid size-8 place-items-center rounded-full bg-white"><QrCode className="size-3.5" /></span></div><div className="mt-3 flex items-center gap-2 rounded-xl bg-white p-3"><span className="grid size-8 place-items-center rounded-lg bg-[#0d95ed] text-[12px] font-black italic text-white">t</span><span><span className="block text-[8px] font-semibold">Get event tickets</span><span className="text-[6px] text-black/40">Powered by TicketNest®</span></span></div><div className="mt-3 space-y-2">{paymentFeed.slice(0, 3).map((post, index) => <div key={post.left} className="rounded-xl bg-white p-3"><div className="flex justify-between text-[6px] text-black/35"><span>{post.time}</span><span>•••</span></div><div className="mt-2 flex items-center gap-2"><span className="flex -space-x-1">{[post.color,"#087466"].map((color) => <span key={color} className="size-5 rounded-full border border-white" style={{ background: color }} />)}</span><span className="text-[8px]"><b>{post.left}</b> paid <b>{post.right}</b></span></div><p className="mt-2 text-[7px] text-black/55"><post.icon className="mr-1 inline size-3.5"/>{post.note}</p><div className="mt-2 flex gap-1">{[index, index + 2, "☺"].map((value, valueIndex) => <span key={valueIndex} className="rounded-full bg-[#f0f1f4] px-2 py-1 text-[6px]">{value}</span>)}</div></div>)}</div></div>;
   if (template.id === "crypto-exchange") return <div className="h-full bg-[#f6f6f8] p-3 text-[#202124]">
     <div className="flex justify-between"><WalletCards size={12}/><UserRound size={12}/></div>
