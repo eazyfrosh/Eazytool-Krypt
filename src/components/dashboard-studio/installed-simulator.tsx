@@ -6,7 +6,7 @@ import type { DashboardConfig, DashboardTemplate } from "@/templates/dashboard-s
 import { localStudioStorage } from "@/services/dashboard-studio/storage";
 import { DashboardRenderer } from "./dashboard-renderer";
 import { appMark } from "./app-brand";
-import { SimulatorAlerts, showSimulatorAlert } from "./simulator-alerts";
+import { registerSimulatorWorker, SimulatorAlerts, showSimulatorAlert } from "./simulator-alerts";
 import s from "./installed-simulator.module.css";
 
 type Prompt = Event & { prompt():Promise<void>; userChoice:Promise<{outcome:"accepted"|"dismissed"}> };
@@ -37,12 +37,15 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
 
   useEffect(()=>{
     const display=window.matchMedia("(display-mode: standalone)");
+    const fullscreen=window.matchMedia("(display-mode: fullscreen)");
     function detect(){
-      setStandalone(display.matches || window.matchMedia("(display-mode: fullscreen)").matches ||
+      setStandalone(display.matches || fullscreen.matches ||
         !!(navigator as Navigator & {standalone?:boolean}).standalone);
     }
     detect();
     display.addEventListener("change",detect);
+    fullscreen.addEventListener("change",detect);
+    window.addEventListener("pageshow",detect);
     setIos(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1));
     setConfig(localStudioStorage.loadDraft(template.id) ?? template.defaultConfig);
     const onReady=()=>setReady(!!window.simulatorInstall);
@@ -51,13 +54,15 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
     window.addEventListener("simulator-install-ready",onReady);
     window.addEventListener("appinstalled",complete);
     if ("serviceWorker" in navigator && process.env.NODE_ENV==="production"){
-      navigator.serviceWorker.register("/simulator-sw.js",{scope:"/apps/"+template.id})
+      registerSimulatorWorker(template.id)
         .then(()=>navigator.serviceWorker.ready)
         .then(registration=>registration.active?.postMessage("prepare"))
         .catch(()=>{ /* Browser-only play remains available if storage is blocked. */ });
     }
     return ()=>{
       display.removeEventListener("change",detect);
+      fullscreen.removeEventListener("change",detect);
+      window.removeEventListener("pageshow",detect);
       window.removeEventListener("simulator-install-ready",onReady);
       window.removeEventListener("appinstalled",complete);
     };
@@ -94,10 +99,13 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
           : "Allow the permission prompt to receive device alerts.");
         return;
       }
-      const sent = await showSimulatorAlert(template.id, template.appName, "Test alert", "Activity alerts are enabled");
-      setAlertStatus(sent
-        ? "Test alert sent. Check your phone’s notification center."
-        : "The device could not show the test alert. Reopen the installed app and try again.");
+      const result = await showSimulatorAlert(template.id, template.appName, "Test alert", "Activity alerts are enabled");
+      setAlertStatus({
+        sent: "Test alert sent. Check Notification Center. If it’s missing, check this app’s notifications and Focus settings.",
+        permission: "Notification permission changed. Allow alerts for this app in device settings and try again.",
+        worker: "The app’s notification service could not start. Reopen the app while online and try again.",
+        delivery: "Your device declined the alert. Check that notifications are allowed for this app in device settings.",
+      }[result]);
     } catch {
       setAlertStatus("Could not enable device alerts. Activity still appears in the app.");
     } finally {
@@ -106,9 +114,8 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
   }
 
   function notify(title: string, detail: string) {
-    if (!standalone) return;
-    void showSimulatorAlert(template.id, template.appName, title, detail).then(sent => {
-      if (!sent) setActivityNotice(title + " · " + detail);
+    void showSimulatorAlert(template.id, template.appName, title, detail).then(result => {
+      if (result !== "sent") setActivityNotice(title + " · " + detail);
     });
   }
 
@@ -116,16 +123,18 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
   if(standalone || playing) return <div className={s.play}>
     <div className={s.banner}>Simulation · Fictional data
       {!standalone && <button onClick={()=>setPlaying(false)}>Back</button>}
-      {standalone && <button aria-label="Activity notifications" onClick={()=>setAlertSettings(value=>!value)}><Bell size={15}/></button>}
+      <button aria-label="Activity notifications" onClick={()=>setAlertSettings(value=>!value)}><Bell size={15}/></button>
     </div>
-    {alertSettings && standalone && <section className={s.alertPanel} aria-label="Notification settings">
+    {alertSettings && <section className={s.alertPanel} aria-label="Notification settings">
       <p>Receive device alerts for completed simulated activity.</p>
-      <button disabled={testingAlert} onClick={testNotification}>Enable or test notifications</button>
+      {ios && !standalone
+        ? <p>On iPhone, open this page in Safari, tap Share → Add to Home Screen, and turn on Open as Web App if shown. Open it from that icon to enable alerts on iOS 16.4 or later.</p>
+        : <button disabled={testingAlert} onClick={testNotification}>Enable or test notifications</button>}
       <p role="status">{alertStatus}</p>
     </section>}
     {activityNotice && <div className={s.activityNotice}><span role="status">{activityNotice}</span>
       <button aria-label="Dismiss activity alert" onClick={()=>setActivityNotice("")}><X size={16}/></button></div>}
-    <div className={s.screen}><SimulatorAlerts.Provider value={standalone ? { notify, openSettings: () => setAlertSettings(true) } : null}>
+    <div className={s.screen}><SimulatorAlerts.Provider value={{ notify, openSettings: () => setAlertSettings(true) }}>
       <DashboardRenderer template={template} config={config} saveChanges={patch=>{
       const next={...config,...patch};
       if(!localStudioStorage.saveDraft(template.id,next)) return false;
@@ -151,6 +160,7 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
         </div>}
       </>}
       <button className={s.try} onClick={()=>setPlaying(true)}><Play size={16}/>Play in browser</button>
+      <button className={s.try} onClick={()=>{setPlaying(true);setAlertSettings(true)}}><Bell size={16}/>Activity notifications</button>
       <small>Fictional data only. No real accounts or payments.</small>
     </section>
   </div>;
