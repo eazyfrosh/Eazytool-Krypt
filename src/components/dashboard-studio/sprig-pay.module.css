@@ -76,7 +76,7 @@
 .amount {margin:auto 0;padding:5cqh 0}
 .amount b {display:block;font-size:clamp(32px,13cqw,56px);letter-spacing:-.045em;line-height:1.4}
 .amount p {margin-top:6px}
-. {display:block;color:#27578a;background:#edf5ff;border-radius:9px;padding:10px;font-size:13px}
+.paymentLabel {display:block;color:#27578a;background:#edf5ff;border-radius:9px;padding:10px;font-size:13px}
 .status {padding:11px;border:1px solid #eee;border-radius:30px;justify-content:center;color:#865d0a}
 .status[data-status=Completed] {color:#009641}
 .status[data-status=Failed] {color:#ce3131}
