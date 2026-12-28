@@ -1,7 +1,7 @@
 "use client";
 
 import {useState, type ReactNode} from "react";
-import {ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bell, Check, ChevronRight, CirclePlus, CreditCard, Delete, Landmark, Menu, Plus, Search, ShieldCheck, Waves, Wallet} from "lucide-react";
+import {ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Bell, Check, ChevronRight, CirclePlus, CreditCard, Delete, Landmark, Menu, Plus, Search, ShieldCheck, Wallet} from "lucide-react";
 import type {DashboardConfig} from "@/templates/dashboard-studio/types";
 import s from "./tidemint.module.css";
 
@@ -15,18 +15,19 @@ export const sources:Source[]=[
 ];
 const cash=(n:number,c:string)=>new Intl.NumberFormat("en-US",{style:"currency",currency:c}).format(n);
 export const tideActions=["PayPal balance","Link a source","Transfer money","Add money"];
-function Crest(){return <span className={s.crest}><Waves size={23}/></span>}
+function PayPalMark({className=""}:{className?:string}){return <img src="/assets/brands/paypal.png" alt="PayPal" className={className} />}
+function Crest(){return <span className={s.crest}><PayPalMark className="h-6 w-6 object-contain" /></span>}
 function choice(label:string,fn:()=>void,icon:ReactNode){
   return <button className={s.choice} onClick={fn}>{icon}<b>{label}</b><ChevronRight size={16}/></button>;
 }
 function Plastic({source}:{source:Source}){
-  return <div className={s.plastic}><span><Waves/>PayPal</span><CreditCard/><b>••••　{source.last}</b><small>{source.name}</small></div>;
+  return <div className={s.plastic}><span><PayPalMark className="h-5 w-5 object-contain" /></span><CreditCard/><b>••••　{source.last}</b><small>{source.name}</small></div>;
 }
 export function TideHome({config,onAction,profile,editName,editBalance,activity,rows}:Props&{
   profile:()=>void;editName?:()=>void;editBalance?:()=>void;activity:()=>void;rows:ReactNode;
 }){
   return <div className={s.home}>
-    <header><button aria-label="Menu" onClick={profile}><Menu/></button><Waves/>PayPal<button aria-label="Notifications" onClick={()=>onAction("Notifications")}><Bell size={21}/></button></header>
+    <header><button aria-label="Menu" onClick={profile}><Menu/></button><PayPalMark className="h-7 w-7 object-contain" /><button aria-label="Notifications" onClick={()=>onAction("Notifications")}><Bell size={21}/></button></header>
     <button className={s.hello} data-editable={!!editName} onClick={editName??profile}>Hello, {config.profileName}</button>
     <section className={s.hero}><span>Available balance</span><button data-editable={!!editBalance} onClick={editBalance??(()=>onAction("PayPal balance"))}>{cash(config.primaryValue,config.currency)}</button>
       <div><button onClick={()=>onAction("Add money")}><Plus/>Add money</button><button onClick={()=>onAction("Transfer money")}><ArrowUpRight/>Transfer</button></div>
@@ -84,7 +85,7 @@ export function TideFlow({config,onAction,title,linked,link,post,close,rows,acti
     setLast(sourceName);setStep("done");
   }
   return <div className={s.flow}>
-    <header><button aria-label="Back" onClick={back}><ArrowLeft size={20}/></button><Crest/><b>PayPal</b></header>
+    <header><button aria-label="Back" onClick={back}><ArrowLeft size={20}/></button><Crest/></header>
     {step==="done"?<><i className={s.check}><Check/></i><h1>{linking?"Source linked":adding?"Money added":"Transfer complete"}</h1>
       <p>{linking?last:currency(amount)+" · "+last}</p>{!linking&&<p>Available balance · {currency(config.primaryValue)}</p>}
       {linking&&<button className={s.secondary} onClick={()=>setStep("start")}>Link another source</button>}
