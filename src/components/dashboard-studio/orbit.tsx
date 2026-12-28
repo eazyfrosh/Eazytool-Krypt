@@ -9,7 +9,7 @@ import s from "./orbit.module.css";
 type Props={
   tab:string; go:(name:string)=>void; tabs:string[]; config:DashboardConfig;
   items:DashboardItem[]; money:(value:number,decimals?:number)=>string;
-  history:string[]; blocked:boolean; children:ReactNode; fundedSummary?:ReactNode;
+  history:string[]; blocked:boolean; children:ReactNode; fundedSummary?:ReactNode; cashCents:number;
   open:(sheet:{title:string;body:ReactNode;action?:string;confirm?:()=>void}|null)=>void;
   transact:(amount:number,entry:string)=>void;
 };
@@ -80,7 +80,7 @@ const info:Record<string,string>={
   "Prediction Markets":"Choose an outcome on Predict and save your practice pick in this session.",
   "View Disclosures":"All activity and market information here are fictional. No funds move."
 };
-export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,fundedSummary,open,transact}:Props){
+export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,fundedSummary,cashCents,open,transact}:Props){
   const alerts = useSimulatorAlerts();
   const [stack,setStack]=useState<string[]>([]);
   const page=stack.at(-1)??"";
@@ -145,7 +145,7 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
   const sending=page==="Send amount";
   const withdrawing=page==="Withdraw";
   const debiting=sending || withdrawing;
-  const insufficient=debiting && amountValue>config.secondaryValue;
+  const insufficient=debiting && Math.round(amountValue*100)>cashCents;
 
   function confirm(){
     if (amountValue <= 0 || insufficient) return;
@@ -299,8 +299,8 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
       {(page==="Add Cash"||debiting)&&<>
         <output>{money(amountValue,amount.includes(".")?2:0)}</output>
         <div className={s.bottom}>
-          {debiting?<p>To {withdrawing?"Practice bank":recipient} · Available {money(config.secondaryValue)}</p>:link(bank,()=>select("Payment method",["Apple Pay","Practice debit","Practice bank"],setBank))}
-          <div className={s.rail}>{(debiting?[.25,.5,1]:[50,100,500]).map(v=><span key={v}>{chip(debiting?v*100+"%":money(v,0),()=>enter(String(debiting?Math.floor(config.secondaryValue*v*100)/100:v)))}</span>)}</div>
+          {debiting?<p>To {withdrawing?"Practice bank":recipient} · Available {money(cashCents/100)}</p>:link(bank,()=>select("Payment method",["Apple Pay","Practice debit","Practice bank"],setBank))}
+          <div className={s.rail}>{(debiting?[.25,.5,1]:[50,100,500]).map(v=><span key={v}>{chip(debiting?v*100+"%":money(v,0),()=>enter(String(debiting?Math.floor(cashCents*v)/100:v)))}</span>)}</div>
           <div className={s.keys}>{["1","2","3","4","5","6","7","8","9",".","0","Backspace"].map(k=><button aria-label={k} key={k} onClick={()=>{const next=k==="Backspace"?amount.slice(0,-1):amount+k;if(/^\d{0,7}(\.\d{0,2})?$/.test(next))enter(next)}}>{k==="Backspace"?<Delete/>:k}</button>)}</div>
           {amountValue>0&&primary(insufficient?"Insufficient cash":"Review",confirm,insufficient)}
         </div>

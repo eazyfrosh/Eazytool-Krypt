@@ -56,7 +56,6 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   const [history, setHistory] = useState<string[]>([]);
   const [funding, setFunding] = useState({ cashCents: 0, hasDeposit: false });
   const cash = funding.cashCents / 100;
-  config = { ...config, primaryValue: config.primaryValue + cash, secondaryValue: config.secondaryValue + cash };
   const { appName } = template;
   const items = portfolioItems(template.items, config);
   const editToken: EditToken | undefined = editMode ? (symbol, field) => onEditField?.({ symbol, field }) : undefined;
@@ -83,6 +82,8 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   // Scale the sample change with the editable percentage, independently of the total.
   const change = .0753 * config.growth / template.defaultConfig.growth;
   const balance = money(config.primaryValue);
+  const cashBalance = money(cash);
+  const availableCash = editMode ? config.secondaryValue : cash;
   const matches = (item: DashboardItem) => (item.name + " " + item.symbol).toLowerCase().includes(search.trim().toLowerCase());
   const results = items.filter(item => search.trim() ? matches(item) : item.held);
   const start = <div className={s.tabs} inert={!!sheet}>
@@ -101,8 +102,8 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   const legacy = <>
     {tab === "Home" && <>
         {balanceSummary}
-        <button className={s.cash} {...field("secondaryValue", () => open({ title: "Cash", body: "Available balance · " + money(config.secondaryValue), action: "Trade", confirm: () => go("Trade") }))}>
-          <Banknote size={34} strokeWidth={1.5}/> Cash <strong>{money(config.secondaryValue)}</strong>
+        <button className={s.cash} {...field("secondaryValue", () => open({ title: "Cash", body: "Available balance · " + money(availableCash), action: "Trade", confirm: () => go("Trade") }))}>
+          <Banknote size={34} strokeWidth={1.5}/> Cash <strong>{money(availableCash)}</strong>
         </button>
         <button className={s.tokens} {...field("dashboardTitle", () => go("Explore"))}>{config.dashboardTitle}<ChevronRight size={19}/></button>
         {results.map(item => {
@@ -133,7 +134,7 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
         })}
         {!results.length && <p className={s.empty}>No tokens found</p>}
       </>}
-      {tab === "Trade" && <Trade items={items} money={money} cash={config.secondaryValue} open={open} editToken={editToken} record={entry => {
+      {tab === "Trade" && <Trade items={items} money={money} cash={availableCash} open={open} editToken={editToken} record={entry => {
         setHistory(previous => [entry, ...previous]);
         alerts?.notify("Swap complete", entry);
       }} />}
@@ -154,7 +155,12 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
     </div>}
     </> : <Orbit tab={tab} go={go} tabs={template.navigation} config={config} items={items} money={money}
       history={history} blocked={!!sheet} open={open}
-      fundedSummary={funding.hasDeposit ? balanceSummary : undefined}
+      cashCents={funding.cashCents}
+      fundedSummary={funding.hasDeposit ? <div className={s.cashSummary}>
+        <span>Cash balance</span>
+        <button className={s.total} style={{ fontSize: "min(62px, " + Math.min(16.4, 155 / cashBalance.length) + "cqw)" }}
+          onClick={() => open({ title: "Cash balance", body: cashBalance })}>{cashBalance}</button>
+      </div> : undefined}
       transact={(value, entry) => {
         setFunding(previous => ({
           cashCents: previous.cashCents + Math.round(value * 100),

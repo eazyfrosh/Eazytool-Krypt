@@ -76,6 +76,9 @@
 .app .account { gap: 4px; max-width: 100%; padding-left: 4px; color: var(--muted); font-size: 16px; font-weight: 550; }
 .account span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app .total { display: block; margin-left: 3px; line-height: 1.08; letter-spacing: -.045em; font-weight: 700; }
+.cashSummary { margin: 0 4px 16px; }
+.cashSummary > span { display: block; margin-bottom: 4px; color: var(--muted); }
+.app .cashSummary .total { margin-left: 0; }
 .app .growth { color: var(--green); margin: 6px 4px 27px; gap: 9px; font-size: 17px; font-weight: 650; }
 .growth b { background: #36d182; color: #113825; padding: 3px 11px; border-radius: 9px; font-size: 14px; line-height: 18px; }
 .growth[data-down=true] b { background: var(--red); color: #3d1111; }
