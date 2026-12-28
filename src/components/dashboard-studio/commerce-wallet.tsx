@@ -3,8 +3,7 @@
 import { useSimulatorActivity } from "./simulator-activity";
 import { emberActivitySchema } from "@/schemas/simulator-activity";
 import { useState, type CSSProperties } from "react";
-import Image from "next/image";
-import { BatteryFull, BusFront, ChevronLeft, ChevronRight, DollarSign, Ellipsis, Film, Nfc, ShoppingBag, ShoppingCart, Signal, Search, Utensils, Wifi, X } from "lucide-react";
+import { Apple, BatteryFull, BusFront, ChevronLeft, ChevronRight, DollarSign, Ellipsis, Film, Nfc, ShoppingBag, ShoppingCart, Signal, Search, Utensils, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
 import "@fontsource-variable/inter";
 import {EmberCash,CashRows} from "./ember-cash";
@@ -22,7 +21,7 @@ const icons = [ShoppingBag, ShoppingCart, Utensils, BusFront, Film];
 
 function Card({ name }: { name: string }) {
   return <span className={s.card}>
-    <strong className={s.wordmark}><Image src="/assets/brands/applepay.svg" alt="" width={20} height={20} />Apple Pay</strong>
+    <strong className={s.wordmark}><Apple aria-label="Apple" size={21} strokeWidth={2.2} /></strong>
     <Nfc size={15} strokeWidth={1.5}/>
     <span>{name}</span><i/>
   </span>;
