@@ -3,6 +3,7 @@ import s from "./asterfold.module.css";
 
 export type Payment = {
   sale?:boolean;
+  deposit?:boolean;
   memo:string;
   source:number;
   destination?:number;

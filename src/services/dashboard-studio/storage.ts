@@ -35,6 +35,11 @@ function write(key: string, value: unknown) {
   }
 }
 
+export const simulatorActivityStorage = {
+  read: (key: string) => read(`activity.v1.${key}`),
+  write: (key: string, value: unknown) => write(`activity.v1.${key}`, value),
+};
+
 export const localStudioStorage: StudioStorageAdapter = {
   loadDraft(templateId) {
     const result = dashboardConfigSchema.safeParse(read(`draft.${templateId}`));

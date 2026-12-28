@@ -7,6 +7,7 @@ import { localStudioStorage } from "@/services/dashboard-studio/storage";
 import { DashboardRenderer } from "./dashboard-renderer";
 import { appMark } from "./app-brand";
 import { registerSimulatorWorker, SimulatorAlerts, showSimulatorAlert } from "./simulator-alerts";
+import { SimulatorActivity } from "./simulator-activity";
 import s from "./installed-simulator.module.css";
 
 type Prompt = Event & { prompt():Promise<void>; userChoice:Promise<{outcome:"accepted"|"dismissed"}> };
@@ -27,6 +28,7 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
   const [alertStatus,setAlertStatus]=useState("");
   const [testingAlert,setTestingAlert]=useState(false);
   const [activityNotice,setActivityNotice]=useState("");
+  const [saveError,setSaveError]=useState(false);
   const [permissionPending,setPermissionPending]=useState(false);
   const [permissionOfferDismissed,setPermissionOfferDismissed]=useState(false);
   const permissionDialog=useRef<HTMLDialogElement>(null);
@@ -146,13 +148,19 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
     </section>}
     {activityNotice && <div className={s.activityNotice}><span role="status">{activityNotice}</span>
       <button aria-label="Dismiss activity alert" onClick={()=>setActivityNotice("")}><X size={16}/></button></div>}
-    <div className={s.screen}><SimulatorAlerts.Provider value={{ notify, openSettings: () => setAlertSettings(true) }}>
+    {saveError && <div className={s.activityNotice}><span role="alert">Activity couldn’t be saved. Check your device storage and try again.</span>
+      <button aria-label="Dismiss storage message" onClick={()=>setSaveError(false)}><X size={16}/></button></div>}
+    <div className={s.screen}><SimulatorActivity.Provider value={()=>setSaveError(true)}><SimulatorAlerts.Provider value={{ notify, openSettings: () => setAlertSettings(true) }}>
       <DashboardRenderer template={template} config={config} saveChanges={patch=>{
       const next={...config,...patch};
-      if(!localStudioStorage.saveDraft(template.id,next)) return false;
+      if(!localStudioStorage.saveDraft(template.id,next)) {
+        setSaveError(true);
+        return false;
+      }
+      setSaveError(false);
       setConfig(next);
       return true;
-    }}/></SimulatorAlerts.Provider></div>
+    }}/></SimulatorAlerts.Provider></SimulatorActivity.Provider></div>
     {offerPermission && <dialog ref={permissionDialog} className={s.permissionDialog}
       aria-labelledby="notification-permission-title" aria-describedby="notification-permission-detail"
       onCancel={()=>setPermissionOfferDismissed(true)}>

@@ -86,7 +86,7 @@ const periods=["24h","1w","1m","6m","1y","All"];
 const keys=["1","2","3","4","5","6","7","8","9",".","0","⌫"];
 
 type CryptoProps=Pick<Controls,"options"|"toggle"> & {
-  config:DashboardConfig; orders:VicoOrder[]; trade:(order:VicoOrder)=>void;
+  config:DashboardConfig; orders:VicoOrder[]; trade:(order:VicoOrder)=>boolean;
   detail: boolean; show:(visible:boolean)=>void;
 };
 export function PaymentsCrypto({config,orders,trade,detail,show,options,toggle}:CryptoProps){
@@ -129,7 +129,7 @@ export function PaymentsCrypto({config,orders,trade,detail,show,options,toggle}:
   };
   const submit=()=>{
     if(!valid)return;
-    trade({ticker,value:buy?net:-amount,amount:buy?amount:-net,date:new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"})});
+    if (!trade({ticker,value:buy?net:-amount,amount:buy?amount:-net,date:new Date().toLocaleDateString("en-US",{month:"short",day:"numeric"})})) return;
     notify("You "+(buy?"bought ":"sold ")+money(amount)+" of "+name);
     setReview(false);setSide("");
   };

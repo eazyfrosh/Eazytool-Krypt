@@ -14,7 +14,7 @@ const stories:Story[]=[
   {name:"Roo Goodman",amount:100,note:"For mom’s gift",time:"3d"},
 ];
 type Props={
-  config:DashboardConfig;feed:ReactNode;history:Story[];record:(story:Story)=>void;
+  config:DashboardConfig;feed:ReactNode;history:Story[];record:(story:Story)=>boolean;
   navigate:(tab:"Cards"|"Me"|"Crypto")=>void;action:(title:string)=>void;edit?:()=>void;
 };
 function Portrait({person=0}:{person?:number}){
@@ -52,13 +52,13 @@ export function VicoWallet({config,feed,history,record,navigate,action,edit}:Pro
   const money=(n:number)=>currency.format(n).replace(/\.00$/,"");
   const addresses=["520 South State Street, Chicago, IL","Pickup at Merchant.com · Lake Street"];
   const items=[...history,...stories];
-  const purchase={name:"Merchant.com",amount:-100,note:"Headphones",time:"Now",merchant:true,bank};
+  const purchase={name:"Merchant.com",amount:-100,note:"Headphones",time:new Date().toLocaleDateString(),merchant:true,bank};
   function go(next:Page){open(null);setPage(next)}
   function pay(name="",sum="",split=false){
     setPerson(name);setAmount(sum);setNote(split?"Headphones":"");setRequest(split);open("Pay or Request");
   }
   function finish(){
-    record({name:person.trim(),amount:Number(amount)*(request?1:-1),pending:request,note:note.trim(),time:"Now"});
+    if (!record({name:person.trim(),amount:Number(amount)*(request?1:-1),pending:request,note:note.trim(),time:new Date().toLocaleDateString()})) return;
     open(null);setSegment(2);setTab(1);notify(request?"Practice request added":"Practice payment added");
   }
   useEffect(()=>{
@@ -140,7 +140,7 @@ export function VicoWallet({config,feed,history,record,navigate,action,edit}:Pro
           <b>V</b><Portrait person={3}/>{figure(100)}
           <button className={s.method} onClick={()=>open("Payment method")}><i>{bank?"Cedar":"Vico"}</i><span>{bank?"Cedar Bank":"Vico balance"}<small>{bank?"Bank •• 1020":money(config.primaryValue)}</small></span><ChevronRight/></button>
           <button className={s.method} onClick={()=>open("Delivery")}><span>{delivery?"Pickup":"Ship to "+config.profileName}<small>{addresses[delivery]}</small></span><ChevronRight/></button>
-          <button className={s.primary} disabled={!bank&&config.primaryValue<100} onClick={()=>{record(purchase);go("success")}}>{!bank&&config.primaryValue<100?"Choose another payment method":"Continue"}</button>
+          <button className={s.primary} disabled={!bank&&config.primaryValue<100} onClick={()=>{if(record(purchase))go("success")}}>{!bank&&config.primaryValue<100?"Choose another payment method":"Continue"}</button>
         </section>
       </div>}
     </div>

@@ -4,14 +4,14 @@ import {ArrowDownLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, X} from "
 import { useSimulatorAlerts } from "./simulator-alerts";
 import s from "./commerce-wallet.module.css";
 
-export type CashEntry = {person:string; amount:number; request:boolean};
+export type CashEntry = {person:string; amount:number; request:boolean; id:string; timestamp:number};
 type Props = {
   brunch:boolean; dismiss:()=>void;
   balance:number;
   money:(value:number)=>string;
   edit?:()=>void;
   entries:CashEntry[];
-  record:(entry:CashEntry)=>void;
+  record:(entry:CashEntry, paidBrunch:boolean)=>boolean;
 };
 
 export function EmberCash({brunch,dismiss,balance,money,edit,entries,record}:Props){
@@ -25,7 +25,7 @@ export function EmberCash({brunch,dismiss,balance,money,edit,entries,record}:Pro
   const [review,setReview]=useState(false);
   const [notice,setNotice]=useState("");
   const [completed,setCompleted]=useState<CashEntry|null>(null);
-  const [completedAt,setCompletedAt]=useState("");
+
   const value=Number(amount);
   const valid=person.trim().length>0 && /^\d{1,8}(\.\d{1,2})?$/.test(amount) && value>0 && (request||value<=balance);
   function start(invite:boolean){
@@ -34,19 +34,20 @@ export function EmberCash({brunch,dismiss,balance,money,edit,entries,record}:Pro
   }
   function confirm(){
     if(!valid)return;
-    record({person:person.trim(),amount:value,request});
+    const entry = { person: person.trim(), amount: value, request, timestamp: Date.now(), id: "EMB-" + crypto.randomUUID().slice(0, 8).toUpperCase() };
+    const paidBrunch = payingBrunch && !request && entry.person === "Liz Dizon" && value === 37.24;
+    if (!record(entry, paidBrunch)) return;
     if (!request) alerts?.notify("Payment complete", money(value));
-    if(payingBrunch&&!request&&person.trim()==="Liz Dizon"&&value===37.24)dismiss();
     setOpen(false);
     if(request)setNotice("Payment request added");
-    else {setCompleted({person:person.trim(),amount:value,request:false});setCompletedAt(new Date().toLocaleString("en-US",{month:"numeric",day:"numeric",year:"2-digit",hour:"numeric",minute:"2-digit"}));}
+    else setCompleted(entry);
   }
   if(completed)return <section className={s.receipt}>
     <button className={s.receiptBack} aria-label="Back to wallet" onClick={()=>setCompleted(null)}><ChevronLeft/></button>
-    <div className={s.receiptHero}><strong>{money(completed.amount)}</strong><span>To {completed.person}</span><span>{completedAt}</span></div>
+    <div className={s.receiptHero}><strong>{money(completed.amount)}</strong><span>To {completed.person}</span><span>{new Date(completed.timestamp).toLocaleString()}</span></div>
     <section className={s.receiptCard}><strong>Status: Completed</strong><span>Sent to {completed.person}</span><hr/><strong>Sent <b>{money(completed.amount)}</b></strong></section>
     <button className={s.sendAgain} onClick={()=>{setPerson(completed.person);setAmount("");setRequest(false);setReview(false);setPayingBrunch(false);setCompleted(null);setOpen(true)}}>Send Again</button>
-    <section className={s.receiptId}><span>Transaction ID</span><strong>EMB-{Date.now().toString(36).toUpperCase()}</strong></section>
+    <section className={s.receiptId}><span>Transaction ID</span><strong>{completed.id}</strong></section>
   </section>;
   return <>
     <section className={s.cashStrip}>
@@ -76,11 +77,11 @@ export function EmberCash({brunch,dismiss,balance,money,edit,entries,record}:Pro
 
 export function CashRows({entries,money}:{entries:CashEntry[];money:(n:number)=>string}){
   const [detail,select]=useState<CashEntry|null>(null);
-  return <section className={s.panel}><h2>Wallet activity</h2>{entries.map((item,i)=><button key={i} className={s.row} onClick={()=>select(item)}>
+  return <section className={s.panel}><h2>Wallet activity</h2>{entries.map(item=><button key={item.id} className={s.row} onClick={()=>select(item)}>
     <span className={s.cashIcon}>{item.request?<ArrowDownLeft size={17}/>:<ArrowUpRight size={17}/>}</span>
     <span className={s.label}>{item.person}<small>{item.request?"Requested · Pending":"Sent · Complete"}</small></span>{money(item.amount)}</button>)}
     {detail&&<div className={s.overlay} onClick={()=>select(null)}><section role="dialog" aria-label="Transaction details" className={s.panel} onClick={e=>e.stopPropagation()}>
       <button className={s.close} aria-label="Close" onClick={()=>select(null)}><X/></button><h2>{detail.request?"Request pending":"Payment complete"}</h2>
-      <div className={s.balance}>{money(detail.amount)}</div><p>{detail.person} · Embercard Cash</p></section></div>}
+      <div className={s.balance}>{money(detail.amount)}</div><p>{detail.person} · {new Date(detail.timestamp).toLocaleString()}</p><p>{detail.id}</p></section></div>}
   </section>;
 }

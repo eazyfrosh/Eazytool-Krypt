@@ -1,5 +1,7 @@
 "use client";
 
+import { useSimulatorActivity } from "./simulator-activity";
+import { orbitActivitySchema } from "@/schemas/simulator-activity";
 import { useSimulatorAlerts } from "./simulator-alerts";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowDown, BadgeCheck, Banknote, BatteryMedium, ChevronDown, ChevronRight, Moon, Plus, Search, Signal, Wifi, X } from "lucide-react";
@@ -53,9 +55,11 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   const [sheet, open] = useState<Sheet | null>(null);
   const [search, setSearch] = useState("");
   const [picks, setPicks] = useState<Record<string, string>>({});
-  const [history, setHistory] = useState<string[]>([]);
-  const [funding, setFunding] = useState({ cashCents: 0, hasDeposit: false });
-  const cash = funding.cashCents / 100;
+  const [activity, saveActivity] = useSimulatorActivity("stock-portfolio", orbitActivitySchema, []);
+  const history = activity.map(item => item.entry);
+  const cashCents = activity.reduce((total, item) => total + item.cashCents, 0);
+  const hasDeposit = activity.some(item => item.cashCents > 0);
+  const cash = cashCents / 100;
   const { appName } = template;
   const items = portfolioItems(template.items, config);
   const editToken: EditToken | undefined = editMode ? (symbol, field) => onEditField?.({ symbol, field }) : undefined;
@@ -135,8 +139,9 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
         {!results.length && <p className={s.empty}>No tokens found</p>}
       </>}
       {tab === "Trade" && <Trade items={items} money={money} cash={availableCash} open={open} editToken={editToken} record={entry => {
-        setHistory(previous => [entry, ...previous]);
-        alerts?.notify("Swap complete", entry);
+        const saved = saveActivity(previous => [{ entry, cashCents: 0 }, ...previous]);
+        if (saved) alerts?.notify("Swap complete", entry);
+        return saved;
       }} />}
       {tab === "Predict" && <Predict picks={picks} choose={(question, answer) => setPicks({ ...picks, [question]: answer })} open={open}/>}
       {tab === "Explore" && <Explore items={items} money={money} details={details} editToken={editToken}/>}
@@ -155,19 +160,13 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
     </div>}
     </> : <Orbit tab={tab} go={go} tabs={template.navigation} config={config} items={items} money={money}
       history={history} blocked={!!sheet} open={open}
-      cashCents={funding.cashCents}
-      fundedSummary={funding.hasDeposit ? <div className={s.cashSummary}>
+      cashCents={cashCents}
+      fundedSummary={hasDeposit ? <div className={s.cashSummary}>
         <span>Cash balance</span>
         <button className={s.total} style={{ fontSize: "min(62px, " + Math.min(16.4, 155 / cashBalance.length) + "cqw)" }}
           onClick={() => open({ title: "Cash balance", body: cashBalance })}>{cashBalance}</button>
       </div> : undefined}
-      transact={(value, entry) => {
-        setFunding(previous => ({
-          cashCents: previous.cashCents + Math.round(value * 100),
-          hasDeposit: previous.hasDeposit || value > 0,
-        }));
-        setHistory(previous => [entry, ...previous]);
-      }}>{legacy}</Orbit>}
+      transact={(value, entry) => saveActivity(previous => [{ entry, cashCents: Math.round(value * 100) }, ...previous])}>{legacy}</Orbit>}
     {sheet && <div className={s.backdrop} onClick={() => open(null)}>
       <section role="dialog" aria-modal="true" aria-label={sheet.title} onClick={e => e.stopPropagation()}
         onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); open(null); } }}>
@@ -179,7 +178,7 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   </div>;
 }
 
-function Trade({ items, cash, money, open, record, editToken }: { items: DashboardItem[]; cash:number; money: Money; open: Open; record: (entry: string) => void; editToken?: EditToken }) {
+function Trade({ items, cash, money, open, record, editToken }: { items: DashboardItem[]; cash:number; money: Money; open: Open; record: (entry: string) => boolean; editToken?: EditToken }) {
   const quick=!editToken;
   if(quick) items=[...items,{symbol:"Cash",name:"Cash",value:1,color:"#8270c9",change:0}];
   const [pair, setPair] = useState(["SOL", quick?"Cash":"USDC"]);
@@ -203,7 +202,7 @@ function Trade({ items, cash, money, open, record, editToken }: { items: Dashboa
     const entry = amount + " " + from.symbol + " → " + output + " " + to.symbol;
     open({ title: "Review Order", body: <><p>{entry}</p><p>Network fee · {money(fee, 3)}</p></>,
       action: "Confirm swap", confirm: () => {
-        record(entry);
+        if (!record(entry)) return;
         open({ title: "Swap complete", body: <><p>{entry}</p><p>Added to practice activity. No funds moved.</p></> });
       } });
   }

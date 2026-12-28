@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { Bell, ChevronDown, ChevronRight, Eye, Plus, QrCode, Sun } from "lucide-react";
 import type { DashboardConfig, DashboardTemplate, EditableField } from "@/templates/dashboard-studio/types";
+import type { Story } from "./vico-wallet";
 import styles from "./payments-profile.module.css";
 
 type ProfileProps = {
   template: DashboardTemplate;
   config: DashboardConfig;
   balance: string;
+  history?: Story[];
   editMode: boolean;
   onEditField?: (field: EditableField["key"]) => void;
   onAction: (action: string) => void;
@@ -20,7 +22,7 @@ export function paymentInitials(name: string, defaultName: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("").toUpperCase();
 }
 
-export function PaymentsProfile({ template, config, balance, editMode, onEditField, onAction }: ProfileProps) {
+export function PaymentsProfile({ template, config, balance, history = [], editMode, onEditField, onAction }: ProfileProps) {
   const [section, setSection] = useState<"Wallet" | "Transactions">("Wallet");
   const handle = "@" + config.profileName.toLowerCase().replace(/\s/g, "");
   const initials = paymentInitials(config.profileName, template.defaultConfig.profileName);
@@ -103,6 +105,13 @@ export function PaymentsProfile({ template, config, balance, editMode, onEditFie
           </>
         ) : (
           <ul className={styles.history} aria-label="Transactions">
+            {history.map((entry, index) => (
+              <li key={index}>
+                <span className={styles.mark} style={{ backgroundColor: config.accentColor }}>{entry.name.slice(0, 2).toUpperCase()}</span>
+                <span>{entry.name}{entry.pending ? " · Pending" : ""}</span>
+                <strong>{currency.format(entry.amount)}</strong>
+              </li>
+            ))}
             {template.items.map((item) => (
               <li key={item.symbol}>
                 <span className={styles.mark} style={{ backgroundColor: item.color }}>{item.symbol}</span>

@@ -1,10 +1,12 @@
 "use client";
 
+import { useSimulatorActivity } from "./simulator-activity";
+import { emberActivitySchema } from "@/schemas/simulator-activity";
 import { useState, type CSSProperties } from "react";
 import { Flame, BatteryFull, BusFront, ChevronLeft, ChevronRight, DollarSign, Ellipsis, Film, Nfc, ShoppingBag, ShoppingCart, Signal, Search, Utensils, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
 import "@fontsource-variable/inter";
-import {EmberCash,CashRows,type CashEntry} from "./ember-cash";
+import {EmberCash,CashRows} from "./ember-cash";
 import s from "./commerce-wallet.module.css";
 
 type Props = { template: DashboardTemplate; config: DashboardConfig; editMode: boolean; onEditField?: (target: EditTarget) => void };
@@ -32,8 +34,7 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
   const [week, setWeek] = useState(1);
   const [amount, setAmount] = useState("");
   const [preview, setPreview] = useState(false);
-  const [entries,setEntries]=useState<CashEntry[]>([]);
-  const [brunch,setBrunch]=useState(true);
+  const [{ entries, brunch }, saveActivity] = useSimulatorActivity("ecommerce", emberActivitySchema, { entries: [], brunch: true });
   const [filter,setFilter]=useState("");
   const available=Math.max(0, Math.round(((config.emberCash??226.78)-entries.reduce((sum,e)=>sum+(e.request?0:e.amount),0))*100)/100);
   const home = page === "Wallet";
@@ -93,7 +94,10 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
     </header>
     <main key={page} inert={menu || !!purchase} data-home={home}>
       {home && <button className={s.front} aria-label="Cardholder" {...tap("profileName","Card Balance")}><Card name={config.profileName}/></button>}
-      {home&&<EmberCash balance={available} edit={editMode?()=>onEditField?.("emberCash"):undefined} brunch={brunch} dismiss={()=>setBrunch(false)} money={money} entries={entries} record={entry=>setEntries(old=>[entry,...old])}/>}
+      {home&&<EmberCash balance={available} edit={editMode?()=>onEditField?.("emberCash"):undefined} brunch={brunch} dismiss={()=>saveActivity(previous => ({ ...previous, brunch: false }))} money={money} entries={entries}
+        record={(entry, paidBrunch) => saveActivity(previous => ({
+          entries: [entry, ...previous.entries], brunch: previous.brunch && !paidBrunch,
+        }))}/>}
       {page==="Card Balance" && <section className={s.panel}>
         <h2><button {...tap("dashboardTitle","Card Balance")}>{config.dashboardTitle}</button></h2>
         <button className={s.balance} {...tap("primaryValue","Card Balance")}>{money(balance)}</button>

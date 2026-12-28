@@ -1,5 +1,7 @@
 "use client";
 
+import { useSimulatorActivity } from "./simulator-activity";
+import { bankPaymentsSchema } from "@/schemas/simulator-activity";
 import { useSimulatorAlerts } from "./simulator-alerts";
 import {useEffect,useState,type ReactNode,type CSSProperties} from "react";
 import {BatteryLow,BriefcaseBusiness,ChartNoAxesCombined,Check,ChevronDown,ChevronLeft,ChevronRight,CircleDollarSign,CircleEllipsis,CircleUserRound,CreditCard,Ellipsis,Info,Landmark,MessagesSquare,NotebookPen,PiggyBank,Plus,Receipt,ScanFace,Signal,Wallet,WalletCards,X} from "lucide-react";
@@ -11,7 +13,7 @@ import s from "./asterfold.module.css";
 type Page="Dashboard"|"PayTransfer"|"Plan"|"Benefits"|"Menu"|"Investments";
 type Props={
   config:DashboardConfig;editMode:boolean;skipIntro:boolean;onEditField?:(key:EditTarget)=>void;
-  render:(page:Page,config:DashboardConfig,action:(title:string)=>void,other:string,back:()=>void)=>ReactNode;
+  render:(page:Page,config:DashboardConfig,action:(title:string)=>void,other:string,back:()=>void,adjust:(value:number)=>boolean)=>ReactNode;
 };
 const exchangeNavigation=[
   ["Dashboard","Cuentas",Wallet],["PayTransfer","Paga y transfiere",CircleDollarSign],
@@ -45,7 +47,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
   const [memo,setMemo]=useState("");
   const [date,setDate]=useState(new Date());
   const alerts = useSimulatorAlerts();
-  const [payments,record]=useState<Payment[]>([]);
+  const [payments, record] = useSimulatorActivity("crypto-exchange.payments", bankPaymentsSchema, []);
   const [receipt,setReceipt]=useState<Payment|null>(null);
   useEffect(()=>{
     if(!intro||skipIntro)return;
@@ -53,11 +55,12 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
     return ()=>clearTimeout(timer);
   },[intro,skipIntro]);
   const balances=payments.reduce((values,p)=>{
-    values[p.source]+=p.sale?p.amount:-p.amount;
+    values[p.source]+=p.sale||p.deposit?p.amount:-p.amount;
     if(p.destination!==undefined)values[p.destination]+=p.amount;
     return values;
   },[config.primaryValue,config.secondaryValue]).map(n=>Math.round(n*100)/100);
   const money=(n:number)=>n.toLocaleString("en-US",{style:"currency",currency:config.currency});
+  const currentConfig={...config,primaryValue:balances[0],secondaryValue:balances[1]};
   const index=selected??0;
   const amount=Number(input);
   const valid=amount>0&&amount<=balances[source]&&/^\d+(\.\d{1,2})?$/.test(input);
@@ -74,10 +77,22 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
   }
   function sale(){show("");select(null);setTab("Dashboard");setScreen("sale")}
   function complete(item:Payment) {
-    record(old=>[item,...old]);
+    if (!record(previous => [item, ...previous])) return;
     setReceipt(item);
     setScreen("success");
     alerts?.notify(item.sale ? "Sale complete" : item.destination === undefined ? "Payment complete" : "Transfer complete", money(item.amount));
+  }
+  function adjust(value: number) {
+    const deposit = value > 0;
+    const item: Payment = {
+      deposit, source: 0, amount: Math.abs(value), memo: "",
+      payee: deposit ? "Depósito" : "Retiro",
+      date: new Date().toLocaleDateString(),
+      reference: "ASTER-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
+    };
+    const saved = record(previous => [item, ...previous]);
+    if (saved) alerts?.notify(deposit ? "Cash added" : "Withdrawal complete", money(item.amount));
+    return saved;
   }
   function pay(){
     if(!valid)return;
@@ -138,7 +153,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
             {input&&!valid&&<p role="alert">{amount>balances[source]?"Saldo insuficiente":"Ingresa un monto válido"}</p>}
             <label>Memo<input maxLength={80} value={memo} placeholder="Opcional" onChange={e=>setMemo(e.target.value)}/></label>
             <button disabled={!valid}>Review</button>
-          </form>:other?render(tab,config,action,other,back):account?<div className={s.detail}>
+          </form>:other?render(tab,currentConfig,action,other,back,adjust):account?<div className={s.detail}>
             <h1>{names[index]}</h1>
             <section><strong>{names[index]}</strong>{balance(index)}
               <div><button onClick={()=>action("Pay a bill")}>Pagar</button><button onClick={()=>action("Transfer between accounts")}>Transferir</button><button aria-label="Más" onClick={()=>show("Opciones")}><Ellipsis size={18}/></button></div>
@@ -151,7 +166,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
             <article><h2>Transacciones recientes</h2>
               <button className={s.row} onClick={()=>show("Recibos digitales")}><Receipt size={18}/>Recibos digitales<ChevronRight size={16}/></button>
               {history.map(p=><button key={p.reference} className={s.transaction} onClick={()=>{setReceipt(p);setScreen("success")}}>
-                {p.sale?"Venta con tarjeta":p.source===index?p.payee:"Transferencia recibida"}<small>{p.date} · Simulación</small><b data-credit={!!p.sale||p.source!==index}>{money(!p.sale&&p.source===index?-p.amount:p.amount)}</b>
+                {p.sale?"Venta con tarjeta":p.source===index?p.payee:"Transferencia recibida"}<small>{p.date} · Datos ficticios</small><b data-credit={!!p.sale||!!p.deposit||p.source!==index}>{money(!p.sale&&!p.deposit&&p.source===index?-p.amount:p.amount)}</b>
               </button>)}
               {samples[index].slice(0,all?undefined:3).map(([title,n])=><button key={title} className={s.transaction} onClick={()=>show(title)}>
                 {title}<small>Pendientes</small>--<b>{money(-n)}</b></button>)}
@@ -175,7 +190,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
           </div>:tab==="Investments"?<div className={s.form}><h1>Investments</h1>
             <p>Mercados de muestras</p>{config.chartData.map((v,i)=><div key={i} className={s.info}>{v.label}<b>{money(v.value)}</b></div>)}
             {row("Beneficios y recompensas",()=>go("Benefits"))}
-          </div>:render(tab,{...config,primaryValue:balances[0],secondaryValue:balances[1]},action,"",back)}
+          </div>:render(tab,currentConfig,action,"",back,adjust)}
         </div>
         {tabs&&<nav className={s.nav} aria-label="Secciones">{exchangeNavigation.map(([id,label,Icon])=><button key={id} aria-pressed={tab===id} onClick={()=>go(id)}><Icon size={21}/>{label}</button>)}</nav>}
       </div>

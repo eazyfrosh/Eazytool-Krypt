@@ -1,11 +1,13 @@
 "use client";
 
+import { useSimulatorActivity } from "./simulator-activity";
+import { walletActivitySchema } from "@/schemas/simulator-activity";
 import { useSimulatorAlerts } from "./simulator-alerts";
 import { useMemo, useState } from "react";
 import { TideHome, TideWallet, TideFlow, tideActions } from "./tidemint";
 import { ExchangeHome } from "./asterfold";
-import { VicoWallet, type Story } from "./vico-wallet";
-import { PaymentsHome, PaymentsCards, PaymentsCrypto, paymentFeed, type VicoOrder } from "./vico-circle";
+import { VicoWallet } from "./vico-wallet";
+import { PaymentsHome, PaymentsCards, PaymentsCrypto, paymentFeed } from "./vico-circle";
 import { Waves } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BadgeDollarSign, Banknote, BatteryMedium, Bell, Bitcoin, Building2, Check, CheckCircle2, ChevronRight, CircleDollarSign, Clock3, Copy, CreditCard, EyeOff, FileText, HelpCircle, House, Smile, Landmark, LockKeyhole, LogOut, MoreHorizontal, Moon, Pencil, PiggyBank, Plus, QrCode, Search, Send, Settings, ShieldCheck, Signal, SlidersHorizontal, Smartphone, TrendingUp, Trophy, UserRound, WalletCards, Wifi, Zap } from "lucide-react";
@@ -105,13 +107,13 @@ function PaymentsNavigation({ active, initials, onSelect }: {
 export function DashboardRenderer({ template, config, editMode = false, onEditField, saveChanges, scenario }: RendererProps) {
   const [tideSources,setTideSources]=useState([0,1]);
   const [detail,showDetail]=useState(false);
-  const [purchases,setPurchases]=useState<Story[]>([]);
-  const [orders,setOrders]=useState<VicoOrder[]>([]);
+  const [{ purchases, orders, entries }, saveActivity] = useSimulatorActivity(template.id, walletActivitySchema, {
+    purchases: [], orders: [], entries: [],
+  });
   const [account,setAccount] = useState<AccountState>({});
   const [options,setOptions] = useState<Record<string,boolean>>({});
   const [exerciseEntries,setExerciseEntries]=useState<SprigEntry[]>([]);
   const alerts = useSimulatorAlerts();
-  const [entries,setEntries] = useState<{name:string;value:number;note?:string}[]>([]);
   const adjustment=entries.reduce((sum,entry)=>sum+entry.value,0);
   const toggle=(key:string)=>setOptions(prev=>({...prev,[key]:!prev[key]}));
   const playOptions={options,toggle};
@@ -151,13 +153,12 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   function adjust(value:number) {
     if(isWallet) return record({name:value>0?"Add money":"Withdraw",value,status:"Completed",timestamp:Date.now(),currency:config.currency});
     const amount = formatDashboardValue(Math.abs(value), config.currency);
-    alerts?.notify(value > 0 ? "Cash added" : "Withdrawal complete", amount);
-    if(isPayments){
-      setPurchases(old=>[{name:value>0?"Cedar deposit":"Bank transfer",amount:value,time:"Now",note:"Vico balance"},...old]);
-      return true;
-    }
-    setEntries(old=>[{name:actionPage ?? "",value},...old]);
-    return true;
+    const saved = saveActivity(previous => isPayments
+      ? { ...previous, purchases: [{ name: value > 0 ? "Cedar deposit" : "Bank transfer", amount: value,
+          time: new Date().toLocaleDateString(), note: "Vico balance" }, ...previous.purchases] }
+      : { ...previous, entries: [{ name: actionPage ?? "", value }, ...previous.entries] });
+    if (saved) alerts?.notify(value > 0 ? "Cash added" : "Withdrawal complete", amount);
+    return saved;
   }
   const profile = isWallet && actionPage==="Profile" ? <SprigProfile name={config.profileName} reward={new Intl.NumberFormat("en-US",{style:"currency",currency:config.currency,minimumFractionDigits:0}).format(config.secondaryValue)}
     account={account} update={setAccount} photo={config.sprigPhoto} cashtag={config.sprigTag} saveProfile={saveChanges} onClose={()=>setActionPage(null)}
@@ -168,8 +169,8 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   }
   if (profile) return profile;
   if (isExchange) return <ExchangeHome config={config} editMode={editMode} skipIntro={editMode||!!scenario} onEditField={onEditField}
-    render={(page,current,action,other,back)=>{
-      if(other) return <ActionScreen {...playOptions} adjust={adjust} title={other} template={template} config={current} isLight onBack={back}/>;
+    render={(page,current,action,other,back,adjustBalance)=>{
+      if(other) return <ActionScreen {...playOptions} adjust={adjustBalance} title={other} template={template} config={current} isLight onBack={back}/>;
       if(page==="PayTransfer") return <ExchangeTransfer onAction={action}/>;
       if(page==="Plan") return <ExchangePlan config={current} onAction={action}/>;
       if(page==="Benefits") return <ExchangeBenefits {...playOptions} onAction={action}/>;
@@ -178,8 +179,9 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
 
   if(isPayments && active==="Dashboard" && !actionPage) {
     return <VicoWallet config={config} history={purchases} record={item=>{
-      setPurchases(old=>[item,...old]);
-      if (!item.pending) alerts?.notify("Payment complete", formatDashboardValue(Math.abs(item.amount), config.currency));
+      const saved = saveActivity(previous => ({ ...previous, purchases: [item, ...previous.purchases] }));
+      if (saved && !item.pending) alerts?.notify("Payment complete", formatDashboardValue(Math.abs(item.amount), config.currency));
+      return saved;
     }}
       navigate={setActive} action={setActionPage} edit={editMode?()=>onEditField?.("primaryValue"):undefined}
       feed={<PaymentsHome initials={paymentInitials(config.profileName,template.defaultConfig.profileName)} {...playOptions} onAction={setActionPage} />} />;
@@ -197,8 +199,11 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
         <TideFlow config={config} title={actionPage} onAction={setActionPage} linked={tideSources}
           link={index=>setTideSources(old=>old.includes(index)?old:[...old,index])}
           post={(value,name,note)=>{
-            setEntries(old=>[{value,name,note:"Practice "+note},...old]);
-            alerts?.notify(name, formatDashboardValue(Math.abs(value), config.currency));
+            const saved = saveActivity(previous => ({ ...previous, entries: [
+              { value, name, note: "Practice " + note + " · " + new Date().toLocaleDateString() }, ...previous.entries,
+            ] }));
+            if (saved) alerts?.notify(name, formatDashboardValue(Math.abs(value), config.currency));
+            return saved;
           }}
           close={()=>setActionPage(null)} rows={tideRows} activity={tideActivity}/> :
         isBanking && selectedRow ? <div className="p-5"><ScreenHeader isLight title="Transaction details" onBack={()=>setActionPage(null)}/>
@@ -217,10 +222,11 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
 
         {active === "Cards" && <PaymentsCards {...playOptions} balance={vicoBalance} edit={editMode?()=>onEditField?.("primaryValue"):undefined} onAction={setActionPage} />}
         {active === "Crypto" && <PaymentsCrypto {...playOptions} config={config} orders={orders} trade={order=>{
-          setOrders(old=>[order,...old]);
-          alerts?.notify(order.amount > 0 ? "Purchase complete" : "Sale complete", order.ticker);
+          const saved = saveActivity(previous => ({ ...previous, orders: [order, ...previous.orders] }));
+          if (saved) alerts?.notify(order.amount > 0 ? "Purchase complete" : "Sale complete", order.ticker);
+          return saved;
         }} detail={detail} show={showDetail} />}
-        {active === "Me" && <PaymentsProfile template={template} config={config} balance={vicoBalance} editMode={editMode} onEditField={onEditField} onAction={setActionPage} />}
+        {active === "Me" && <PaymentsProfile template={template} config={config} balance={vicoBalance} history={purchases} editMode={editMode} onEditField={onEditField} onAction={setActionPage} />}
       </> : <>
         {active === "Dashboard" && <AnalyticsHome template={template} config={config} editMode={editMode} onEditField={onEditField} onAction={setActionPage} onProfile={() => setActive("Profile")} />}
         {active === "Activity" && <ActivityScreen template={template} config={config} isLight={isLight} onBack={() => setActive("Dashboard")} onAction={setActionPage} />}

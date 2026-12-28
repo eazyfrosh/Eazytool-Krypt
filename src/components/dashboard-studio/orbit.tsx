@@ -11,7 +11,7 @@ type Props={
   items:DashboardItem[]; money:(value:number,decimals?:number)=>string;
   history:string[]; blocked:boolean; children:ReactNode; fundedSummary?:ReactNode; cashCents:number;
   open:(sheet:{title:string;body:ReactNode;action?:string;confirm?:()=>void}|null)=>void;
-  transact:(amount:number,entry:string)=>void;
+  transact:(amount:number,entry:string)=>boolean;
 };
 export function Portrait(){
   return <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" className={s.avatar}>
@@ -67,7 +67,7 @@ const preferences:Record<string,string[]>={
   "Active Networks":["Solana","Ethereum","Bitcoin"]
 };
 const info:Record<string,string>={
-  "Help & Support":"Use + to add practice funds, send to a practice contact or try a token swap. Open Account 1 to see your portfolio. Changes last for this session.",
+  "Help & Support":"Use + to add practice funds, send to a practice contact or try a token swap. Open Account 1 to see your portfolio. Activity is saved on this device in the installed app.",
   "About Orbitveil":"Orbitveil is an interactive EazyTool app. Prices, news and accounts are fictional.",
   "Refer and Earn":"Invite friends to explore the simulator with practice code ORBIT-PRACTICE.",
   "Invite your friends":"Your practice invitation code is ORBIT-PRACTICE.",
@@ -157,7 +157,7 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
       : "Added " + amountLabel + " via " + bank;
     const title = sending ? "Transfer complete" : withdrawing ? "Withdrawal complete" : "Cash added";
     open({title:"Review",body:action + " " + amountLabel + destination,action:"Confirm transaction",confirm:()=>{
-      transact(debiting?-amountValue:amountValue,entry);
+      if (!transact(debiting ? -amountValue : amountValue, entry)) return;
       if(debiting)reset();
       else jump("Home");
       alerts?.notify(title, entry);

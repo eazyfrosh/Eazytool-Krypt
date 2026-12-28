@@ -53,7 +53,7 @@ export function TideWallet({config,onAction,linked,activity}:Props&{linked:numbe
   </div>;
 }
 export function TideFlow({config,onAction,title,linked,link,post,close,rows,activity}:Props&{
-  title:string;linked:number[];link:(index:number)=>void;post:(amount:number,label:string,note:string)=>void;
+  title:string;linked:number[];link:(index:number)=>void;post:(amount:number,label:string,note:string)=>boolean;
   close:()=>void;rows:ReactNode;activity:()=>void;
 }){
   const transfer=title==="Transfer money";
@@ -80,7 +80,7 @@ export function TideFlow({config,onAction,title,linked,link,post,close,rows,acti
   };
   function confirm(){
     if(!valid)return;
-    post(transfer?-(amount+fee):amount,title,sourceName);
+    if (!post(transfer ? -(amount + fee) : amount, title, sourceName)) return;
     setLast(sourceName);setStep("done");
   }
   return <div className={s.flow}>
