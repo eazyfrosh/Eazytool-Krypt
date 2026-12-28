@@ -4,11 +4,11 @@ import { useSimulatorActivity } from "./simulator-activity";
 import { walletActivitySchema } from "@/schemas/simulator-activity";
 import { useSimulatorAlerts } from "./simulator-alerts";
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import { TideHome, TideWallet, TideFlow, tideActions } from "./tidemint";
 import { ExchangeHome } from "./asterfold";
 import { VicoWallet } from "./vico-wallet";
 import { PaymentsHome, PaymentsCards, PaymentsCrypto, paymentFeed } from "./vico-circle";
-import { Waves } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BadgeDollarSign, Banknote, BatteryMedium, Bell, Bitcoin, Building2, Check, CheckCircle2, ChevronRight, CircleDollarSign, Clock3, Copy, CreditCard, EyeOff, FileText, HelpCircle, House, Smile, Landmark, LockKeyhole, LogOut, MoreHorizontal, Moon, Pencil, PiggyBank, Plus, QrCode, Search, Send, Settings, ShieldCheck, Signal, SlidersHorizontal, Smartphone, TrendingUp, Trophy, UserRound, WalletCards, Wifi, Zap } from "lucide-react";
 import { motion } from "framer-motion";
@@ -435,7 +435,7 @@ export function DashboardThumbnail({ template }: { template: DashboardTemplate }
   if (template.id === "stock-portfolio") return <StockThumbnail template={template} />;
   if (template.id === "crypto-wallet") return <div className="h-full bg-black p-4 text-white"><div className="flex items-center justify-between"><span className="grid size-8 place-items-center rounded-full bg-[#1c1c1f]"><WalletCards className="size-3.5" /></span><div className="flex gap-2"><span className="grid size-8 place-items-center rounded-full bg-[#1c1c1f]"><Search className="size-3.5" /></span><span className="grid size-8 place-items-center rounded-full bg-[var(--sim-color)]"><UserRound className="size-3.5" /></span></div></div><p className="mt-5 text-[10px] font-semibold">Cash balance</p><p className="mt-1 text-[32px] font-bold leading-none tracking-tight">{formatDashboardValue(config.primaryValue, config.currency)}</p><div className="mt-5 grid grid-cols-2 gap-2"><span className="rounded-full bg-[#1c1c1f] py-2 text-center text-[8px] font-semibold">Add money</span><span className="rounded-full bg-[#1c1c1f] py-2 text-center text-[8px] font-semibold">Withdraw</span></div><div className="mt-3 flex items-center gap-2 rounded-xl bg-[#171719] p-3"><span className="h-6 w-4 rounded border border-[#00e676]" /><span className="text-[8px] font-semibold">Orbit Green</span><span className="ml-auto text-[7px]">Earn status</span></div><p className="mt-4 text-[13px] font-bold">More for you</p><div className="mt-2 rounded-xl bg-[#171719] p-3"><p className="text-[7px]">Orbit Mobile</p><p className="mt-1 max-w-36 text-[15px] font-bold leading-tight">Unlimited data for $40/month</p><div className="mt-3 grid h-14 place-items-center rounded-lg bg-[#202023]"><Smartphone className="size-8 text-[#7566a6]" /></div></div></div>;
   if(template.id==="digital-banking")return <div className="h-full bg-[#F5F8FC] p-3 text-[#001C64]">
-    <div className="flex items-center gap-2 rounded-xl bg-[#001C64] p-2 font-bold text-[#FFD140]"><Waves size={16}/> PayPal</div>
+    <div className="flex items-center gap-2 rounded-xl bg-[#001C64] p-2 font-bold text-[#FFD140]"><Image src="/assets/brands/paypal.png" alt="" width={18} height={18} className="rounded-sm object-contain" /> PayPal</div>
     <div className="my-2 rounded-xl bg-[#003087] p-3 text-white"><small>Available balance</small><p className="text-xl font-semibold">{formatDashboardValue(config.primaryValue,config.currency)}</p></div>
     <b>Send again</b><div className="my-2 flex gap-3">{["EC","JL","SG"].map(n=><span key={n} className="rounded-full bg-[#E5F0FF] p-2">{n}</span>)}</div>
     <p className="rounded-lg bg-white p-2">Link a card or bank</p><b>Recent activity</b></div>;
