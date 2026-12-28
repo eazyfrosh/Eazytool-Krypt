@@ -1,5 +1,6 @@
 "use client";
 
+import { useSimulatorAlerts } from "./simulator-alerts";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowDown, BadgeCheck, Banknote, BatteryMedium, ChevronDown, ChevronRight, Moon, Plus, Search, Signal, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardItem, DashboardTemplate, EditableField, EditTarget, TokenTarget } from "@/templates/dashboard-studio/types";
@@ -46,6 +47,7 @@ function Coin({ asset }: { asset: DashboardItem }) {
 }
 
 export function StockPortfolio({ template, config, editMode, onEditField }: Props) {
+  const alerts = useSimulatorAlerts();
   const scroller = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState("Home");
   const [sheet, open] = useState<Sheet | null>(null);
@@ -131,7 +133,10 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
         })}
         {!results.length && <p className={s.empty}>No tokens found</p>}
       </>}
-      {tab === "Trade" && <Trade items={items} money={money} cash={config.secondaryValue} open={open} editToken={editToken} record={entry => setHistory([entry, ...history])} />}
+      {tab === "Trade" && <Trade items={items} money={money} cash={config.secondaryValue} open={open} editToken={editToken} record={entry => {
+        setHistory(previous => [entry, ...previous]);
+        alerts?.notify("Swap complete", entry);
+      }} />}
       {tab === "Predict" && <Predict picks={picks} choose={(question, answer) => setPicks({ ...picks, [question]: answer })} open={open}/>}
       {tab === "Explore" && <Explore items={items} money={money} details={details} editToken={editToken}/>}
   </>;

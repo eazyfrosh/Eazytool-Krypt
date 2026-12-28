@@ -1,5 +1,6 @@
 "use client";
 
+import { useSimulatorAlerts } from "./simulator-alerts";
 import {useEffect,useState,type ReactNode,type CSSProperties} from "react";
 import {BatteryLow,BriefcaseBusiness,ChartNoAxesCombined,Check,ChevronDown,ChevronLeft,ChevronRight,CircleDollarSign,CircleEllipsis,CircleUserRound,CreditCard,Ellipsis,Info,Landmark,MessagesSquare,NotebookPen,PiggyBank,Plus,Receipt,ScanFace,Signal,Wallet,WalletCards,X} from "lucide-react";
 import type {DashboardConfig, EditTarget} from "@/templates/dashboard-studio/types";
@@ -43,6 +44,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
   const [input,setInput]=useState("");
   const [memo,setMemo]=useState("");
   const [date,setDate]=useState(new Date());
+  const alerts = useSimulatorAlerts();
   const [payments,record]=useState<Payment[]>([]);
   const [receipt,setReceipt]=useState<Payment|null>(null);
   useEffect(()=>{
@@ -71,7 +73,12 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
     }else setOther(title);
   }
   function sale(){show("");select(null);setTab("Dashboard");setScreen("sale")}
-  function complete(item:Payment){record(old=>[item,...old]);setReceipt(item);setScreen("success")}
+  function complete(item:Payment) {
+    record(old=>[item,...old]);
+    setReceipt(item);
+    setScreen("success");
+    alerts?.notify(item.sale ? "Sale complete" : item.destination === undefined ? "Payment complete" : "Transfer complete", money(item.amount));
+  }
   function pay(){
     if(!valid)return;
     const now=new Date();

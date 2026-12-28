@@ -1,5 +1,6 @@
 "use client";
 
+import { useSimulatorAlerts } from "./simulator-alerts";
 import { useMemo, useState } from "react";
 import { TideHome, TideWallet, TideFlow, tideActions } from "./tidemint";
 import { ExchangeHome } from "./asterfold";
@@ -109,6 +110,7 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   const [account,setAccount] = useState<AccountState>({});
   const [options,setOptions] = useState<Record<string,boolean>>({});
   const [exerciseEntries,setExerciseEntries]=useState<SprigEntry[]>([]);
+  const alerts = useSimulatorAlerts();
   const [entries,setEntries] = useState<{name:string;value:number;note?:string}[]>([]);
   const adjustment=entries.reduce((sum,entry)=>sum+entry.value,0);
   const toggle=(key:string)=>setOptions(prev=>({...prev,[key]:!prev[key]}));
@@ -142,10 +144,14 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
       setExerciseEntries(old=>[entry,...old]);
       return true;
     }
-    return saveChanges?.(recordSprigEntry(config,entry)) ?? false;
+    const saved = saveChanges?.(recordSprigEntry(config,entry)) ?? false;
+    if (saved && entry.status === "Completed") alerts?.notify(entry.name, formatDashboardValue(Math.abs(entry.value), config.currency));
+    return saved;
   }
   function adjust(value:number) {
     if(isWallet) return record({name:value>0?"Add money":"Withdraw",value,status:"Completed",timestamp:Date.now(),currency:config.currency});
+    const amount = formatDashboardValue(Math.abs(value), config.currency);
+    alerts?.notify(value > 0 ? "Cash added" : "Withdrawal complete", amount);
     if(isPayments){
       setPurchases(old=>[{name:value>0?"Cedar deposit":"Bank transfer",amount:value,time:"Now",note:"Vico balance"},...old]);
       return true;
@@ -171,7 +177,10 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
     }}/>;
 
   if(isPayments && active==="Dashboard" && !actionPage) {
-    return <VicoWallet config={config} history={purchases} record={item=>setPurchases(old=>[item,...old])}
+    return <VicoWallet config={config} history={purchases} record={item=>{
+      setPurchases(old=>[item,...old]);
+      if (!item.pending) alerts?.notify("Payment complete", formatDashboardValue(Math.abs(item.amount), config.currency));
+    }}
       navigate={setActive} action={setActionPage} edit={editMode?()=>onEditField?.("primaryValue"):undefined}
       feed={<PaymentsHome initials={paymentInitials(config.profileName,template.defaultConfig.profileName)} {...playOptions} onAction={setActionPage} />} />;
   }
@@ -187,7 +196,10 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
       {isBanking && actionPage && (tideActions.includes(actionPage)||actionPage.startsWith("Source ")) ?
         <TideFlow config={config} title={actionPage} onAction={setActionPage} linked={tideSources}
           link={index=>setTideSources(old=>old.includes(index)?old:[...old,index])}
-          post={(value,name,note)=>setEntries(old=>[{value,name,note:"Simulated "+note},...old])}
+          post={(value,name,note)=>{
+            setEntries(old=>[{value,name,note:"Simulated "+note},...old]);
+            alerts?.notify(name, formatDashboardValue(Math.abs(value), config.currency));
+          }}
           close={()=>setActionPage(null)} rows={tideRows} activity={tideActivity}/> :
         isBanking && selectedRow ? <div className="p-5"><ScreenHeader isLight title="Transaction details" onBack={()=>setActionPage(null)}/>
           <h2 className="my-4 text-2xl font-semibold">{selectedRow.name}</h2><p className="text-3xl">{formatDashboardValue(selectedRow.value,config.currency)}</p>
@@ -204,7 +216,10 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
       </> : isPayments ? <>
 
         {active === "Cards" && <PaymentsCards {...playOptions} balance={vicoBalance} edit={editMode?()=>onEditField?.("primaryValue"):undefined} onAction={setActionPage} />}
-        {active === "Crypto" && <PaymentsCrypto {...playOptions} config={config} orders={orders} trade={o=>setOrders(old=>[o,...old])} detail={detail} show={showDetail} />}
+        {active === "Crypto" && <PaymentsCrypto {...playOptions} config={config} orders={orders} trade={order=>{
+          setOrders(old=>[order,...old]);
+          alerts?.notify(order.amount > 0 ? "Purchase complete" : "Sale complete", order.ticker);
+        }} detail={detail} show={showDetail} />}
         {active === "Me" && <PaymentsProfile template={template} config={config} balance={vicoBalance} editMode={editMode} onEditField={onEditField} onAction={setActionPage} />}
       </> : <>
         {active === "Dashboard" && <AnalyticsHome template={template} config={config} editMode={editMode} onEditField={onEditField} onAction={setActionPage} onProfile={() => setActive("Profile")} />}

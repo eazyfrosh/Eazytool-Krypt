@@ -1,6 +1,7 @@
 "use client";
 import {useState} from "react";
 import {ArrowDownLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, X} from "lucide-react";
+import { useSimulatorAlerts } from "./simulator-alerts";
 import s from "./commerce-wallet.module.css";
 
 export type CashEntry = {person:string; amount:number; request:boolean};
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export function EmberCash({brunch,dismiss,balance,money,edit,entries,record}:Props){
+  const alerts = useSimulatorAlerts();
   const [open,setOpen]=useState(false);
   const [request,setRequest]=useState(false);
   const [person,setPerson]=useState("");
@@ -33,6 +35,7 @@ export function EmberCash({brunch,dismiss,balance,money,edit,entries,record}:Pro
   function confirm(){
     if(!valid)return;
     record({person:person.trim(),amount:value,request});
+    if (!request) alerts?.notify("Payment complete", money(value));
     if(payingBrunch&&!request&&person.trim()==="Liz Dizon"&&value===37.24)dismiss();
     setOpen(false);
     if(request)setNotice("Payment request added");

@@ -1,3 +1,4 @@
+import { useSimulatorAlerts } from "./simulator-alerts";
 import {useState, type ReactNode} from "react";
 import {ArrowLeft, Check, Info} from "lucide-react";
 import type {DashboardConfig} from "@/templates/dashboard-studio/types";
@@ -7,6 +8,7 @@ import s from "./prism-send.module.css";
 
 type Props={asset:ReturnType<typeof portfolioItems>[number];amount:number;icon:ReactNode;config:DashboardConfig;save:SaveChanges;back:()=>void;done:()=>void};
 export function PrismSend({asset,amount,icon,config,save,back,done}:Props){
+  const alerts = useSimulatorAlerts();
   const [recipient,setRecipient]=useState("demo_"+asset.symbol.toLowerCase()+"_39rfG4uDmWB6P8qp");
   const [note,setNote]=useState("");
   const [editing,edit]=useState(false);
@@ -30,7 +32,8 @@ export function PrismSend({asset,amount,icon,config,save,back,done}:Props){
       tokens:{...config.tokens,[asset.symbol]:token},prismTransfers:[entry,...(config.prismTransfers??[])]})){
       setError("Could not save the simulation. Check device storage.");return;
     }
-    finish(true)
+    finish(true);
+    alerts?.notify("Transfer complete", money(total) + " including the network fee");
   }
   if(sent)return <div className={s.done}><Check/><h1>Simulated send complete</h1><p>{money(total)} including the network fee</p><p>No real assets moved.</p><button onClick={done}>Done</button></div>;
   return <div className={s.page}>

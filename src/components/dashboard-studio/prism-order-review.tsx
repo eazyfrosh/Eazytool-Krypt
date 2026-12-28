@@ -1,3 +1,4 @@
+import { useSimulatorAlerts } from "./simulator-alerts";
 import {useState,type ReactNode} from "react";
 import {ArrowLeft,Check} from "lucide-react";
 import type {DashboardConfig} from "@/templates/dashboard-studio/types";
@@ -7,6 +8,7 @@ import s from "./prism-send.module.css";
 
 type Props={mode:OrderMode;asset:Asset;amount:number;icon:ReactNode;config:DashboardConfig;save:SaveChanges;back:()=>void;done:()=>void};
 export function PrismOrderReview({mode,asset,amount,icon,config,save,back,done}:Props){
+  const alerts = useSimulatorAlerts();
   const [sender,setSender]=useState("Practice wallet");
   const [note,setNote]=useState("");
   const [error,setError]=useState("");
@@ -23,6 +25,7 @@ export function PrismOrderReview({mode,asset,amount,icon,config,save,back,done}:
     const patch=orderPatch(config,asset,mode,amount,receive?sender:bank,note);
     if(!patch||!save(patch))return setError("Could not save this order. Check your device storage and try again.");
     setCompleted(units);
+    alerts?.notify(sell ? "Sale complete" : receive ? "Deposit complete" : "Purchase complete", units);
   }
   if(completed)return <div className={s.done}>
     <Check/><h1>{sell?"Sale":receive?"Deposit":"Purchase"} complete</h1>

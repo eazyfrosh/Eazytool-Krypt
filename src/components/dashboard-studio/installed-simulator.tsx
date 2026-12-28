@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { ArrowLeft, Download, Play, Share, SlidersHorizontal, Smartphone } from "lucide-react";
+import { ArrowLeft, Bell, Download, Play, Share, SlidersHorizontal, Smartphone, X } from "lucide-react";
 import type { DashboardConfig, DashboardTemplate } from "@/templates/dashboard-studio/types";
 import { localStudioStorage } from "@/services/dashboard-studio/storage";
 import { DashboardRenderer } from "./dashboard-renderer";
 import { appMark } from "./app-brand";
+import { SimulatorAlerts, showSimulatorAlert } from "./simulator-alerts";
 import s from "./installed-simulator.module.css";
 
 type Prompt = Event & { prompt():Promise<void>; userChoice:Promise<{outcome:"accepted"|"dismissed"}> };
@@ -22,12 +23,23 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
   const [installed,setInstalled]=useState(false);
   const [instructions,setInstructions]=useState(false);
   const [busy,setBusy]=useState(false);
+  const [alertSettings,setAlertSettings]=useState(false);
+  const [alertStatus,setAlertStatus]=useState("");
+  const [testingAlert,setTestingAlert]=useState(false);
+  const [activityNotice,setActivityNotice]=useState("");
   const {Mark,color}=appMark(template.id);
+
+  useEffect(() => {
+    if (!activityNotice) return;
+    const timer = setTimeout(() => setActivityNotice(""), 6000);
+    return () => clearTimeout(timer);
+  }, [activityNotice]);
 
   useEffect(()=>{
     const display=window.matchMedia("(display-mode: standalone)");
     function detect(){
-      setStandalone(display.matches || !!(navigator as Navigator & {standalone?:boolean}).standalone);
+      setStandalone(display.matches || window.matchMedia("(display-mode: fullscreen)").matches ||
+        !!(navigator as Navigator & {standalone?:boolean}).standalone);
     }
     detect();
     display.addEventListener("change",detect);
@@ -66,17 +78,60 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
     }finally{setBusy(false);}
   }
 
+  async function testNotification() {
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+      setAlertStatus("This device does not offer system alerts for this app. Activity still appears in the app.");
+      return;
+    }
+    setTestingAlert(true);
+    try {
+      const permission = Notification.permission === "default"
+        ? await Notification.requestPermission()
+        : Notification.permission;
+      if (permission !== "granted") {
+        setAlertStatus(permission === "denied"
+          ? "Allow notifications for this app in your phone or browser settings, then try again."
+          : "Allow the permission prompt to receive device alerts.");
+        return;
+      }
+      const sent = await showSimulatorAlert(template.id, template.appName, "Test alert", "Activity alerts are enabled");
+      setAlertStatus(sent
+        ? "Test alert sent. Check your phone’s notification center."
+        : "The device could not show the test alert. Reopen the installed app and try again.");
+    } catch {
+      setAlertStatus("Could not enable device alerts. Activity still appears in the app.");
+    } finally {
+      setTestingAlert(false);
+    }
+  }
+
+  function notify(title: string, detail: string) {
+    if (!standalone) return;
+    void showSimulatorAlert(template.id, template.appName, title, detail).then(sent => {
+      if (!sent) setActivityNotice(title + " · " + detail);
+    });
+  }
+
   if(!config) return <div className={s.loading}><Mark color={color} size={64}/></div>;
   if(standalone || playing) return <div className={s.play}>
     <div className={s.banner}>Simulation · Fictional data
       {!standalone && <button onClick={()=>setPlaying(false)}>Back</button>}
+      {standalone && <button aria-label="Activity notifications" onClick={()=>setAlertSettings(value=>!value)}><Bell size={15}/></button>}
     </div>
-    <div className={s.screen}><DashboardRenderer template={template} config={config} saveChanges={patch=>{
+    {alertSettings && standalone && <section className={s.alertPanel} aria-label="Notification settings">
+      <p>Receive device alerts for completed simulated activity.</p>
+      <button disabled={testingAlert} onClick={testNotification}>Enable or test notifications</button>
+      <p role="status">{alertStatus}</p>
+    </section>}
+    {activityNotice && <div className={s.activityNotice}><span role="status">{activityNotice}</span>
+      <button aria-label="Dismiss activity alert" onClick={()=>setActivityNotice("")}><X size={16}/></button></div>}
+    <div className={s.screen}><SimulatorAlerts.Provider value={standalone ? { notify, openSettings: () => setAlertSettings(true) } : null}>
+      <DashboardRenderer template={template} config={config} saveChanges={patch=>{
       const next={...config,...patch};
       if(!localStudioStorage.saveDraft(template.id,next)) return false;
       setConfig(next);
       return true;
-    }}/></div>
+    }}/></SimulatorAlerts.Provider></div>
   </div>;
 
   return <div className={s.shell} style={{"--tone":color} as CSSProperties}>

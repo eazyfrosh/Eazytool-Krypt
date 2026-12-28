@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { ArrowUpRight, BadgeCheck, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, CircleDollarSign, CircleHelp, Clock, Copy, Delete, Gift, Globe, Heart, Info, Layers, LockKeyhole, MessageCircle, Pencil, Plus, QrCode, Rocket, Search, Send, Settings, Shuffle, SlidersHorizontal, User, Wallet, X } from "lucide-react";
 import type { DashboardConfig, DashboardItem } from "@/templates/dashboard-studio/types";
+import { useSimulatorAlerts } from "./simulator-alerts";
 import s from "./orbit.module.css";
 
 type Props={
@@ -58,28 +59,7 @@ const groups=[
 ] as const;
 const shortcuts=[["Send",Send],["Receive",QrCode],["Add Cash",CircleDollarSign],["Withdraw",Wallet],["Trade",Shuffle]] as const;
 
-function canNotify() {
-  return "Notification" in window && "serviceWorker" in navigator &&
-    (window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true) &&
-    window.location.pathname === "/apps/stock-portfolio";
-}
 
-async function notifyActivity(title: string, entry: string) {
-  if (!canNotify() || Notification.permission !== "granted") return;
-  try {
-    const registration = await navigator.serviceWorker.getRegistration("/apps/stock-portfolio");
-    if (registration?.active) {
-      await registration.showNotification("Orbitveil · " + title, {
-        body: entry + " · Simulation",
-        icon: "/apps/stock-portfolio/192.png",
-        data: { openSimulator: true },
-      });
-    }
-  } catch {
-    // The completed transaction remains visible in History if system alerts fail.
-  }
-}
 const preferences:Record<string,string[]>={
   "Preferences":["Hide balances","Compact market rows","Show news"],
   "Security & Privacy":["Use Face ID Authentication","Require authentication","Upgrade Wallet Security","Blocked Accounts","Show Wallet Shortcuts","Share Anonymous Analytics"],
@@ -101,6 +81,7 @@ const info:Record<string,string>={
   "View Disclosures":"All activity and market information here are fictional. No funds move."
 };
 export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,fundedSummary,open,transact}:Props){
+  const alerts = useSimulatorAlerts();
   const [stack,setStack]=useState<string[]>([]);
   const page=stack.at(-1)??"";
   const [query,search]=useState("");
@@ -166,23 +147,6 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
   const debiting=sending || withdrawing;
   const insufficient=debiting && amountValue>config.secondaryValue;
 
-  async function enableNotifications() {
-    if (!canNotify()) {
-      note("Activity notifications", "Open Orbitveil from your home screen to enable device alerts.");
-      return;
-    }
-    try {
-      const permission = await Notification.requestPermission();
-      note("Activity notifications", permission === "granted"
-        ? "Alerts are on for simulated deposits, transfers and withdrawals."
-        : permission === "denied"
-          ? "Allow Orbitveil notifications in your device or browser settings."
-          : "You can enable alerts later in Orbitveil settings.");
-    } catch {
-      note("Activity notifications", "Device alerts are unavailable. You can still see completed activity in History.");
-    }
-  }
-
   function confirm(){
     if (amountValue <= 0 || insufficient) return;
     const amountLabel = money(amountValue);
@@ -196,13 +160,8 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
       transact(debiting?-amountValue:amountValue,entry);
       if(debiting)reset();
       else jump("Home");
-      void notifyActivity(title, entry);
-      const body = entry + " · Added to History.";
-      if (canNotify() && Notification.permission === "default") {
-        open({title:"Simulation complete",body,action:"Enable activity notifications",confirm:enableNotifications});
-      } else {
-        note("Simulation complete",body);
-      }
+      alerts?.notify(title, entry);
+      note("Simulation complete", entry + " · Added to History.");
     }});
   }
   const legacyPage=["Portfolio","Swap","Predictions","Market rankings"].includes(page);
@@ -296,15 +255,9 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
       {legacyPage&&children}
       {page==="Settings"&&<>
         {find("Search")}
-        {matches("Activity notifications")&&<div className={s.group}>{link("Activity notifications",()=>push("Activity notifications"))}</div>}
+        {alerts && matches("Activity notifications") && <div className={s.group}>{link("Activity notifications", alerts.openSettings)}</div>}
         {matches(handle)&&<div className={s.group}><button onClick={()=>push("Manage Profile")}><Portrait/>{handle}<ChevronRight/></button></div>}
         {groups.map(group=><div key={group[0][0]} className={s.group}>{group.filter(([t])=>matches(t)).map(([t,Icon])=><button key={t} onClick={()=>show(t)}><Icon size={17}/>{t}<small>{t==="Manage Accounts"?"1":t==="Active Networks"?"All":""}</small><ChevronRight/></button>)}</div>)}
-      </>}
-      {page==="Activity notifications"&&<>
-        <p>Get device alerts when Orbitveil completes a simulated deposit, transfer or withdrawal.</p>
-        {canNotify() && Notification.permission === "granted"
-          ? <p role="status">Activity notifications are on. Manage access in your device or browser settings.</p>
-          : primary("Enable notifications",enableNotifications)}
       </>}
       {preferences[page]?.map(t=><div className={s.group} key={t}><button role="switch" aria-checked={!!prefs[t]} onClick={()=>update({...prefs,[t]:!prefs[t]})} disabled={page==="Active Networks"&&prefs[t]&&preferences[page].filter(n=>prefs[n]).length===1}>{t}<u/></button></div>)}
       {page==="Manage Accounts"&&link("Account 1",()=>legacy("Home"),prefs["Hide balances"]?"••••":money(config.primaryValue))}
