@@ -19,7 +19,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{templateId:
     return Response.json({
       id:base,scope:base,start_url:base,
       name:template.name+" Simulator",short_name:template.name,
-      description:"An interactive EazyTool simulation with fictional data.",
+      description:"An interactive EazyTool app with fictional data.",
       display:"standalone",theme_color:"#181226",background_color:"#0c0b10",
       icons:[192,512].map(size=>({src:base+"/"+size+".png",sizes:size+"x"+size,type:"image/png",purpose:"any maskable"}))
     },{headers:{"Content-Type":"application/manifest+json"}});

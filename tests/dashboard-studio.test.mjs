@@ -50,8 +50,8 @@ test("registry contains seven unique dashboard templates", async () => {
 
 test("the studio identifies simulated data outside the hideable controls", async () => {
   const source=await readFile(new URL("./preview-studio.tsx",rendererPath),"utf8");
-  assert.match(source,/Simulation · Fictional data/);
-  assert.ok(source.indexOf("Simulation · Fictional data") > source.indexOf("</header>"));
+  assert.match(source,/Fictional data/);
+  assert.ok(source.indexOf("Fictional data") > source.indexOf("</header>"));
 });
 
 test("versioned local persistence validates drafts and saved configurations", async () => {
@@ -143,7 +143,7 @@ test("crypto wallet includes balance, keypad payment and activity screens", asyn
   const pay = await readFile(new URL("./sprig-pay.tsx", rendererPath), "utf8");
   assert.match(renderer, /<CryptoPayScreen/);
   assert.match(pay, /function CryptoPayScreen/);
-  assert.match(pay, /SprigPay simulation · No money moved/);
+  assert.match(pay, /SprigPay practice · No money moved/);
   assert.match(pay, /const saved=onEntry/);
   assert.match(renderer, /function CryptoActivityScreen/);
   assert.match(renderer, /Cash balance/);
@@ -186,7 +186,7 @@ test("stock portfolio opens a dedicated mobile simulation with four interactive 
   assert.match(portfolio, /Search tokens/);
   assert.match(portfolio, /Reverse swap/);
   assert.match(portfolio, /Review Order/);
-  assert.match(portfolio, /Save demo pick/);
+  assert.match(portfolio, /Save practice pick/);
   assert.match(portfolio, /"Trending", "Gainers", "Losers", "New"/);
 });
 

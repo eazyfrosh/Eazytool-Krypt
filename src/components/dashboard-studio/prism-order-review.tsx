@@ -29,7 +29,7 @@ export function PrismOrderReview({mode,asset,amount,icon,config,save,back,done}:
   }
   if(completed)return <div className={s.done}>
     <Check/><h1>{sell?"Sale":receive?"Deposit":"Purchase"} complete</h1>
-    <p>{completed} {sell?"removed from":"added to"} your simulated holdings.</p>
+    <p>{completed} {sell?"removed from":"added to"} your practice holdings.</p>
     <p>Portfolio balance · {money(config.primaryValue)}</p><button onClick={done}>Done</button>
   </div>;
   return <div className={s.page}>
@@ -52,8 +52,8 @@ export function PrismOrderReview({mode,asset,amount,icon,config,save,back,done}:
     </div>
     <footer>
       {(issue||error)&&<p role="alert">{issue||error}</p>}
-      <button className={s.send} disabled={!!issue} onClick={submit}>{receive?"Simulate receipt":"Confirm "+mode.toLowerCase()}</button>
-      <p>Simulation only. No real funds move and no trading fees apply.</p>
+      <button className={s.send} disabled={!!issue} onClick={submit}>{receive?"Confirm receipt":"Confirm "+mode.toLowerCase()}</button>
+      <p>Practice only. No real funds move and no trading fees apply.</p>
     </footer>
   </div>
 }

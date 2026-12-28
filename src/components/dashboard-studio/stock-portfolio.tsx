@@ -71,7 +71,7 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   const profile = () => open({ title: config.profileName, body: <>
     <p>{appName} · Personal portfolio</p>
     <button className={s.line} onClick={() => open({ title: "Activity", body: history.length
-      ? history.map((entry, i) => <p key={i}>{entry}</p>) : "No simulated orders yet." })}>Activity <ChevronRight /></button>
+      ? history.map((entry, i) => <p key={i}>{entry}</p>) : "No practice orders yet." })}>Activity <ChevronRight /></button>
     <button className={s.line} onClick={() => open({ title: "Settings", body: <>
       <p>Display currency · {config.currency}</p><p>Exit full screen and choose Edit to customize your profile, values and colors.</p>
     </> })}>Settings <ChevronRight /></button>
@@ -196,9 +196,9 @@ function Trade({ items, cash, money, open, record, editToken }: { items: Dashboa
   function review() {
     const entry = amount + " " + from.symbol + " → " + output + " " + to.symbol;
     open({ title: "Review Order", body: <><p>{entry}</p><p>Network fee · {money(fee, 3)}</p></>,
-      action: "Simulate swap", confirm: () => {
+      action: "Confirm swap", confirm: () => {
         record(entry);
-        open({ title: "Swap simulated", body: <><p>{entry}</p><p>Added to demo activity. No funds moved.</p></> });
+        open({ title: "Swap complete", body: <><p>{entry}</p><p>Added to practice activity. No funds moved.</p></> });
       } });
   }
   return <>
@@ -250,7 +250,7 @@ function Predict({ picks, choose, open }: { picks: Record<string, string>; choos
       <div>{["Yes " + yes + "¢", "No " + (100 - yes) + "¢"].map(answer =>
         <button key={answer} aria-pressed={picks[question] === answer} onClick={() => open({
           title: "Your prediction", body: <><p>{question}</p><strong>{answer}</strong></>,
-          action: "Save demo pick", confirm: () => { choose(question, answer); open(null); },
+          action: "Save practice pick", confirm: () => { choose(question, answer); open(null); },
         })}>{answer}</button>)}</div>
     </section>)}
   </>;

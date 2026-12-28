@@ -130,7 +130,7 @@ export function SprigProfile({name,reward,account,update,onClose,editName,photo,
         {panel==="Personal" ? <button onClick={edit}>Edit profile</button> : <>
           {panel==="Invite friends" && <p>Practice invitation only. No reward will be issued.</p>}
           <button onClick={async()=>{
-            try {await navigator.clipboard.writeText("SprigPay simulation · "+tag);setMessage("Practice handle copied.")}
+            try {await navigator.clipboard.writeText("SprigPay practice · "+tag);setMessage("Practice handle copied.")}
             catch {setMessage("Select the handle above to copy it.")}
           }}>Copy practice handle</button>
         </>}

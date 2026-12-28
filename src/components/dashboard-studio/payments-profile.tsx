@@ -95,7 +95,7 @@ export function PaymentsProfile({ template, config, balance, editMode, onEditFie
                 <span className={styles.mark} aria-hidden="true">V</span>
                 <span className={styles.copy}>
                   <strong>Pay with Vico in a tap</strong>
-                  <span>Set up your demo debit card</span>
+                  <span>Set up your practice debit card</span>
                 </span>
                 <ChevronRight aria-hidden="true" />
               </button>

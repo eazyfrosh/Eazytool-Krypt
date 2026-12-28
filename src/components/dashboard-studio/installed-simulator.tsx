@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, Bell, Download, Play, Share, SlidersHorizontal, Smartphone, X } from "lucide-react";
 import type { DashboardConfig, DashboardTemplate } from "@/templates/dashboard-studio/types";
 import { localStudioStorage } from "@/services/dashboard-studio/storage";
@@ -27,7 +27,16 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
   const [alertStatus,setAlertStatus]=useState("");
   const [testingAlert,setTestingAlert]=useState(false);
   const [activityNotice,setActivityNotice]=useState("");
+  const [permissionPending,setPermissionPending]=useState(false);
+  const [permissionOfferDismissed,setPermissionOfferDismissed]=useState(false);
+  const permissionDialog=useRef<HTMLDialogElement>(null);
   const {Mark,color}=appMark(template.id);
+  const offerPermission=!!config && standalone && permissionPending && !permissionOfferDismissed;
+
+  useEffect(() => {
+    const dialog = permissionDialog.current;
+    if (offerPermission && dialog && !dialog.open) dialog.showModal();
+  }, [offerPermission]);
 
   useEffect(() => {
     if (!activityNotice) return;
@@ -41,6 +50,8 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
     function detect(){
       setStandalone(display.matches || fullscreen.matches ||
         !!(navigator as Navigator & {standalone?:boolean}).standalone);
+      setPermissionPending("Notification" in window && "serviceWorker" in navigator &&
+        Notification.permission === "default");
     }
     detect();
     display.addEventListener("change",detect);
@@ -93,6 +104,7 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
       const permission = Notification.permission === "default"
         ? await Notification.requestPermission()
         : Notification.permission;
+      setPermissionPending(permission === "default");
       if (permission !== "granted") {
         setAlertStatus(permission === "denied"
           ? "Allow notifications for this app in your phone or browser settings, then try again."
@@ -121,12 +133,12 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
 
   if(!config) return <div className={s.loading}><Mark color={color} size={64}/></div>;
   if(standalone || playing) return <div className={s.play}>
-    <div className={s.banner}>Simulation · Fictional data
+    <div className={s.banner}>Fictional data
       {!standalone && <button onClick={()=>setPlaying(false)}>Back</button>}
       <button aria-label="Activity notifications" onClick={()=>setAlertSettings(value=>!value)}><Bell size={15}/></button>
     </div>
     {alertSettings && <section className={s.alertPanel} aria-label="Notification settings">
-      <p>Receive device alerts for completed simulated activity.</p>
+      <p>Receive device alerts for completed practice activity.</p>
       {ios && !standalone
         ? <p>On iPhone, open this page in Safari, tap Share → Add to Home Screen, and turn on Open as Web App if shown. Open it from that icon to enable alerts on iOS 16.4 or later.</p>
         : <button disabled={testingAlert} onClick={testNotification}>Enable or test notifications</button>}
@@ -141,6 +153,20 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
       setConfig(next);
       return true;
     }}/></SimulatorAlerts.Provider></div>
+    {offerPermission && <dialog ref={permissionDialog} className={s.permissionDialog}
+      aria-labelledby="notification-permission-title" aria-describedby="notification-permission-detail"
+      onCancel={()=>setPermissionOfferDismissed(true)}>
+      <div className={s.permissionHeading}><span><Bell size={22}/></span><h2 id="notification-permission-title">Allow notifications?</h2></div>
+      <p id="notification-permission-detail">Get an alert when {template.appName} completes a practice transaction.</p>
+      <div className={s.permissionActions}>
+        <button onClick={()=>{
+          setPermissionOfferDismissed(true);
+          setAlertSettings(true);
+          void testNotification();
+        }}>Allow notifications</button>
+        <button onClick={()=>setPermissionOfferDismissed(true)}>Not now</button>
+      </div>
+    </dialog>}
   </div>;
 
   return <div className={s.shell} style={{"--tone":color} as CSSProperties}>
@@ -148,7 +174,7 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
     <section>
       <div className={s.mark}><Mark size={58} strokeWidth={1.8}/></div>
       <h1>{template.name}</h1>
-      <strong>EazyTool · Simulation</strong>
+      <strong>EazyTool · Fictional data</strong>
       <p>{installed?"Launch the simulator from its new app icon.":"Add this simulator to your Home Screen to open it directly, without the studio toolbar."}</p>
       {!installed && <>
         {!ios && <button className={s.install} disabled={busy} onClick={install}><Download size={18}/>{busy?"Waiting for confirmation":ready?"Install "+template.name:"Install app"}</button>}

@@ -26,8 +26,8 @@ const products=[
 const names=["TOTAL CHECKING (...5051)","ASTERFOLD SECURE BANKING (...6350)"];
 const payees=["Visa 5816","Jordan","Sam","Morgan","Taylor","Casey"];
 const samples=[
-  [["PAGO A LUNA · DEMO 6017",45],["PAGO A LUNA · DEMO 7958",60],["PAGO A TÍO PACO · DEMO 3341",30],["CAFÉ NORTE · DEMO 2031",4]],
-  [["PAGO A MAR · DEMO 5440",12],["LIBRERÍA · DEMO 4320",8]]
+  [["PAGO A LUNA · PRACTICE 6017",45],["PAGO A LUNA · PRACTICE 7958",60],["PAGO A TÍO PACO · PRACTICE 3341",30],["CAFÉ NORTE · PRACTICE 2031",4]],
+  [["PAGO A MAR · PRACTICE 5440",12],["LIBRERÍA · PRACTICE 4320",8]]
 ] as const;
 type Screen="review"|"sale"|"home"|"account"|"payment"|"success";
 export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Props){
@@ -85,7 +85,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
     const destination=target==="internal"?1-source:undefined;
     const item:Payment={amount,memo,source,destination,payee:destination===undefined?target:names[destination],
       date:date.toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"numeric"}),
-      reference:"DEMO-"+String(now.getTime()).slice(-10)};
+      reference:"PRACTICE-"+String(now.getTime()).slice(-10)};
     complete(item);
   }
   const balance=(i:number)=><button className={s.amount} data-editable={editMode} onClick={()=>editMode?onEditField?.(i?"secondaryValue":"primaryValue"):openAccount(i)}>
@@ -114,17 +114,17 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
           <button onClick={()=>stage(0)}>Ingresar</button>
           <small>Simulación · Sin credenciales reales</small>
         </section>
-        <aside><ScanFace size={40}/>Acceso demo</aside>
+        <aside><ScanFace size={40}/>Acceso de práctica</aside>
       </>}
     </div>:<>
       <div className={s.content} inert={!!sheet}>
         {(home||account||screen==="payment"||tab==="Investments"&&!other&&!success)&&header}
         <div key={screen+tab+other} className={s.scroll}>
-          {success?<Confirmation payment={receipt} amount={money(receipt.amount)} from={receipt.sale?"Demo card 5816":"ASTERFOLD BANK "+(receipt.source?"6350":"5051")} done={()=>{setTab("Dashboard");openAccount(selected??receipt.source)}}/>:
+          {success?<Confirmation payment={receipt} amount={money(receipt.amount)} from={receipt.sale?"Practice card 5816":"ASTERFOLD BANK "+(receipt.source?"6350":"5051")} done={()=>{setTab("Dashboard");openAccount(selected??receipt.source)}}/>:
           screen==="sale"?<NewSale money={money} exit={()=>go("Dashboard")} finish={(value,description)=>complete({
             sale:true,source:0,amount:value,memo:description,payee:"Asterfold Business 5051",
             date:new Date().toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"numeric"}),
-            reference:"DEMO-"+String(Date.now()).slice(-10)
+            reference:"PRACTICE-"+String(Date.now()).slice(-10)
           })}/>:
           screen==="review"?<Review recipient={target==="internal"?names[1-source]:target}
             sender={config.profileName} amount={money(amount)} from={names[source]} memo={memo} date={date}

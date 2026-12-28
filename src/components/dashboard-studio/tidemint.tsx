@@ -94,10 +94,10 @@ export function TideFlow({config,onAction,title,linked,link,post,close,rows,acti
         {["Link a card","Link a bank"].map((label,i)=><div key={label}>{choice(label,()=>{
           setBank(!!i);const available=sources.findIndex((source,j)=>source.bank===!!i&&!linked.includes(j));select(available);setStep("form");
         },i?<Landmark/>:<CreditCard/>)}</div>)}</>:
-      index<0?<><p>All available demo {bank?"banks":"cards"} are linked.</p><button className={s.primary} onClick={close}>Done</button></>:
-      <><label>Demo {bank?"account":"card"}<select value={index} onChange={e=>select(Number(e.target.value))}>{sources.map((v,i)=>v.bank===bank&&!linked.includes(i)&&<option key={i} value={i}>{v.name} •• {v.last}</option>)}</select></label>
+      index<0?<><p>All available practice {bank?"banks":"cards"} are linked.</p><button className={s.primary} onClick={close}>Done</button></>:
+      <><label>Practice {bank?"account":"card"}<select value={index} onChange={e=>select(Number(e.target.value))}>{sources.map((v,i)=>v.bank===bank&&!linked.includes(i)&&<option key={i} value={i}>{v.name} •• {v.last}</option>)}</select></label>
         <dl><div><dt>{bank?"Account":"Card"} number</dt><dd>••••　••••　••••　{source.last}</dd></div>
-        {!bank&&<div><dt>Expiration / security code</dt><dd>12/30　·　•••</dd></div>}<div><dt>Billing address</dt><dd>18 Harbor Lane · Demo City</dd></div></dl>
+        {!bank&&<div><dt>Expiration / security code</dt><dd>12/30　·　•••</dd></div>}<div><dt>Billing address</dt><dd>18 Harbor Lane · Practice City</dd></div></dl>
         <button className={s.primary} onClick={()=>{link(index);setLast(sourceName);setStep("done")}}>Link {bank?"bank":"card"}</button></>}
       </>:
     title==="Tidemint balance"?<><h1>Tidemint balance</h1><output>{currency(config.primaryValue)}</output>
@@ -105,7 +105,7 @@ export function TideFlow({config,onAction,title,linked,link,post,close,rows,acti
       {choice("Add money",()=>onAction("Add money"),<Plus/>)}<h2>Recent activity</h2>{rows}{choice("All activity",activity,<ArrowRight/>)}</>:
     sourceDetail?<><h1>Payment method</h1><Plastic source={sources[Number(title.slice(7))]}/><p>Linked to your practice wallet</p><button className={s.primary} onClick={close}>Done</button></>:
     transfer&&step==="start"?<><h1>Transfer money</h1><label>Destination<select value={index} onChange={e=>select(Number(e.target.value))}>{linked.map(i=><option key={i} value={i}>{sources[i].name} •• {sources[i].last}</option>)}</select></label>
-      <h2>Delivery</h2>{["Standard · 1–3 business days","Instant · usually in minutes"].map((v,i)=><button className={s.method} key={v} aria-pressed={instant===!!i} onClick={()=>setInstant(!!i)}>{v}<small>{i?currency(1)+" demo fee":"No fee"}</small></button>)}
+      <h2>Delivery</h2>{["Standard · 1–3 business days","Instant · usually in minutes"].map((v,i)=><button className={s.method} key={v} aria-pressed={instant===!!i} onClick={()=>setInstant(!!i)}>{v}<small>{i?currency(1)+" practice fee":"No fee"}</small></button>)}
       <button className={s.primary} onClick={()=>setStep("amount")}>Next</button></>:
     step==="review"?<><h1>Review {transfer?"transfer":"top-up"}</h1><output>{currency(amount)}</output><dl>
       <div><dt>{transfer?"To":"From"}</dt><dd>{sourceName}</dd></div><div><dt>Fee</dt><dd>{currency(fee)}</dd></div>

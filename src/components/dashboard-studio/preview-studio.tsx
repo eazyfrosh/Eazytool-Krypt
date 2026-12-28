@@ -91,7 +91,7 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
     const saved: SavedConfiguration = { id: crypto.randomUUID(), name: saveName.trim(), templateId: template.id, templateVersion: template.version, config, createdAt: now, updatedAt: now };
     if(!localStudioStorage.saveNamed(saved)) return toast.error("Unable to save. Check browser storage or remove an older version.");
     setSaveOpen(false);
-    toast.success("Simulation saved", { description: `“${saved.name}” is in My Simulations.` });
+    toast.success("App saved", { description: `“${saved.name}” is in Saved Apps.` });
   }
 
   function chooseField(field: EditTarget) {
@@ -107,18 +107,18 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
     {!expanded && <header className={s.toolbar}>
       <Link href="/collection" aria-label="Simulator Collection" title="Simulator Collection"><ArrowLeft/></Link>
       <div className={s.name}><AppIcon id={template.id}/><div>{template.name}<small>Simulator Studio</small></div></div>
-      <nav aria-label="Simulation modes">
+      <nav aria-label="App modes">
         {modes.map(([name,Icon])=><button key={name} aria-pressed={mode===name} onClick={()=>switchMode(name)}><Icon/>{name}</button>)}
       </nav>
       <div className={s.tools}>
         <button onClick={undo} disabled={!canUndo || !!frame} aria-label="Undo" title="Undo"><Undo2/></button>
         <button onClick={redo} disabled={!canRedo || !!frame} aria-label="Redo" title="Redo"><Redo2/></button>
-        <button onClick={()=>setConfirmReset(true)} aria-label="Reset simulation" title="Reset simulation"><RotateCcw/></button>
-        <button disabled={!!frame} onClick={()=>setSaveOpen(true)} className={s.save} aria-label="Save" title={frame?"Apply the scenario before saving":"Save simulation"}><Save/><span>Save</span></button>
+        <button onClick={()=>setConfirmReset(true)} aria-label="Reset app" title="Reset app"><RotateCcw/></button>
+        <button disabled={!!frame} onClick={()=>setSaveOpen(true)} className={s.save} aria-label="Save" title={frame?"Apply the scenario before saving":"Save app"}><Save/><span>Save</span></button>
       </div>
     </header>}
     <div className={s.status}>
-      <strong>Simulation · Fictional data</strong>
+      <strong>Fictional data</strong>
       {expanded && <button onClick={()=>switchMode("Play")} aria-label="Exit presentation"><Minimize2/> Exit</button>}
       {editing && <button onClick={()=>setSelectedField("all")}>All fields</button>}
     </div>
@@ -134,7 +134,7 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
         onTarget={setTarget} onStep={value=>{setStep(value);setRunning(false);}}
         onRun={()=>{if(step===12)setStep(0);setRunning(!running);}}
         apply={()=>{if(update(frame.config)){switchMode("Play");toast.success("Scenario applied. Undo to restore the previous values.");}
-        else toast.error("These values exceed the simulation limits.");}}/>}
+        else toast.error("These values exceed this app’s limits.");}}/>}
       <AnimatePresence>{editing && <motion.div
         className={`max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 ${!selectedField ? "max-lg:hidden" : ""}`}
         initial={{ x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 30, opacity: 0 }}>
@@ -154,8 +154,8 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
       </motion.div>}</AnimatePresence>
     </div>
 
-    {confirmReset && <Modal title="Reset simulation?" description="Your current edits will be replaced. You can undo this change afterward." onClose={() => setConfirmReset(false)}><button onClick={() => setConfirmReset(false)} className="rounded-xl bg-white/5 py-2.5 text-sm">Cancel</button><button onClick={() => { reset(template.defaultConfig); setSession(n=>n+1);switchMode("Play"); setConfirmReset(false); toast.success("Simulation reset"); }} className="rounded-xl bg-rose-500 py-2.5 text-sm font-medium">Reset simulation</button></Modal>}
-    {saveOpen && <Modal title="Save simulation" description="Create a named local version you can return to later." onClose={() => setSaveOpen(false)}><div className="col-span-2"><label htmlFor="configuration-name" className="mb-2 block text-xs text-white/45">Simulation name</label><input id="configuration-name" autoFocus value={saveName} maxLength={60} onChange={(event) => setSaveName(event.target.value)} onKeyDown={(event) => event.key === "Enter" && saveConfiguration()} className="h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm outline-none focus:border-violet-400" /></div><button onClick={() => setSaveOpen(false)} className="rounded-xl bg-white/5 py-2.5 text-sm">Cancel</button><button onClick={saveConfiguration} disabled={!saveName.trim()} className="rounded-xl bg-violet-500 py-2.5 text-sm font-medium disabled:opacity-40">Save simulation</button></Modal>}
+    {confirmReset && <Modal title="Reset app?" description="Your current edits will be replaced. You can undo this change afterward." onClose={() => setConfirmReset(false)}><button onClick={() => setConfirmReset(false)} className="rounded-xl bg-white/5 py-2.5 text-sm">Cancel</button><button onClick={() => { reset(template.defaultConfig); setSession(n=>n+1);switchMode("Play"); setConfirmReset(false); toast.success("App reset"); }} className="rounded-xl bg-rose-500 py-2.5 text-sm font-medium">Reset app</button></Modal>}
+    {saveOpen && <Modal title="Save app" description="Create a named local version you can return to later." onClose={() => setSaveOpen(false)}><div className="col-span-2"><label htmlFor="configuration-name" className="mb-2 block text-xs text-white/45">Saved app name</label><input id="configuration-name" autoFocus value={saveName} maxLength={60} onChange={(event) => setSaveName(event.target.value)} onKeyDown={(event) => event.key === "Enter" && saveConfiguration()} className="h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm outline-none focus:border-violet-400" /></div><button onClick={() => setSaveOpen(false)} className="rounded-xl bg-white/5 py-2.5 text-sm">Cancel</button><button onClick={saveConfiguration} disabled={!saveName.trim()} className="rounded-xl bg-violet-500 py-2.5 text-sm font-medium disabled:opacity-40">Save app</button></Modal>}
   </div>;
 }
 

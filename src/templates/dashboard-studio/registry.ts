@@ -73,7 +73,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
   },
   {
     id: "digital-banking", name: "Tidemint", appName: "Tidemint", category: "Banking",
-    description: "Explore demo accounts, spending insights, savings goals and expenses.", devices: ["mobile"], version: 1,
+    description: "Explore practice accounts, spending insights, savings goals and expenses.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Overview", "Spend", "Goals", "Cards"], primaryLabel: "Available balance",
     metrics: [{ label: "Spent this month", factor: .22, format: "currency" }, { label: "Saved", factor: .09, format: "currency" }, { label: "Budget used", factor: .0016, format: "percent" }],
     items: [{ name: "Housing", symbol: "HOME", value: 1850, change: 0, color: "#2dd4bf" }, { name: "Dining", symbol: "FOOD", value: 486, change: -4.8, color: "#fb7185" }, { name: "Transport", symbol: "MOVE", value: 310, change: 2.4, color: "#60a5fa" }],
@@ -97,7 +97,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
   },
   {
     id: "stock-portfolio", name: "Orbitveil", appName: "Orbitveil", category: "Trading",
-    description: "Explore a simulated token portfolio, swaps, predictions and market rankings.", devices: ["mobile"], version: 2,
+    description: "Explore a practice token portfolio, swaps, predictions and market rankings.", devices: ["mobile"], version: 2,
     supportedThemes: ["dark"], navigation: ["Home", "Trade", "Predict", "Explore"], primaryLabel: "Portfolio value",
     metrics: [],
     items: [
@@ -114,7 +114,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
   },
   {
     id: "business-revenue", name: "Prismbay", appName: "Prismbay", category: "Business analytics",
-    description: "Explore a demo crypto balance, asset prices, trades and portfolio allocation.", devices: ["mobile"], version: 2,
+    description: "Explore a practice crypto balance, asset prices, trades and portfolio allocation.", devices: ["mobile"], version: 2,
     supportedThemes: ["light"], navigation: ["Home", "Prices", "Buy / sell", "My assets", "More"], primaryLabel: "Your balance",
     metrics: [],
     items: [

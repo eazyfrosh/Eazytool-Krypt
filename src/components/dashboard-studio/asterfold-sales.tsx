@@ -15,7 +15,7 @@ export function Review({recipient,amount,sender,from,memo,date,back,cancel,send,
     <dl>{[["Sending as",sender.toUpperCase()],["Pay from",from],["Send on",date.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})],["Memo",memo||"—"]].map(([label,value])=>
       <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     <footer>
-      <p>Only send money to people and businesses you trust. Check the recipient and amount before you confirm. This is an Asterfold simulation. No money will move.</p>
+      <p>Only send money to people and businesses you trust. Check the recipient and amount before you confirm. This is an Asterfold practice app. No money will move.</p>
       <button disabled={!valid} onClick={send}>{valid?"Send it now":"Insufficient balance"}</button>
     </footer>
   </div>;
@@ -72,21 +72,21 @@ export function NewSale({money,exit,finish}:{money:(value:number)=>string;exit:(
       <div className={s.keys}>{["1","2","3","4","5","6","7","8","9","+","0","Delete"].map(k=><button key={k} aria-label={k==="+"?"Add amount":k} onClick={()=>key(k)}>{k==="Delete"?<Delete size={21}/>:k}</button>)}</div>
     </>:view==="reader"?<section className={s.reader}>
       <h2>{price}</h2>
-      <div className={s.card}>ASTERFOLD <Landmark/> <small>DEMO •••• 5816</small></div>
-      <button onClick={()=>finish(total/100,count+" items")} aria-label="Tap demo card"><Nfc size={60}/><Check size={22}/></button>
-      <p>Tap the reader to simulate a card payment.</p>
+      <div className={s.card}>ASTERFOLD <Landmark/> <small>PRACTICE •••• 5816</small></div>
+      <button onClick={()=>finish(total/100,count+" items")} aria-label="Tap practice card"><Nfc size={60}/><Check size={22}/></button>
+      <p>Tap the reader to try a card payment.</p>
       <small>Practice only · No card data collected</small>
     </section>:<section className={s.list}>
       {view==="items"&&<><h2>Products</h2>{catalog.map(([label,cents])=>
         <button className={s.line} key={label} disabled={count>=50} onClick={()=>add({label,cents})}>{label}<span>{money(cents/100)}</span><Plus size={17}/></button>)}</>}
       <h2>Sale items ({count})</h2>{summary}
       <div className={s.line}><b>Total</b><span>{price}</span></div>
-      {view==="review"&&<p>Demo card •• 5816 → Asterfold •• 5051</p>}
+      {view==="review"&&<p>Practice card •• 5816 → Asterfold •• 5051</p>}
     </section>}
     <footer><button disabled={!total} onClick={()=>{
       toggle(false);
       if(view==="reader")finish(total/100,count+" items");
       else setView(editing?"review":"reader");
-    }}>{editing?"Review sale: "+price:view==="review"?"Continue to card reader":"Simulate payment"}</button></footer>
+    }}>{editing?"Review sale: "+price:view==="review"?"Continue to card reader":"Confirm payment"}</button></footer>
   </div>;
 }

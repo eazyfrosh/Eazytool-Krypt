@@ -132,13 +132,13 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
       {page==="Pay" && <section className={s.panel}>
         <h2>{preview?"Payment preview":"Payment amount"}</h2>
         {preview ? <><div className={s.balance}>{money(Number(amount))}</div><p>Remaining balance · {money(balance-Number(amount))}</p>
-          <p>Simulation only. No payment will be sent.</p></> :
+          <p>Practice only. No payment will be sent.</p></> :
           <><input aria-label="Payment amount" type="number" min="0" max={balance} step=".01" inputMode="decimal" placeholder="0.00" value={amount} onChange={e=>setAmount(e.target.value)}/>
             <button className={s.full} onClick={()=>setAmount(String(balance))}>Full balance · {money(balance)}</button></>}
         <div className={s.actions}><button disabled={!(Number(amount)>0 && Number(amount)<=balance)} onClick={()=>preview?go("Wallet"):setPreview(true)}>{preview?"Done":"Preview payment"}</button></div>
       </section>}
     </main>
-    <footer>SIMULATION ONLY · NO REAL FUNDS</footer>
+    <footer>PRACTICE ONLY · NO REAL FUNDS</footer>
     {(menu || purchase) && <div className={s.overlay} onClick={()=>{setMenu(false);setPurchase(null);}}>
       <section role="dialog" aria-label="Wallet details" className={s.panel} onClick={e=>e.stopPropagation()}>
         <button className={s.close} aria-label="Close" onClick={()=>{setMenu(false);setPurchase(null);}}><X size={18}/></button>

@@ -29,7 +29,7 @@ export function SavedConfigurations() {
     if(!storage.saveNamed({...item,name:item.name.slice(0,55)+" copy",id:crypto.randomUUID(),createdAt:now,updatedAt:now}))
       return toast.error("Could not save this copy. Check browser storage or remove an old version.");
     setItems(storage.listSaved());
-    toast.success("Simulation duplicated");
+    toast.success("Saved app duplicated");
   }
   function remove(item:SavedConfiguration){
     if(!window.confirm("Delete “"+item.name+"” from this browser?")) return;
@@ -37,17 +37,17 @@ export function SavedConfigurations() {
     setItems(storage.listSaved());
   }
   return <Library active="/saved">
-    <LibraryTitle title="My Simulations" query={query} setQuery={setQuery}/>
+    <LibraryTitle title="Saved Apps" query={query} setQuery={setQuery}/>
     <div className={s.saves}>{matches.map(item=>{
       const template=getDashboardTemplate(item.templateId);
       return <article key={item.id} className={s.saved}>
         {template && <AppIcon id={item.templateId}/>}
         <div><h2>{item.name}</h2><p>{template?.name ?? "Unavailable simulator"} · {new Date(item.updatedAt).toLocaleDateString()}</p></div>
-        <button aria-label="Duplicate simulation" title="Duplicate" onClick={()=>duplicate(item)}><Copy/></button>
-        <button aria-label="Delete simulation" title="Delete" onClick={()=>remove(item)}><Trash2/></button>
+        <button aria-label="Duplicate saved app" title="Duplicate" onClick={()=>duplicate(item)}><Copy/></button>
+        <button aria-label="Delete saved app" title="Delete" onClick={()=>remove(item)}><Trash2/></button>
         {template && <button onClick={()=>open(item)}><Play/>Launch Simulator</button>}
       </article>;
     })}</div>
-    {!matches.length && (items.length?<EmptyState title="No matches" clear={()=>setQuery("")}/>:<EmptyState title="No simulations saved on this browser"/>)}
+    {!matches.length && (items.length?<EmptyState title="No matches" clear={()=>setQuery("")}/>:<EmptyState title="No apps saved on this browser"/>)}
   </Library>;
 }

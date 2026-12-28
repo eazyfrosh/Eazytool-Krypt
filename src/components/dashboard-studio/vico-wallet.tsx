@@ -171,9 +171,9 @@ export function VicoWallet({config,feed,history,record,navigate,action,edit}:Pro
         <button className={s.primary} disabled={!person.trim()||Number(amount)<=0||(!request&&Number(amount)>config.primaryValue)}>{!request&&Number(amount)>config.primaryValue?"Insufficient balance":request?"Request":"Pay"}</button>
       </form>}
       {sheet==="Split"&&<><p>Split {money(Math.abs(selected.amount))} equally with a friend.</p>{option("Request half from Bryan",()=>pay("Bryan Kying",String(-selected.amount/2),true),<ChartPie/>)}</>}
-      {sheet==="Share"&&<><p>Share a practice story about your headphones with your circle.</p><button className={s.primary} onClick={()=>{share(!shared);open(null);notify(shared?"Story private":"Shared in this simulation")}}>{shared?"Make private":"Share story"}</button></>}
+      {sheet==="Share"&&<><p>Share a practice story about your headphones with your circle.</p><button className={s.primary} onClick={()=>{share(!shared);open(null);notify(shared?"Story private":"Shared in this practice app")}}>{shared?"Make private":"Share story"}</button></>}
       {sheet==="Comments"&&<form onSubmit={e=>{e.preventDefault();post([...comments,comment.trim()]);setComment("")}}>{comments.map((c,i)=><p key={i}>{c}</p>)}<input placeholder="Add a comment" maxLength={120} value={comment} onChange={e=>setComment(e.target.value)}/><button className={s.primary} disabled={!comment.trim()}>Post</button></form>}
-      {sheet==="Details"&&<><p>{selected.name} · {money(selected.amount)}</p><p>{selected.note}</p><p>{selected.pending?"Pending request":selected.bank?"Cedar Bank •• 1020":"Vico balance"} · Simulation</p>{selected.merchant&&option("Shop again",()=>go("shop"),<ArrowUpRight/>)}</>}
+      {sheet==="Details"&&<><p>{selected.name} · {money(selected.amount)}</p><p>{selected.note}</p><p>{selected.pending?"Pending request":selected.bank?"Cedar Bank •• 1020":"Vico balance"} · Fictional data</p>{selected.merchant&&option("Shop again",()=>go("shop"),<ArrowUpRight/>)}</>}
     </section></div>}
   </div>
 }

@@ -44,7 +44,7 @@ export function PaymentsCards({onAction,options,toggle,balance,edit}:Controls & 
   return <div className={s.app}>
     <h1>Cards</h1>
     <div className={s.debit}><span><b>V</b> Debit</span>
-      <div><button aria-label="Card digits" onClick={()=>toggle("digits")}>{options.digits?"Demo •••• 7153":"••7153"}{options.digits?<EyeOff/>:<Eye/>}</button>
+      <div><button aria-label="Card digits" onClick={()=>toggle("digits")}>{options.digits?"Practice •••• 7153":"••7153"}{options.digits?<EyeOff/>:<Eye/>}</button>
         <button aria-label="Card lock" aria-pressed={!!options.lock} onClick={()=>toggle("lock")}>{options.lock?<LockKeyhole/>:<UnlockKeyhole/>}</button>
         <i/></div>
     </div>
@@ -151,7 +151,7 @@ export function PaymentsCrypto({config,orders,trade,detail,show,options,toggle}:
           <div>You’ll get<b>{buy?(net/price).toFixed(8).replace(/0+$/,"").replace(/\.$/,"")+" "+ticker:money(net)}</b></div>
           <div>{buy?"Pay with":"Deposit to"}<b>Vico balance</b></div>
         </section>
-        <p>Practice order using simulated prices. No real funds or assets will move.</p>
+        <p>Practice order using practice prices. No real funds or assets will move.</p>
         <button className={s.primary} onClick={submit}>{side}</button>
       </div>
     </div>}

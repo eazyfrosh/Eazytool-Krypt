@@ -86,21 +86,21 @@ export function PrismSettings({config,save,start,close}:Props) {
         <label>Per-transfer limit ({config.currency})<input required type="number" min="1" max="100000000" step=".01" value={limit} onChange={e=>setLimit(e.target.value)}/></label>
         <button className={s.primary}>Save limit</button></form></>;break;
     case "Security":content=<section>
-      {toggle("confirm","Extra confirmation","Confirm before completing a simulated send")}
-      {row("Card settings",Lock,"Freeze your demo card")}</section>;break;
+      {toggle("confirm","Extra confirmation","Confirm before completing a practice send")}
+      {row("Card settings",Lock,"Freeze your practice card")}</section>;break;
     case "Notifications":content=<>
       <section>{flags.prices&&<p>Portfolio change · {config.growth}% today</p>}
-        {flags.alerts&&row("Transfer history",History,config.prismTransfers?.[0]?.total ?? "No simulated transfers yet")}
+        {flags.alerts&&row("Transfer history",History,config.prismTransfers?.[0]?.total ?? "No practice transfers yet")}
         {flags.offers&&row("Rewards",Gift,"USDC · 5.1% sample APY")}
       </section>
-      <section>{toggle("alerts","Activity updates","Show simulated transaction updates")}{toggle("prices","Price alerts","Track crypto price changes")}{toggle("offers","Offers","Rewards and card promotions")}</section></>;break;
+      <section>{toggle("alerts","Activity updates","Show practice transaction updates")}{toggle("prices","Price alerts","Track crypto price changes")}{toggle("offers","Offers","Rewards and card promotions")}</section></>;break;
     case "Appearance":content=<section>{["#0052ff","#007869","#7147cf","#c43e57"].map((color,i)=>
       <button className={s.row} key={color} onClick={()=>commit({},{accentColor:color})}><i style={{background:color}}/>{["Ocean","Jade","Violet","Rose"][i]}{color===config.accentColor&&<Check/>}</button>)}</section>;break;
-    case "Card settings":content=<><div className={s.card}>Prismbay Wallet<b>••••  ••••  ••••  4242</b>{flags.lock?"Frozen":"Active"} · Demo card</div><section>
-      {toggle("lock","Freeze card","Pause simulated card use")}{toggle("alerts","Card activity alerts","Show transaction updates")}
+    case "Card settings":content=<><div className={s.card}>Prismbay Wallet<b>••••  ••••  ••••  4242</b>{flags.lock?"Frozen":"Active"} · Practice card</div><section>
+      {toggle("lock","Freeze card","Pause practice card use")}{toggle("alerts","Card activity alerts","Show transaction updates")}
       {row("Rewards",Gift,"Manage rewards")}</section></>;break;
     case "Rewards":content=<section>{toggle("rewards","USDC rewards","Sample rate of 5.1% APY")}{toggle("offers","Offer reminders","Include limited-time promotions")}</section>;break;
-    case "Transfer history":content=<section>{config.prismTransfers?.length?config.prismTransfers.map((t,i)=><details key={i}><summary>{t.mode??"Send"} {t.symbol} · {t.total}</summary>{t.recipient}{t.quantity!==undefined&&<small>{t.quantity.toLocaleString("en-US",{maximumSignificantDigits:10})} {t.symbol}</small>}<small>{new Date(t.time).toLocaleString()} · {t.note||"No note"}</small></details>):<p>No simulated activity yet.</p>}</section>;break;
+    case "Transfer history":content=<section>{config.prismTransfers?.length?config.prismTransfers.map((t,i)=><details key={i}><summary>{t.mode??"Send"} {t.symbol} · {t.total}</summary>{t.recipient}{t.quantity!==undefined&&<small>{t.quantity.toLocaleString("en-US",{maximumSignificantDigits:10})} {t.symbol}</small>}<small>{new Date(t.time).toLocaleString()} · {t.note||"No note"}</small></details>):<p>No practice activity yet.</p>}</section>;break;
   }
   return <div className={s.screen} style={{"--accent":config.accentColor} as React.CSSProperties}>
     <header><button aria-label="Back" onClick={back}><ArrowLeft/></button><h1>{page}</h1></header>

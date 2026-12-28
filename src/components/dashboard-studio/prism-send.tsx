@@ -30,12 +30,12 @@ export function PrismSend({asset,amount,icon,config,save,back,done}:Props){
     const entry={recipient:recipient.trim(),symbol:asset.symbol,note:note.trim(),time:Date.now(),total:money(total)};
     if(!save({primaryValue:Math.round((config.primaryValue-total)*100)/100,
       tokens:{...config.tokens,[asset.symbol]:token},prismTransfers:[entry,...(config.prismTransfers??[])]})){
-      setError("Could not save the simulation. Check device storage.");return;
+      setError("Could not save the transaction. Check device storage.");return;
     }
     finish(true);
     alerts?.notify("Transfer complete", money(total) + " including the network fee");
   }
-  if(sent)return <div className={s.done}><Check/><h1>Simulated send complete</h1><p>{money(total)} including the network fee</p><p>No real assets moved.</p><button onClick={done}>Done</button></div>;
+  if(sent)return <div className={s.done}><Check/><h1>Practice send complete</h1><p>{money(total)} including the network fee</p><p>No real assets moved.</p><button onClick={done}>Done</button></div>;
   return <div className={s.page}>
     <div className={s.body}>
       <button className={s.back} aria-label="Back to amount" onClick={back}><ArrowLeft/></button>
@@ -55,7 +55,7 @@ export function PrismSend({asset,amount,icon,config,save,back,done}:Props){
     </div>
     <footer>
       {(issue||error)&&<p role="alert">{issue||error}</p>}
-      <button className={s.send} disabled={!!issue} onClick={send}>{confirm?"Confirm simulated send":"Send now"}</button>
+      <button className={s.send} disabled={!!issue} onClick={send}>{confirm?"Confirm practice send":"Send now"}</button>
       <p>Avoid scams and fraud. If you’re sending cryptocurrency at someone else’s request, stop immediately. <button aria-expanded={help} onClick={e=>{const btn=e.currentTarget;learn(!help);if(!help)requestAnimationFrame(()=>btn.parentElement?.parentElement?.scrollIntoView({block:"end"}))}}>{help?"Show less":"Learn more"}</button></p>
       {help&&<div className={s.info}>Check the recipient and network before sending. Use fictional addresses here. This simulator never broadcasts transfers.</div>}
     </footer>

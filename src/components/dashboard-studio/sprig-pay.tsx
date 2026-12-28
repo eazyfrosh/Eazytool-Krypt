@@ -73,7 +73,7 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
     setType("Payment to");setSource(false);setDay("Today");setTime("18:10");setError("");
   }
   const close = (fn:()=>void)=><button className={s.close} aria-label="Close" onClick={fn}><X/></button>;
-  const practice=<strong className={s.practice}>SprigPay simulation · No money moved</strong>;
+  const practice=<strong className={s.practice}>SprigPay practice · No money moved</strong>;
 
   function start(isRequest:boolean){
     if(!amount) return setError("Enter an amount to continue.");
@@ -108,7 +108,7 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
         {close(()=>setTool(null))}<h2>{tool}</h2>
         {tool==="Search" || tool==="Scan" ? <>
           {tool==="Search" ? <label>Find people<input autoFocus placeholder="Name or tag" value={filter} onChange={e=>setFilter(e.target.value)}/></label> :
-            <p className={s.hint}>Choose a sample code to simulate a scan.</p>}
+            <p className={s.hint}>Choose a sample code to try a scan.</p>}
           {results.map(c=>
             <button key={c.tag} className={s.contact} onClick={()=>{setSelected(c);setQuery(c.tag);setError("");setTool(null)}}>
               {tool==="Scan"?<QrCode/>:<span className={s.avatar}>{c.name.replace(/^\$/, "")[0]?.toUpperCase()}</span>}<span>{c.name}<small>{c.name===c.tag?"Custom practice recipient":c.tag}</small></span></button>)}
@@ -117,7 +117,7 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
           <div className={s.demoCard}>SprigPay · Practice card<strong>•••• 1247</strong>{locked?"Locked":"Active"}</div>
           <button className={s.blue} onClick={toggleLock}>{locked?"Unlock":"Lock"} practice card</button>
         </> : <>
-          <p className={s.hint}>Simulated market prices</p>
+          <p className={s.hint}>Practice market prices</p>
           {["Bitcoin · $63,180.24","Ethereum · $1,904.08","Solana · $77.86"].map(item=><p key={item} className={s.contact}><TrendingUp/>{item}</p>)}
         </>}
       </section>
@@ -142,7 +142,7 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
       {!matches.length && <p className={s.hint}>Enter a cashtag with 1–32 letters, digits or underscores.</p>}
     </div>
     {step==="review" && <div className={s.shade} onClick={()=>{setError("");setStep("recipient");}}>
-      <section className={s.sheet} role="dialog" aria-label="Payment simulation options" onClick={e=>e.stopPropagation()}>
+      <section className={s.sheet} role="dialog" aria-label="Payment practice options" onClick={e=>e.stopPropagation()}>
         {close(()=>{setError("");setStep("recipient");})}<h2>{request?"Practice request":"Practice payment"}</h2>
         {request ? <p>Request {display} from {selected?.name}. Your balance will stay the same.</p> : <>
         <p>{display} · {selected?.tag}</p>
@@ -156,12 +156,12 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
     </div>}
   </div>;
 
-  const summary=["SPRIGPAY PRACTICE EXERCISE","Simulation only. No money moved.",type+" "+selected?.name,
+  const summary=["SPRIGPAY PRACTICE EXERCISE","Practice only. No money moved.",type+" "+selected?.name,
     "Practice amount: "+value,"Scenario: "+status,"Practice time: "+when,"Note: "+note].join("\n");
   const download=<a download="SprigPay-practice.txt" href={"data:text/plain;charset=utf-8,"+encodeURIComponent(summary)} aria-label="Download practice summary"><Download/>Summary</a>;
   if(step==="confirmation")return <div className={s.confirm}>
     <span className={s.avatar}><Check/></span>
-    <h2>Simulated {received?"receipt from":"payment to"} {selected?.name} · {display}</h2>
+    <h2>Practice {received?"receipt from":"payment to"} {selected?.name} · {display}</h2>
     {practice}
     <div className={s.controls}>{download}</div>
     <button className={s.green} onClick={reset}>Done</button>
@@ -171,9 +171,9 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
     <span className={s.avatar}>{selected?.name.replace(/^\$/, "")[0]?.toUpperCase()}</span>
     <h2>{selected?.name}</h2><p>{type} {selected?.tag}</p>
     <div className={s.amount}>{practice}<b>{value}</b><p>{note}</p><p>{when}</p></div>
-    <strong className={s.status} data-status={status}>Simulated · {request?"Request pending":status}</strong>
+    <strong className={s.status} data-status={status}>Practice · {request?"Request pending":status}</strong>
     {step==="details"?<dl>
-      <dt>Practice amount</dt><dd>{value}</dd><dt>Source</dt><dd>Demo cash</dd>
+      <dt>Practice amount</dt><dd>{value}</dd><dt>Source</dt><dd>Practice cash</dd>
       <dt>To</dt><dd>{received||request?config.profileName:selected?.name}</dd><dt>From</dt><dd>{received||request?selected?.name:config.profileName}</dd>
     </dl>:<div className={s.controls}>
       <button aria-label="Receipt details" onClick={()=>setStep("details")}><FileText/></button>

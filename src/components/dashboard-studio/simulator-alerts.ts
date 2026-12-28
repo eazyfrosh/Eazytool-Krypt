@@ -53,7 +53,7 @@ export async function showSimulatorAlert(appId: string, appName: string, title: 
   try {
     const launchUrl = new URL("/apps/" + appId, window.location.origin);
     await registration.showNotification(appName + " · " + title, {
-      body: detail + " · Simulation",
+      body: detail + " · Fictional data",
       icon: launchUrl.href + "/192.png",
       data: { openSimulator: true },
     });
