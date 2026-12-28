@@ -1,7 +1,7 @@
 export const contacts = [
   {name:"Mark Malone",tag:"$MarkJoan"},
-  {name:"Alex Reed",tag:"$AlexDemo"},
-  {name:"Maya Lane",tag:"$MayaDemo"},
+  {name:"Alex Reed",tag:"$Alexsample"},
+  {name:"Maya Lane",tag:"$Mayasample"},
 ];
 export function findRecipients(text:string) {
   const query=text.trim().toLowerCase();

@@ -29,8 +29,8 @@
 .tabs span {display:flex;align-items:center}
 .tabs span svg:first-child {width:clamp(16px,4.5cqw,22px);border:3px solid;border-radius:6px;transform:rotate(-8deg);height:clamp(19px,5.4cqw,26px)}
 .tabs span svg:last-child {width:clamp(18px,5cqw,24px);border:3px solid;border-left-color:transparent;border-radius:50%;margin-left:-3px}
-.demoCard {margin:12px 0;padding:24px;border-radius:18px;color:white;background:linear-gradient(125deg,#172522,#17604e)}
-.demoCard strong {display:block;font-size:26px;margin:30px 0 8px}
+.practiceCard {margin:12px 0;padding:24px;border-radius:18px;color:white;background:linear-gradient(125deg,#172522,#17604e)}
+.practiceCard strong {display:block;font-size:26px;margin:30px 0 8px}
 @container (max-height:690px) {
   .keypad {grid-template-rows:1fr max(176px,29%) 8px 44px 52px}
   .tabs {padding-top:4px}

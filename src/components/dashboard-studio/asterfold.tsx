@@ -109,7 +109,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
     {showIntro?<div className={s.intro} data-login={intro===2}>
       <button aria-label="Entrar a Asterfold" onClick={()=>stage(0)}>ASTERFOLD <Landmark/></button>
       {intro===2&&<>
-        <section><small>Usuario de demostración</small><p>{config.profileName}</p><small>Acceso simulado</small><p>•••••••• <ScanFace/></p>
+        <section><small>Usuario de práctica</small><p>{config.profileName}</p><small>Acceso de muestra</small><p>•••••••• <ScanFace/></p>
           <div>Recuérdame <Check size={15}/> <span>Usar identificador</span></div>
           <button onClick={()=>stage(0)}>Ingresar</button>
           <small>Simulación · Sin credenciales reales</small>
@@ -173,7 +173,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
               <button onClick={()=>show("Productos")}>Explorar todos los productos</button>
             </section>
           </div>:tab==="Investments"?<div className={s.form}><h1>Investments</h1>
-            <p>Mercados simulados</p>{config.chartData.map((v,i)=><div key={i} className={s.info}>{v.label}<b>{money(v.value)}</b></div>)}
+            <p>Mercados de muestras</p>{config.chartData.map((v,i)=><div key={i} className={s.info}>{v.label}<b>{money(v.value)}</b></div>)}
             {row("Beneficios y recompensas",()=>go("Benefits"))}
           </div>:render(tab,{...config,primaryValue:balances[0],secondaryValue:balances[1]},action,"",back)}
         </div>

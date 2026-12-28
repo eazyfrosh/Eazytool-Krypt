@@ -48,7 +48,7 @@ test("registry contains seven unique dashboard templates", async () => {
   assert.deepEqual((await import("../src/templates/dashboard-studio/registry.ts")).dashboardTemplates.map(t=>t.name),["SprigPay","Tidemint","Vico Circle","Asterfold","Orbitveil","Prismbay","Embercard"]);
 });
 
-test("the studio identifies simulated data outside the hideable controls", async () => {
+test("the studio identifies fictional data outside the hideable controls", async () => {
   const source=await readFile(new URL("./preview-studio.tsx",rendererPath),"utf8");
   assert.match(source,/Fictional data/);
   assert.ok(source.indexOf("Fictional data") > source.indexOf("</header>"));
@@ -176,7 +176,7 @@ test("payment profiles have editable initials, distinct controls and a working s
   assert.doesNotMatch(styles + await readFile(globalsPath, "utf8"), /content:\s*"(?:MI|Personal)"/);
 });
 
-test("stock portfolio opens a dedicated mobile simulation with four interactive views", async () => {
+test("stock portfolio opens a dedicated mobile experience with four interactive views", async () => {
   const portfolio = await readFile(new URL("./stock-portfolio.tsx", rendererPath), "utf8");
   const registry = await readFile(registryPath, "utf8");
   const renderer = await readFile(rendererPath, "utf8");
@@ -258,7 +258,7 @@ test("SprigPay accepts custom tags and recognizes existing contacts", async () =
   }
   assert.equal(findRecipients("$markjoan").exact.name, "Mark Malone");
   assert.equal(findRecipients("Mark").suggestions[0].name, "Mark Malone");
-  for (const tag of ["", "$", "$$demo", "two words", "a".repeat(33)]) {
+  for (const tag of ["", "$", "$$sample", "two words", "a".repeat(33)]) {
     assert.equal(findRecipients(tag).exact, null);
   }
 });

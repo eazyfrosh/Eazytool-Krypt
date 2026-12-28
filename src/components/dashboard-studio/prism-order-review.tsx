@@ -40,7 +40,7 @@ export function PrismOrderReview({mode,asset,amount,icon,config,save,back,done}:
       <p>{units}</p>
       <dl>
         {receive?<><div><dt>Network</dt><dd>{asset.name}</dd></div>
-          <div><dt>Receive at</dt><dd>demo_{asset.symbol.toLowerCase()}_prismbay</dd></div></>:
+          <div><dt>Receive at</dt><dd>sample_{asset.symbol.toLowerCase()}_prismbay</dd></div></>:
           <div><dt>{sell?"Deposit to":"Pay with"}</dt><dd>{bank}</dd></div>}
         <div><dt>{asset.name} price</dt><dd>{asset.value.toLocaleString("en-US",{style:"currency",currency:config.currency,maximumFractionDigits:12})}</dd></div>
         <div><dt>Current holding</dt><dd>{money(quote.held)}</dd></div>

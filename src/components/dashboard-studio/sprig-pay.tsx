@@ -114,7 +114,7 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
               {tool==="Scan"?<QrCode/>:<span className={s.avatar}>{c.name.replace(/^\$/, "")[0]?.toUpperCase()}</span>}<span>{c.name}<small>{c.name===c.tag?"Custom practice recipient":c.tag}</small></span></button>)}
           {!results.length && <p className={s.hint}>Enter a name or a cashtag with 1–32 letters, digits or underscores.</p>}
         </> : tool==="Card" ? <>
-          <div className={s.demoCard}>SprigPay · Practice card<strong>•••• 1247</strong>{locked?"Locked":"Active"}</div>
+          <div className={s.practiceCard}>SprigPay · Practice card<strong>•••• 1247</strong>{locked?"Locked":"Active"}</div>
           <button className={s.blue} onClick={toggleLock}>{locked?"Unlock":"Lock"} practice card</button>
         </> : <>
           <p className={s.hint}>Practice market prices</p>

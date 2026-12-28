@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     default: "EazyTool",
     template: "%s · EazyTool",
   },
-  description: "Interactive application simulators for learning, entertainment and UI demonstrations.",
+  description: "Interactive application simulators for learning, entertainment and UI walkthroughs.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

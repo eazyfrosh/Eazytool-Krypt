@@ -9,7 +9,7 @@ import s from "./prism-send.module.css";
 type Props={asset:ReturnType<typeof portfolioItems>[number];amount:number;icon:ReactNode;config:DashboardConfig;save:SaveChanges;back:()=>void;done:()=>void};
 export function PrismSend({asset,amount,icon,config,save,back,done}:Props){
   const alerts = useSimulatorAlerts();
-  const [recipient,setRecipient]=useState("demo_"+asset.symbol.toLowerCase()+"_39rfG4uDmWB6P8qp");
+  const [recipient,setRecipient]=useState("sample_"+asset.symbol.toLowerCase()+"_39rfG4uDmWB6P8qp");
   const [note,setNote]=useState("");
   const [editing,edit]=useState(false);
   const [feeInfo,explain]=useState(false);
