@@ -9,17 +9,17 @@ import s from "./prism-send.module.css";
 type Props={mode:OrderMode;asset:Asset;amount:number;icon:ReactNode;config:DashboardConfig;save:SaveChanges;back:()=>void;done:()=>void};
 export function PrismOrderReview({mode,asset,amount,icon,config,save,back,done}:Props){
   const alerts = useSimulatorAlerts();
-  const [sender,setSender]=useState("Practice wallet");
+  const [sender,setSender]=useState("wallet");
   const [note,setNote]=useState("");
   const [error,setError]=useState("");
   const [completed,setCompleted]=useState("");
   const receive=mode==="Receive";
   const sell=mode==="Sell";
-  const bank=config.prismPreferences?.flags?.bank?"Cedar checking •• 1024":"Practice bank";
+  const bank=config.prismPreferences?.flags?.bank?"Cedar checking •• 1024":" bank";
   const quote=quoteOrder(config,asset,mode,amount);
   const money=(n:number)=>n.toLocaleString("en-US",{style:"currency",currency:config.currency});
   const units=quote.quantity.toLocaleString("en-US",{maximumSignificantDigits:10})+" "+asset.symbol;
-  const issue=quote.issue||(receive&&!sender.trim()?"Enter a practice sender.":"");
+  const issue=quote.issue||(receive&&!sender.trim()?"Enter a  sender.":"");
   function submit(){
     if(issue||completed)return;
     const patch=orderPatch(config,asset,mode,amount,receive?sender:bank,note);
@@ -29,7 +29,7 @@ export function PrismOrderReview({mode,asset,amount,icon,config,save,back,done}:
   }
   if(completed)return <div className={s.done}>
     <Check/><h1>{sell?"Sale":receive?"Deposit":"Purchase"} complete</h1>
-    <p>{completed} {sell?"removed from":"added to"} your practice holdings.</p>
+    <p>{completed} {sell?"removed from":"added to"} your  holdings.</p>
     <p>Portfolio balance · {money(config.primaryValue)}</p><button onClick={done}>Done</button>
   </div>;
   return <div className={s.page}>
@@ -40,7 +40,7 @@ export function PrismOrderReview({mode,asset,amount,icon,config,save,back,done}:
       <p>{units}</p>
       <dl>
         {receive?<><div><dt>Network</dt><dd>{asset.name}</dd></div>
-          <div><dt>Receive at</dt><dd>sample_{asset.symbol.toLowerCase()}_prismbay</dd></div></>:
+          <div><dt>Receive at</dt><dd>wallet_{asset.symbol.toLowerCase()}_address</dd></div></>:
           <div><dt>{sell?"Deposit to":"Pay with"}</dt><dd>{bank}</dd></div>}
         <div><dt>{asset.name} price</dt><dd>{asset.value.toLocaleString("en-US",{style:"currency",currency:config.currency,maximumFractionDigits:12})}</dd></div>
         <div><dt>Current holding</dt><dd>{money(quote.held)}</dd></div>
@@ -53,7 +53,7 @@ export function PrismOrderReview({mode,asset,amount,icon,config,save,back,done}:
     <footer>
       {(issue||error)&&<p role="alert">{issue||error}</p>}
       <button className={s.send} disabled={!!issue} onClick={submit}>{receive?"Confirm receipt":"Confirm "+mode.toLowerCase()}</button>
-      <p>Practice only. No real funds move and no trading fees apply.</p>
+      <p>Account activity only. No funds move and no trading fees apply.</p>
     </footer>
   </div>
 }

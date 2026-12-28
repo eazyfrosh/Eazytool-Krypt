@@ -23,13 +23,13 @@ const products=[
   ["Tarjetas de crédito",CreditCard,"Consulta tu tarjeta y tus recompensas."],
   ["Cuenta de cheques",WalletCards,"Administra pagos y depósitos desde tu cuenta."],
   ["Cuentas de ahorro y CD",PiggyBank,"Planifica tus ahorros y revisa tus metas."],
-  ["Negocio",BriefcaseBusiness,"Explora las herramientas para negocios de Asterfold."]
+  ["Negocio",BriefcaseBusiness,"Explora las herramientas para negocios de Chase Bank."]
 ] as const;
-const names=["TOTAL CHECKING (...5051)","ASTERFOLD SECURE BANKING (...6350)"];
+const names=["TOTAL CHECKING (...5051)","CHASE BANK SECURE BANKING (...6350)"];
 const payees=["Visa 5816","Jordan","Sam","Morgan","Taylor","Casey"];
 const samples=[
-  [["PAGO A LUNA · PRACTICE 6017",45],["PAGO A LUNA · PRACTICE 7958",60],["PAGO A TÍO PACO · PRACTICE 3341",30],["CAFÉ NORTE · PRACTICE 2031",4]],
-  [["PAGO A MAR · PRACTICE 5440",12],["LIBRERÍA · PRACTICE 4320",8]]
+  [["PAGO A LUNA ·  6017",45],["PAGO A LUNA ·  7958",60],["PAGO A TÍO PACO ·  3341",30],["CAFÉ NORTE ·  2031",4]],
+  [["PAGO A MAR ·  5440",12],["LIBRERÍA ·  4320",8]]
 ] as const;
 type Screen="review"|"sale"|"home"|"account"|"payment"|"success";
 export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Props){
@@ -100,7 +100,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
     const destination=target==="internal"?1-source:undefined;
     const item:Payment={amount,memo,source,destination,payee:destination===undefined?target:names[destination],
       date:date.toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"numeric"}),
-      reference:"PRACTICE-"+String(now.getTime()).slice(-10)};
+      reference:"-"+String(now.getTime()).slice(-10)};
     complete(item);
   }
   const balance=(i:number)=><button className={s.amount} data-editable={editMode} onClick={()=>editMode?onEditField?.(i?"secondaryValue":"primaryValue"):openAccount(i)}>
@@ -122,7 +122,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
   return <div className={s.app} lang="es" style={{"--blue":config.accentColor,"--paper":config.backgroundColor} as CSSProperties}>
     {!success&&screen!=="review"&&<div style={screen==="sale"?{background:"#0059a5",color:"white"}:undefined} className={s.status} data-intro={showIntro}><b>6:12</b><Signal size={18} strokeWidth={3}/> LTE <BatteryLow size={23}/></div>}
     {showIntro?<div className={s.intro} data-login={intro===2}>
-      <button aria-label="Entrar a Asterfold" onClick={()=>stage(0)}>ASTERFOLD <Landmark/></button>
+      <button aria-label="Entrar a Chase Bank" onClick={()=>stage(0)}>CHASE BANK <Landmark/></button>
       {intro===2&&<>
         <section><small>Usuario de práctica</small><p>{config.profileName}</p><small>Acceso de muestra</small><p>•••••••• <ScanFace/></p>
           <div>Recuérdame <Check size={15}/> <span>Usar identificador</span></div>
@@ -135,11 +135,11 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
       <div className={s.content} inert={!!sheet}>
         {(home||account||screen==="payment"||tab==="Investments"&&!other&&!success)&&header}
         <div key={screen+tab+other} className={s.scroll}>
-          {success?<Confirmation payment={receipt} amount={money(receipt.amount)} from={receipt.sale?"Practice card 5816":"ASTERFOLD BANK "+(receipt.source?"6350":"5051")} done={()=>{setTab("Dashboard");openAccount(selected??receipt.source)}}/>:
+          {success?<Confirmation payment={receipt} amount={money(receipt.amount)} from={receipt.sale?" card 5816":"CHASE BANK BANK "+(receipt.source?"6350":"5051")} done={()=>{setTab("Dashboard");openAccount(selected??receipt.source)}}/>:
           screen==="sale"?<NewSale money={money} exit={()=>go("Dashboard")} finish={(value,description)=>complete({
-            sale:true,source:0,amount:value,memo:description,payee:"Asterfold Business 5051",
+            sale:true,source:0,amount:value,memo:description,payee:"Chase Bank Business 5051",
             date:new Date().toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"numeric"}),
-            reference:"PRACTICE-"+String(Date.now()).slice(-10)
+            reference:"-"+String(Date.now()).slice(-10)
           })}/>:
           screen==="review"?<Review recipient={target==="internal"?names[1-source]:target}
             sender={config.profileName} amount={money(amount)} from={names[source]} memo={memo} date={date}
@@ -199,7 +199,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
         {sheet==="Opciones"?<>{row("New Sale",sale)}{row("Pagar",()=>action("Pay a bill"))}{row("Transferir",()=>action("Transfer between accounts"))}{row("Beneficios",()=>go("Benefits"))}{row("Perfil",()=>go("Menu"))}</>:
         sheet==="Productos"?products.map(([label])=><div key={label}>{row(label,()=>label==="Negocio"?sale():show(label))}</div>):
         sheet==="Recibos digitales"?(history.length?history.map(p=><div key={p.reference}>{row(p.reference,()=>{show("");setReceipt(p);setScreen("success")})}</div>):<p>No hay recibos de simulación todavía.</p>):
-        sheet==="Mensajes"?<p>Bienvenido a Asterfold. Tus cuentas de práctica están listas.</p>:
+        sheet==="Mensajes"?<p>Bienvenido a Chase Bank. Tus cuentas de práctica están listas.</p>:
         sheet.startsWith("Saldo")?<p>{sheet==="Saldo disponible"?"Dinero que puedes usar en la simulación.":"Saldo de las operaciones registradas."}</p>:
         products.some(([t])=>t===sheet)?<><p>{products.find(([t])=>t===sheet)?.[2]}</p>{row("Explorar",()=>go(sheet==="Tarjetas de crédito"?"Benefits":"Plan"))}</>:<p>Pendiente · Operación de ejemplo</p>}
       </section></div>}

@@ -18,7 +18,7 @@ test("business revenue has its own holdings, prices and portfolio totals", async
   assert.equal(assets.filter(asset => asset.held).length, 5);
   assert.equal(assets.find(asset => asset.symbol === "USDT").units, 0);
   const total = assets.reduce((sum, asset) => sum + asset.units * asset.value, 0);
-  // The sample headline is editable independently of the five holdings.
+  // The account headline is editable independently of the five holdings.
   assert.equal(total.toFixed(2), "15960.92");
   assert.equal(config.primaryValue, 15960.69);
   const btc = template.items[0];
@@ -45,13 +45,13 @@ test("registry contains seven unique dashboard templates", async () => {
   const ids = [...source.matchAll(/\bid: "([a-z-]+)", name:/g)].map((match) => match[1]);
   assert.equal(ids.length, 7);
   assert.equal(new Set(ids).size, 7);
-  assert.deepEqual((await import("../src/templates/dashboard-studio/registry.ts")).dashboardTemplates.map(t=>t.name),["SprigPay","Tidemint","Vico Circle","Asterfold","Orbitveil","Prismbay","Embercard"]);
+  assert.deepEqual((await import("../src/templates/dashboard-studio/registry.ts")).dashboardTemplates.map(t=>t.name),["CashApp","PayPal","Venmo","Chase Bank","Phantom Wallet","CoinBase","Apple Pay"]);
 });
 
-test("the studio identifies fictional data outside the hideable controls", async () => {
+test("the studio identifies account data outside the hideable controls", async () => {
   const source=await readFile(new URL("./preview-studio.tsx",rendererPath),"utf8");
-  assert.match(source,/Fictional data/);
-  assert.ok(source.indexOf("Fictional data") > source.indexOf("</header>"));
+  assert.match(source,/Account data/);
+  assert.ok(source.indexOf("Account data") > source.indexOf("</header>"));
 });
 
 test("versioned local persistence validates drafts and saved configurations", async () => {
@@ -128,7 +128,7 @@ test("app actions navigate to contextual full screens", async () => {
 test("digital banking uses a reference-inspired balance and activity experience", async () => {
   const renderer = await readFile(rendererPath, "utf8");
   assert.match(renderer, /function BankingHome/);
-  assert.match(renderer, /Tidemint balance/);
+  assert.match(renderer, /PayPal balance/);
   assert.match(renderer, /function BankingWallet/);
   assert.match(renderer, /function BankingActivity/);
   assert.match(renderer, /function BankingMore/);
@@ -143,7 +143,7 @@ test("crypto wallet includes balance, keypad payment and activity screens", asyn
   const pay = await readFile(new URL("./sprig-pay.tsx", rendererPath), "utf8");
   assert.match(renderer, /<CryptoPayScreen/);
   assert.match(pay, /function CryptoPayScreen/);
-  assert.match(pay, /SprigPay practice · No money moved/);
+  assert.match(pay, /CashApp · No funds moved/);
   assert.match(pay, /const saved=onEntry/);
   assert.match(renderer, /function CryptoActivityScreen/);
   assert.match(renderer, /Cash balance/);
@@ -186,7 +186,7 @@ test("stock portfolio opens a dedicated mobile experience with four interactive 
   assert.match(portfolio, /Search tokens/);
   assert.match(portfolio, /Reverse swap/);
   assert.match(portfolio, /Review Order/);
-  assert.match(portfolio, /Save practice pick/);
+  assert.match(portfolio, /Save pick/);
   assert.match(portfolio, /"Trending", "Gainers", "Losers", "New"/);
 });
 
@@ -251,19 +251,19 @@ test("all mobile navbars share responsive icon and label rules", async () => {
   assert.match(renderer, /label: "Pay\/Request"/);
 });
 
-test("SprigPay accepts custom tags and recognizes existing contacts", async () => {
+test("CashApp accepts custom tags and recognizes existing contacts", async () => {
   const {findRecipients}=await import("../src/components/dashboard-studio/sprig-contacts.ts");
   for (const tag of ["New_123", " $New_123 "]) {
     assert.equal(findRecipients(tag).exact.tag, "$New_123");
   }
   assert.equal(findRecipients("$markjoan").exact.name, "Mark Malone");
   assert.equal(findRecipients("Mark").suggestions[0].name, "Mark Malone");
-  for (const tag of ["", "$", "$$sample", "two words", "a".repeat(33)]) {
+  for (const tag of ["", "$", "$$invalid", "two words", "a".repeat(33)]) {
     assert.equal(findRecipients(tag).exact, null);
   }
 });
 
-test("SprigPay profile data survives draft validation", async () => {
+test("CashApp profile data survives draft validation", async () => {
   const {getDashboardTemplate}=await import("../src/templates/dashboard-studio/registry.ts");
   const base=getDashboardTemplate("crypto-wallet").defaultConfig;
   const profile={...base,profileName:"Sam Example",sprigTag:"$Example_5",sprigPhoto:"data:image/jpeg;base64,/9j/2Q=="};
@@ -272,7 +272,7 @@ test("SprigPay profile data survives draft validation", async () => {
   assert.equal(dashboardConfigSchema.safeParse({...profile,sprigTag:"$"}).success,false);
 });
 
-test("SprigPay persists activity without replaying previous transactions", async () => {
+test("CashApp persists activity without replaying previous transactions", async () => {
   const {getDashboardTemplate}=await import("../src/templates/dashboard-studio/registry.ts");
   const {recordSprigEntry}=await import("../src/components/dashboard-studio/sprig-history.ts");
   let config=dashboardConfigSchema.parse(getDashboardTemplate("crypto-wallet").defaultConfig);
@@ -289,13 +289,13 @@ test("SprigPay persists activity without replaying previous transactions", async
   assert.equal(dashboardConfigSchema.safeParse({...config,...invalid}).success,false);
 });
 
-test("Prismbay saves purchases, receipts and sales without replaying orders", async () => {
+test("CoinBase saves purchases, receipts and sales without replaying orders", async () => {
   const { getDashboardTemplate } = await import("../src/templates/dashboard-studio/registry.ts");
   const { orderPatch } = await import("../src/components/dashboard-studio/prism-order.ts");
   const template=getDashboardTemplate("business-revenue");
   let config=dashboardConfigSchema.parse(template.defaultConfig);
   const coin=()=>portfolioItems(template.items,config).find(a=>a.symbol==="BNB");
-  const order=(mode,amount)=>orderPatch(config,coin(),mode,amount,"Practice wallet","Test");
+  const order=(mode,amount)=>orderPatch(config,coin(),mode,amount,"Wallet","Test");
   assert.equal(coin().held,false);
   assert.equal(order("Sell",1),null);
   assert.equal(order("Buy",0),null);

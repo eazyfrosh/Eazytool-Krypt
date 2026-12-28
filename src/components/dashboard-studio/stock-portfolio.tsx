@@ -74,7 +74,7 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
   const profile = () => open({ title: config.profileName, body: <>
     <p>{appName} · Personal portfolio</p>
     <button className={s.line} onClick={() => open({ title: "Activity", body: history.length
-      ? history.map((entry, i) => <p key={i}>{entry}</p>) : "No practice orders yet." })}>Activity <ChevronRight /></button>
+      ? history.map((entry, i) => <p key={i}>{entry}</p>) : "No orders yet." })}>Activity <ChevronRight /></button>
     <button className={s.line} onClick={() => open({ title: "Settings", body: <>
       <p>Display currency · {config.currency}</p><p>Exit full screen and choose Edit to customize your profile, values and colors.</p>
     </> })}>Settings <ChevronRight /></button>
@@ -83,7 +83,7 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
     <div className={s.line}><Coin asset={item}/>{item.symbol}<strong>{priceLabel(item.value, money)}</strong></div>
     <p>Market change · {item.change}%</p>
   </>, action: "Explore markets", confirm: () => go("Explore") });
-  // Scale the sample change with the editable percentage, independently of the total.
+  // Scale the account change with the editable percentage, independently of the total.
   const change = .0753 * config.growth / template.defaultConfig.growth;
   const balance = money(config.primaryValue);
   const cashBalance = money(cash);
@@ -203,7 +203,7 @@ function Trade({ items, cash, money, open, record, editToken }: { items: Dashboa
     open({ title: "Review Order", body: <><p>{entry}</p><p>Network fee · {money(fee, 3)}</p></>,
       action: "Confirm swap", confirm: () => {
         if (!record(entry)) return;
-        open({ title: "Swap complete", body: <><p>{entry}</p><p>Added to practice activity. No funds moved.</p></> });
+        open({ title: "Swap complete", body: <><p>{entry}</p><p>Added to account activity. No funds moved.</p></> });
       } });
   }
   return <>
@@ -234,7 +234,7 @@ function Trade({ items, cash, money, open, record, editToken }: { items: Dashboa
     {(!quick||valid)&&<dl className={s.quote}>
       <dt>Rate</dt><dd>1 {from.symbol} ≈ {rate} {to.symbol}</dd>
       <dt>Network fee</dt><dd>{money(fee, 3)}</dd>
-      <dt>Provider</dt><dd>Orbitveil</dd>
+      <dt>Provider</dt><dd>Phantom Wallet</dd>
     </dl>}
     {(!quick||valid)&&<button className={s.primary} disabled={!valid} onClick={review}>Review Order</button>}
   </>;
@@ -255,7 +255,7 @@ function Predict({ picks, choose, open }: { picks: Record<string, string>; choos
       <div>{["Yes " + yes + "¢", "No " + (100 - yes) + "¢"].map(answer =>
         <button key={answer} aria-pressed={picks[question] === answer} onClick={() => open({
           title: "Your prediction", body: <><p>{question}</p><strong>{answer}</strong></>,
-          action: "Save practice pick", confirm: () => { choose(question, answer); open(null); },
+          action: "Save pick", confirm: () => { choose(question, answer); open(null); },
         })}>{answer}</button>)}</div>
     </section>)}
   </>;

@@ -1,15 +1,15 @@
 # EazyTool Simulator Studio
 
-EazyTool is a Next.js workspace for interactive walkthroughs using seven fictional mobile applications. Sample transactions and prices run locally. The studio has no connection to payment processors, bank accounts or live market feeds.
+EazyTool is a Next.js workspace for interactive walkthroughs using seven  mobile applications.  transactions and prices run locally. The studio has no connection to payment processors, bank accounts or live market feeds.
 
 ## Using the studio
 
-- **Play** launches the app with direct interaction. Navigation, sample purchases, reactions and settings are session interactions.
+- **Play** launches the app with direct interaction. Navigation,  purchases, reactions and settings are session interactions.
 - **Edit** lets you select outlined values or browse fields for the current app. Saved versions contain configuration data. The browser keeps drafts, favorites and named versions locally.
 - **Present** fills the workspace with the active preview and keeps the experience indicator visible. Use Exit or Escape to return to Play.
 - **Scenario** runs a twelve-step exercise based on the current configuration. Choose Run or use the slider. Apply result commits the displayed configuration as a single undoable edit. Switching modes discards unapplied changes.
 
-The market scenarios use deterministic example curves. The budget and spending exercises model expenses against a monthly limit. Savings exercises show contributions towards an additional savings goal. These are fictional exercises for walkthroughs.
+The market scenarios use deterministic example curves. The budget and spending exercises model expenses against a monthly limit. Savings exercises show contributions towards an additional savings goal. These are  exercises for walkthroughs.
 
 Existing simulator IDs and storage keys stay stable across changes to display names. User-defined saved names are preserved.
 

@@ -90,8 +90,8 @@ export function PrismSettings({config,save,start,close}:Props) {
       {row("Card settings",Lock,"Freeze your practice card")}</section>;break;
     case "Notifications":content=<>
       <section>{flags.prices&&<p>Portfolio change · {config.growth}% today</p>}
-        {row("Transfer history",History,config.prismTransfers?.[0]?.total ?? "No practice transfers yet")}
-        {flags.offers&&row("Rewards",Gift,"USDC · 5.1% sample APY")}
+        {row("Transfer history",History,config.prismTransfers?.[0]?.total ?? "No transfers yet")}
+        {flags.offers&&row("Rewards",Gift,"USDC · 5.1% APY")}
       </section>
       <section>{toggle("alerts","Activity updates","Show practice transaction updates")}{toggle("prices","Price alerts","Track crypto price changes")}{toggle("offers","Offers","Rewards and card promotions")}</section></>;break;
     case "Appearance":content=<section>{["#0052ff","#007869","#7147cf","#c43e57"].map((color,i)=>

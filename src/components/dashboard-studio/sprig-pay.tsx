@@ -55,7 +55,7 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
   function finish(){
     if(!selected || !time || step!=="review")return;
     if(!request && !received && status==="Completed" && amount>config.primaryValue){
-      setError("This exceeds the practice balance of "+balance+".");
+      setError("This exceeds the cash balance of "+balance+".");
       return;
     }
     const date = new Date();
@@ -73,7 +73,7 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
     setType("Payment to");setSource(false);setDay("Today");setTime("18:10");setError("");
   }
   const close = (fn:()=>void)=><button className={s.close} aria-label="Close" onClick={fn}><X/></button>;
-  const practice=<strong className={s.practice}>SprigPay practice · No money moved</strong>;
+  const paymentLabel=<strong className={s.paymentLabel}>CashApp · No funds moved</strong>;
 
   function start(isRequest:boolean){
     if(!amount) return setError("Enter an amount to continue.");
@@ -95,7 +95,7 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
       <p role="status">{error || selected?.tag}</p>
       <div className={s.keys}>{keys.map(key=><button key={key} aria-label={key==="<"?"Delete":key} onClick={()=>press(key)}>{key==="<"?<ChevronLeft strokeWidth={4}/>:key}</button>)}</div>
       <div className={s.actions}><button onClick={()=>start(true)}>Request</button><button onClick={()=>start(false)}>Pay</button></div>
-      <nav className={s.tabs} aria-label="SprigPay tabs">
+      <nav className={s.tabs} aria-label="CashApp tabs">
         <button aria-label="Wallet" onClick={()=>onNavigate("Dashboard")}><svg viewBox="0 0 24 24"><path d="M2 9 11 3q1-.6 2 0l9 6M5 12v8m7-8v8m7-8v8"/></svg></button>
         <button aria-label="Card" onClick={()=>setTool("Card")}><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="4"/><circle cx="9" cy="10" r="1" fill="currentColor"/></svg></button>
         <button aria-label="Payment keypad" aria-current="page" onClick={reset}><svg viewBox="0 0 24 24"><path d="M18 7c-2-3-11-4-11 1 0 4 10 3 10 8 0 4-8 5-12 1M14 3l.3-1M10 22l.4-2"/></svg></button>
@@ -108,16 +108,16 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
         {close(()=>setTool(null))}<h2>{tool}</h2>
         {tool==="Search" || tool==="Scan" ? <>
           {tool==="Search" ? <label>Find people<input autoFocus placeholder="Name or tag" value={filter} onChange={e=>setFilter(e.target.value)}/></label> :
-            <p className={s.hint}>Choose a sample code to try a scan.</p>}
+            <p className={s.hint}>Choose a code to try a scan.</p>}
           {results.map(c=>
             <button key={c.tag} className={s.contact} onClick={()=>{setSelected(c);setQuery(c.tag);setError("");setTool(null)}}>
-              {tool==="Scan"?<QrCode/>:<span className={s.avatar}>{c.name.replace(/^\$/, "")[0]?.toUpperCase()}</span>}<span>{c.name}<small>{c.name===c.tag?"Custom practice recipient":c.tag}</small></span></button>)}
+              {tool==="Scan"?<QrCode/>:<span className={s.avatar}>{c.name.replace(/^\$/, "")[0]?.toUpperCase()}</span>}<span>{c.name}<small>{c.name===c.tag?"Custom recipient":c.tag}</small></span></button>)}
           {!results.length && <p className={s.hint}>Enter a name or a cashtag with 1–32 letters, digits or underscores.</p>}
         </> : tool==="Card" ? <>
-          <div className={s.practiceCard}>SprigPay · Practice card<strong>•••• 1247</strong>{locked?"Locked":"Active"}</div>
-          <button className={s.blue} onClick={toggleLock}>{locked?"Unlock":"Lock"} practice card</button>
+          <div className={s.practiceCard}>CashApp · Card<strong>•••• 1247</strong>{locked?"Locked":"Active"}</div>
+          <button className={s.blue} onClick={toggleLock}>{locked?"Unlock":"Lock"}  card</button>
         </> : <>
-          <p className={s.hint}>Practice market prices</p>
+          <p className={s.hint}>Market prices</p>
           {["Bitcoin · $63,180.24","Ethereum · $1,904.08","Solana · $77.86"].map(item=><p key={item} className={s.contact}><TrendingUp/>{item}</p>)}
         </>}
       </section>
@@ -130,7 +130,7 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
         <button className={s.source} aria-expanded={source} onClick={()=>setSource(!source)}>{display}<small>Cash Balance <ChevronDown size={15}/></small></button>
         <button className={s.green} disabled={!recipient} onClick={()=>{if(recipient){setSelected(recipient);setQuery(recipient.tag);setSource(false);setStep("review");}}}>{request?"Request":"Pay"}</button>
       </header>
-      {source && <button className={s.account} onClick={()=>setSource(false)}>Practice balance · {balance} <Check size={18}/></button>}
+      {source && <button className={s.account} onClick={()=>setSource(false)}>Cash balance · {balance} <Check size={18}/></button>}
       <div className={s.field}><label htmlFor="sprig-to">{request?"From":"To"}</label><input id="sprig-to" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="Name or $cashtag" value={query}
         data-picked={!!selected} onChange={e=>{setSelected(null);setQuery(e.target.value);}}/>
         <button aria-label="Show all contacts" onClick={()=>{setQuery("");setSelected(null);document.getElementById("sprig-to")?.focus();}}><Search size={20}/></button>
@@ -138,12 +138,12 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
       <div className={s.field}><label htmlFor="sprig-note">For</label><input id="sprig-note" placeholder="Add a note" maxLength={60} value={note} onChange={e=>setNote(e.target.value)}/></div>
       {!selected && <h3>Suggested</h3>}
       {matches.map(c=><button key={c.tag} className={s.contact} aria-pressed={selected?.tag===c.tag} onClick={()=>{setSelected(c);setQuery(c.tag);}}>
-        <span className={s.avatar}>{c.name.replace(/^\$/, "")[0]?.toUpperCase()}</span><span>{c.name}<small>{c.name===c.tag?"Custom practice recipient":c.tag}</small></span>{selected?.tag===c.tag && <Check/>}</button>)}
+        <span className={s.avatar}>{c.name.replace(/^\$/, "")[0]?.toUpperCase()}</span><span>{c.name}<small>{c.name===c.tag?"Custom recipient":c.tag}</small></span>{selected?.tag===c.tag && <Check/>}</button>)}
       {!matches.length && <p className={s.hint}>Enter a cashtag with 1–32 letters, digits or underscores.</p>}
     </div>
     {step==="review" && <div className={s.shade} onClick={()=>{setError("");setStep("recipient");}}>
-      <section className={s.sheet} role="dialog" aria-label="Payment practice options" onClick={e=>e.stopPropagation()}>
-        {close(()=>{setError("");setStep("recipient");})}<h2>{request?"Practice request":"Practice payment"}</h2>
+      <section className={s.sheet} role="dialog" aria-label="Payment options" onClick={e=>e.stopPropagation()}>
+        {close(()=>{setError("");setStep("recipient");})}<h2>{request?"Request":"Payment"}</h2>
         {request ? <p>Request {display} from {selected?.name}. Your balance will stay the same.</p> : <>
         <p>{display} · {selected?.tag}</p>
         <label>Type<select value={type} onChange={e=>{setType(e.target.value);setError("");}}><option>Payment to</option><option>Payment from</option></select></label>
@@ -156,13 +156,12 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
     </div>}
   </div>;
 
-  const summary=["SPRIGPAY PRACTICE EXERCISE","Practice only. No money moved.",type+" "+selected?.name,
-    "Practice amount: "+value,"Scenario: "+status,"Practice time: "+when,"Note: "+note].join("\n");
-  const download=<a download="SprigPay-practice.txt" href={"data:text/plain;charset=utf-8,"+encodeURIComponent(summary)} aria-label="Download practice summary"><Download/>Summary</a>;
+  const summary=["CashApp payment","No funds moved.",type+" "+selected?.name,
+    "Amount: "+value,"Status: "+status,"Time: "+when,"Note: "+note].join("\n");
+  const download=<a download="CashApp-.txt" href={"data:text/plain;charset=utf-8,"+encodeURIComponent(summary)} aria-label="Download payment summary"><Download/>Summary</a>;
   if(step==="confirmation")return <div className={s.confirm}>
     <span className={s.avatar}><Check/></span>
-    <h2>Practice {received?"receipt from":"payment to"} {selected?.name} · {display}</h2>
-    {practice}
+    <h2> {received?"receipt from":"payment to"} {selected?.name} · {display}</h2>
     <div className={s.controls}>{download}</div>
     <button className={s.green} onClick={reset}>Done</button>
   </div>;
@@ -170,10 +169,10 @@ export function CryptoPayScreen({config,onNavigate,onEntry,onProfile,locked,togg
     {close(step==="details"?()=>setStep("summary"):reset)}
     <span className={s.avatar}>{selected?.name.replace(/^\$/, "")[0]?.toUpperCase()}</span>
     <h2>{selected?.name}</h2><p>{type} {selected?.tag}</p>
-    <div className={s.amount}>{practice}<b>{value}</b><p>{note}</p><p>{when}</p></div>
-    <strong className={s.status} data-status={status}>Practice · {request?"Request pending":status}</strong>
+    <div className={s.amount}>{paymentLabel}<b>{value}</b><p>{note}</p><p>{when}</p></div>
+    <strong className={s.status} data-status={status}> · {request?"Request pending":status}</strong>
     {step==="details"?<dl>
-      <dt>Practice amount</dt><dd>{value}</dd><dt>Source</dt><dd>Practice cash</dd>
+      <dt> amount</dt><dd>{value}</dd><dt>Source</dt><dd> cash</dd>
       <dt>To</dt><dd>{received||request?config.profileName:selected?.name}</dd><dt>From</dt><dd>{received||request?selected?.name:config.profileName}</dd>
     </dl>:<div className={s.controls}>
       <button aria-label="Receipt details" onClick={()=>setStep("details")}><FileText/></button>

@@ -46,7 +46,7 @@ a {
   display: none;
 }
 
-/* Keep every fictional mobile app navbar on the same responsive rhythm. */
+/* Keep every  mobile app navbar on the same responsive rhythm. */
 nav[aria-label$="navigation"]:not([aria-label="Wallet navigation"], [aria-label="Payments navigation"]) {
   height: 74px;
   align-items: start;

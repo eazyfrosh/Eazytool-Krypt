@@ -118,7 +118,7 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
       </div>
     </header>}
     <div className={s.status}>
-      <strong>Fictional data</strong>
+      <strong>Account data</strong>
       {expanded && <button onClick={()=>switchMode("Play")} aria-label="Exit presentation"><Minimize2/> Exit</button>}
       {editing && <button onClick={()=>setSelectedField("all")}>All fields</button>}
     </div>

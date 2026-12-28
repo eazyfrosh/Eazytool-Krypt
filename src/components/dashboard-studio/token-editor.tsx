@@ -61,7 +61,7 @@ export function TokenEditor({ target, item, config, onSelect, onApply, onClose }
     {!valid ? <p role="alert" className="mt-2 text-xs text-rose-300">{error}</p> :
       <p className="mt-2 text-xs text-white/60">{field === "balance" ? "Adjusts the quantity at the current unit price."
         : field === "units" || field === "price" ? "The holding balance updates automatically."
-        : "Gain / loss and market change are independent practice values."}</p>}
+        : "Gain / loss and market change are independent  values."}</p>}
     <button type="submit" disabled={!valid} className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-violet-400 text-black disabled:opacity-40">
       <Check size={17}/>Apply
     </button>

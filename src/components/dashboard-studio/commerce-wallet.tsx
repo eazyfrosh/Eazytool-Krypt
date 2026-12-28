@@ -3,7 +3,8 @@
 import { useSimulatorActivity } from "./simulator-activity";
 import { emberActivitySchema } from "@/schemas/simulator-activity";
 import { useState, type CSSProperties } from "react";
-import { Flame, BatteryFull, BusFront, ChevronLeft, ChevronRight, DollarSign, Ellipsis, Film, Nfc, ShoppingBag, ShoppingCart, Signal, Search, Utensils, Wifi, X } from "lucide-react";
+import Image from "next/image";
+import { BatteryFull, BusFront, ChevronLeft, ChevronRight, DollarSign, Ellipsis, Film, Nfc, ShoppingBag, ShoppingCart, Signal, Search, Utensils, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
 import "@fontsource-variable/inter";
 import {EmberCash,CashRows} from "./ember-cash";
@@ -21,7 +22,7 @@ const icons = [ShoppingBag, ShoppingCart, Utensils, BusFront, Film];
 
 function Card({ name }: { name: string }) {
   return <span className={s.card}>
-    <strong className={s.wordmark}><Flame size={20}/>Embercard Cash</strong>
+    <strong className={s.wordmark}><Image src="/assets/brands/applepay.svg" alt="" width={20} height={20} />Apple Pay</strong>
     <Nfc size={15} strokeWidth={1.5}/>
     <span>{name}</span><i/>
   </span>;
@@ -136,13 +137,13 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
       {page==="Pay" && <section className={s.panel}>
         <h2>{preview?"Payment preview":"Payment amount"}</h2>
         {preview ? <><div className={s.balance}>{money(Number(amount))}</div><p>Remaining balance · {money(balance-Number(amount))}</p>
-          <p>Practice only. No payment will be sent.</p></> :
+          <p> only. No payment will be sent.</p></> :
           <><input aria-label="Payment amount" type="number" min="0" max={balance} step=".01" inputMode="decimal" placeholder="0.00" value={amount} onChange={e=>setAmount(e.target.value)}/>
             <button className={s.full} onClick={()=>setAmount(String(balance))}>Full balance · {money(balance)}</button></>}
         <div className={s.actions}><button disabled={!(Number(amount)>0 && Number(amount)<=balance)} onClick={()=>preview?go("Wallet"):setPreview(true)}>{preview?"Done":"Preview payment"}</button></div>
       </section>}
     </main>
-    <footer>PRACTICE ONLY · NO REAL FUNDS</footer>
+    <footer>Account activity only · No funds move</footer>
     {(menu || purchase) && <div className={s.overlay} onClick={()=>{setMenu(false);setPurchase(null);}}>
       <section role="dialog" aria-label="Wallet details" className={s.panel} onClick={e=>e.stopPropagation()}>
         <button className={s.close} aria-label="Close" onClick={()=>{setMenu(false);setPurchase(null);}}><X size={18}/></button>

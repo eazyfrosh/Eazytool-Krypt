@@ -59,7 +59,7 @@ export function VicoWallet({config,feed,history,record,navigate,action,edit}:Pro
   }
   function finish(){
     if (!record({name:person.trim(),amount:Number(amount)*(request?1:-1),pending:request,note:note.trim(),time:new Date().toLocaleDateString()})) return;
-    open(null);setSegment(2);setTab(1);notify(request?"Practice request added":"Practice payment added");
+    open(null);setSegment(2);setTab(1);notify(request?"Request added":"Payment added");
   }
   useEffect(()=>{
     if(page!=="launch")return;
@@ -130,10 +130,10 @@ export function VicoWallet({config,feed,history,record,navigate,action,edit}:Pro
         </div>
         <div className={s.shopButtons}>{page==="shop"?<>
           <button onClick={()=>go("checkout")}>Check Out</button>Or
-          <button onClick={()=>go("launch")}>Vico Circle</button></>:<button onClick={()=>{setSegment(2);setTab(1);go("wallet")}}>View transactions</button>}
+          <button onClick={()=>go("launch")}>Venmo</button></>:<button onClick={()=>{setSegment(2);setTab(1);go("wallet")}}>View transactions</button>}
         </div>
       </>}
-      {page==="launch"&&<div className={s.launch}>Vico Circle</div>}
+      {page==="launch"&&<div className={s.launch}>Venmo</div>}
       {page==="checkout"&&<div className={s.sky}>
         <button className={s.close} aria-label="Cancel checkout" onClick={()=>go("shop")}><X/></button>
         <section className={s.checkout}>

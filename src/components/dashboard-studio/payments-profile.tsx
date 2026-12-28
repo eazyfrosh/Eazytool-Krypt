@@ -17,7 +17,7 @@ type ProfileProps = {
 };
 
 export function paymentInitials(name: string, defaultName: string) {
-  // The sample avatar has a custom monogram independent of its handle.
+  // The  avatar has a custom monogram independent of its handle.
   if (name === defaultName) return "HA";
   return name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("").toUpperCase();
 }
@@ -97,7 +97,7 @@ export function PaymentsProfile({ template, config, balance, history = [], editM
                 <span className={styles.mark} aria-hidden="true">V</span>
                 <span className={styles.copy}>
                   <strong>Pay with Vico in a tap</strong>
-                  <span>Set up your practice debit card</span>
+                  <span>Set up your  debit card</span>
                 </span>
                 <ChevronRight aria-hidden="true" />
               </button>

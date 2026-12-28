@@ -34,7 +34,7 @@ export function Confirmation({payment,amount,from,done}:{
     ctx.fillRect(0,0,400,40);
     ctx.fillStyle="white";
     ctx.font="bold 13px sans-serif";
-    ctx.fillText("ASTERFOLD • PRACTICE • NO MONEY MOVED",200,25);
+    ctx.fillText("CHASE BANK •  • NO MONEY MOVED",200,25);
     ctx.fillStyle="#202124";
     ctx.font="bold 19px sans-serif";
     ctx.fillText("Standard Payment Confirmation",200,84);
@@ -61,10 +61,10 @@ export function Confirmation({payment,amount,from,done}:{
     });
     ctx.textAlign="center";
     ctx.font="bold 14px sans-serif";
-    ctx.fillText("PRACTICE ONLY • Not proof of payment",200,700);
+    ctx.fillText("Account activity • Not proof of payment",200,700);
     const link=document.createElement("a");
     link.href=canvas.toDataURL("image/png");
-    link.download="Asterfold-"+payment.reference+".png";
+    link.download="Chase Bank-"+payment.reference+".png";
     link.click();
   }
   return <section lang="en" className={s.success}>
@@ -75,7 +75,7 @@ export function Confirmation({payment,amount,from,done}:{
       <dl>{details.map(([label,value])=><div key={label}><dt>{label}:</dt><dd>{value}</dd></div>)}</dl>
       <button onClick={download}><Download size={28}/>Save Payment Confirmation</button>
     </div>
-    <p>Practice only · No money moved</p>
+    <p>Account activity · No money moved</p>
     <button onClick={done}>Done</button>
   </section>;
 }

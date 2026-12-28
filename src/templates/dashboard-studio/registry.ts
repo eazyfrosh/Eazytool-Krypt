@@ -64,23 +64,23 @@ function config(
 
 const rawDashboardTemplates: DashboardTemplate[] = [
   {
-    id: "crypto-wallet", name: "SprigPay", appName: "SprigPay", category: "Cryptocurrency", isNew: true,
-    description: "Practice payments, requests and cash management.", devices: ["mobile"], version: 1,
+    id: "crypto-wallet", name: "CashApp", appName: "CashApp", category: "Cryptocurrency", isNew: true,
+    description: " payments, requests and cash management.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Home", "Assets", "Market", "Activity"], primaryLabel: "Portfolio balance",
     metrics: [{ label: "24h return", factor: .024, format: "currency" }, { label: "Assets", factor: .00017, format: "number" }, { label: "Allocation", factor: .00082, format: "percent" }],
     items: [{ name: "Aster", symbol: "AST", value: 48240, change: 5.2, color: "#8b5cf6" }, { name: "Nova", symbol: "NVA", value: 12780, change: 2.1, color: "#22d3ee" }, { name: "Lumen", symbol: "LMN", value: 6410, change: -1.3, color: "#f59e0b" }],
     defaultConfig: { ...config("Cash balance", 5000, 5, 4.5, "#ff4e57", "#000000", [42, 47, 45, 52, 56, 54, 63, 68]), theme: "dark", profileName: "Bryce Murphy" }, editableFields: fields,
   },
   {
-    id: "digital-banking", name: "Tidemint", appName: "Tidemint", category: "Banking",
-    description: "Explore practice accounts, spending insights, savings goals and expenses.", devices: ["mobile"], version: 1,
+    id: "digital-banking", name: "PayPal", appName: "PayPal", category: "Banking",
+    description: "Explore  accounts, spending insights, savings goals and expenses.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Overview", "Spend", "Goals", "Cards"], primaryLabel: "Available balance",
     metrics: [{ label: "Spent this month", factor: .22, format: "currency" }, { label: "Saved", factor: .09, format: "currency" }, { label: "Budget used", factor: .0016, format: "percent" }],
     items: [{ name: "Housing", symbol: "HOME", value: 1850, change: 0, color: "#2dd4bf" }, { name: "Dining", symbol: "FOOD", value: 486, change: -4.8, color: "#fb7185" }, { name: "Transport", symbol: "MOVE", value: 310, change: 2.4, color: "#60a5fa" }],
     defaultConfig: { ...config("Hello", 1842.50, 3500, 4.8, "#0070E0", "#f3f6fa", [68, 54, 61, 47, 58, 44, 51, 39]), theme: "light", profileName: "Alex Carter" }, editableFields: fields,
   },
   {
-    id: "digital-payments", name: "Vico Circle", appName: "Vico Circle", category: "Digital payments", isNew: true,
+    id: "digital-payments", name: "Venmo", appName: "Venmo", category: "Digital payments", isNew: true,
     description: "A playful wallet with payment activity and category insights.", devices: ["mobile"], version: 1,
     supportedThemes: ["dark", "light"], navigation: ["Wallet", "Pay", "Activity", "Profile"], primaryLabel: "Wallet balance",
     metrics: [{ label: "This week", factor: .14, format: "currency" }, { label: "Cashback", factor: .008, format: "currency" }, { label: "Payments", factor: .006, format: "number" }],
@@ -88,16 +88,16 @@ const rawDashboardTemplates: DashboardTemplate[] = [
     defaultConfig: { ...config("Social payments", 51.88, 25, 12.4, "#0798f4", "#f5f5f7", [18, 25, 22, 34, 28, 41, 38, 49]), theme: "light", profileName: "Jordan Pays" }, editableFields: fields,
   },
   {
-    id: "crypto-exchange", name: "Asterfold", appName: "Asterfold", category: "Trading",
-    description: "Explore fictional accounts, transfers, planning, benefits and financial tools.", devices: ["mobile"], version: 1,
+    id: "crypto-exchange", name: "Chase Bank", appName: "Chase Bank", category: "Trading",
+    description: "Explore  accounts, transfers, planning, benefits and financial tools.", devices: ["mobile"], version: 1,
     supportedThemes: ["light"], navigation: ["Accounts", "Transfer", "Plan", "Benefits", "Menu"], primaryLabel: "Available balance",
     metrics: [{ label: "Day P&L", factor: .031, format: "currency" }, { label: "Open orders", factor: .00008, format: "number" }, { label: "Buying power", factor: .42, format: "currency" }],
     items: [{ name: "Aster / USD", symbol: "AST", value: 64218, change: 3.4, color: "#22c55e" }, { name: "Nova / USD", symbol: "NVA", value: 3482, change: -1.8, color: "#3b82f6" }, { name: "Lumen / USD", symbol: "LMN", value: 172, change: 8.1, color: "#eab308" }],
     defaultConfig: { ...config("Accounts", 2.18, 6, 6.75, "#0060b9", "#f6f6f8", [496, 312, 232, 120, 80]), theme: "light", profileName: "Eazy Jordan" }, editableFields: fields,
   },
   {
-    id: "stock-portfolio", name: "Orbitveil", appName: "Orbitveil", category: "Trading",
-    description: "Explore a practice token portfolio, swaps, predictions and market rankings.", devices: ["mobile"], version: 2,
+    id: "stock-portfolio", name: "Phantom Wallet", appName: "Phantom Wallet", category: "Trading",
+    description: "Explore a  token portfolio, swaps, predictions and market rankings.", devices: ["mobile"], version: 2,
     supportedThemes: ["dark"], navigation: ["Home", "Trade", "Predict", "Explore"], primaryLabel: "Portfolio value",
     metrics: [],
     items: [
@@ -113,8 +113,8 @@ const rawDashboardTemplates: DashboardTemplate[] = [
       .map(field => field.key === "growth" ? { ...field, step: .01 } : field),
   },
   {
-    id: "business-revenue", name: "Prismbay", appName: "Prismbay", category: "Business analytics",
-    description: "Explore a practice crypto balance, asset prices, trades and portfolio allocation.", devices: ["mobile"], version: 2,
+    id: "business-revenue", name: "CoinBase", appName: "CoinBase", category: "Business analytics",
+    description: "Explore a  crypto balance, asset prices, trades and portfolio allocation.", devices: ["mobile"], version: 2,
     supportedThemes: ["light"], navigation: ["Home", "Prices", "Buy / sell", "My assets", "More"], primaryLabel: "Your balance",
     metrics: [],
     items: [
@@ -136,7 +136,7 @@ const rawDashboardTemplates: DashboardTemplate[] = [
       .map(field => field.key === "growth" ? { ...field, step: .01 } : field),
   },
   {
-    id: "ecommerce", name: "Embercard", appName: "Embercard", category: "E-commerce",
+    id: "ecommerce", name: "Apple Pay", appName: "Apple Pay", category: "E-commerce",
     description: "Explore card balances, spending categories, Daily Cash and recent purchases.", devices: ["mobile"], version: 2,
     supportedThemes: ["light"], navigation: ["Wallet", "Card Balance", "Spending", "Daily Cash", "Transactions"], primaryLabel: "Card Balance",
     metrics: [],

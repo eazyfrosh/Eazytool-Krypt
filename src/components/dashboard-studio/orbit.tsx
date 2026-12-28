@@ -55,7 +55,7 @@ const groups=[
   [["Manage Accounts",Wallet],["Preferences",SlidersHorizontal],["Security & Privacy",LockKeyhole]],
   [["Active Networks",Globe],["Contacts",User],["Connected Apps",Layers]],
   [["Developer Settings",Wallet]],
-  [["Help & Support",CircleHelp],["Invite your friends",Heart],["About Orbitveil",Info]]
+  [["Help & Support",CircleHelp],["Invite your friends",Heart],["About Phantom Wallet",Info]]
 ] as const;
 const shortcuts=[["Send",Send],["Receive",QrCode],["Add Cash",CircleDollarSign],["Withdraw",Wallet],["Trade",Shuffle]] as const;
 
@@ -67,18 +67,18 @@ const preferences:Record<string,string[]>={
   "Active Networks":["Solana","Ethereum","Bitcoin"]
 };
 const info:Record<string,string>={
-  "Help & Support":"Use + to add practice funds, send to a practice contact or try a token swap. Open Account 1 to see your portfolio. Activity is saved on this device in the installed app.",
-  "About Orbitveil":"Orbitveil is an interactive EazyTool app. Prices, news and accounts are fictional.",
-  "Refer and Earn":"Invite friends to explore the simulator with practice code ORBIT-PRACTICE.",
+  "Help & Support":"Use + to add funds, send to a contact or try a token swap. Open Account 1 to see your portfolio. Activity is saved on this device in the installed app.",
+  "About Phantom Wallet":"Phantom Wallet is an interactive EazyTool app. Prices, news and accounts are shown for exploration.",
+  "Refer and Earn":"Invite friends to explore the simulator with access code ORBIT-PRACTICE.",
   "Invite your friends":"Your practice invitation code is ORBIT-PRACTICE.",
-  "Connected Apps":"No apps connected. This practice wallet stays offline.",
+  "Connected Apps":"No apps connected. This wallet stays offline.",
   "Followers":"No followers yet.",
   "Auth Factors":"This practice uses a practice account. No credentials are required.",
-  "Verify my profile":"Verification is unavailable for fictional profiles.",
+  "Verify my profile":"Verification is unavailable for shown for exploration profiles.",
   "Solana 101":"Solana is a network for tokens and applications. SOL is its native token.",
   "Memecoins 101":"These tokens follow community trends. Try comparing their sample prices in Trade.",
-  "Prediction Markets":"Choose an outcome on Predict and save your practice pick in this session.",
-  "View Disclosures":"All activity and market information here are fictional. No funds move."
+  "Prediction Markets":"Choose an outcome on Predict and save your pick in this session.",
+  "View Disclosures":"All activity and market information here are shown for exploration. No funds move."
 };
 export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,fundedSummary,cashCents,open,transact}:Props){
   const alerts = useSimulatorAlerts();
@@ -108,7 +108,7 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
   const legacy=(next:string)=>{go(next);search("");setStack([["Portfolio","Swap","Predictions","Market rankings"][tabs.indexOf(next)]])};
   const note=(title:string,body:ReactNode=info[title])=>open({title,body});
   const show=(title:string)=>info[title]?note(title):push(title);
-  const code="PRACTICE-"+(cash?"CASH":network.toUpperCase())+"-"+name;
+  const code="WALLET-"+(cash?"CASH":network.toUpperCase())+"-"+name;
   async function clipboard(value:string){
     try {await navigator.clipboard.writeText(value);copy(true)}
     catch {note("Copy manually",value)}
@@ -138,7 +138,7 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
   const learn=["Solana 101","Memecoins 101","Prediction Markets"];
   const sites=["Famous Fox","Photon","GMGN"];
   const list=(labels:string[])=><div className={s.group}>{labels.map((label,i)=><button key={label} onClick={()=>note(label,info[label]??label+" · Practice listing for exploring sample token activity.")}><i>{label[0]}</i><span>{label}<small>{learn.includes(label)?["A beginner’s guide to Solana","Memecoin starter guide","How prediction markets work"][i]:i?"DeFi":"Tools"}</small></span><ArrowUpRight size={16}/></button>)}</div>;
-  const prediction=(label:string)=>open({title:"Your prediction",body:label,action:"Save practice pick",confirm:()=>{setPick(label);open(null)}});
+  const prediction=(label:string)=>open({title:"Your prediction",body:label,action:"Save pick",confirm:()=>{setPick(label);open(null)}});
   const primary=(label:string,fn:()=>void,disabled=false)=><button className={s.primary} disabled={disabled} onClick={fn}>{label}</button>;
   const handle="@"+name;
   const amountValue=Number(amount)||0;
@@ -150,10 +150,10 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
   function confirm(){
     if (amountValue <= 0 || insufficient) return;
     const amountLabel = money(amountValue);
-    const destination = sending ? " to " + recipient : withdrawing ? " to Practice bank" : " via " + bank;
+    const destination = sending ? " to " + recipient : withdrawing ? " to Linked bank" : " via " + bank;
     const action = sending ? "Send" : withdrawing ? "Withdraw" : "Add";
     const entry = sending ? "Sent " + amountLabel + " to " + recipient
-      : withdrawing ? "Withdrew " + amountLabel + " to Practice bank"
+      : withdrawing ? "Withdrew " + amountLabel + " to Linked bank"
       : "Added " + amountLabel + " via " + bank;
     const title = sending ? "Transfer complete" : withdrawing ? "Withdrawal complete" : "Cash added";
     open({title:"Review",body:action + " " + amountLabel + destination,action:"Confirm transaction",confirm:()=>{
@@ -181,7 +181,7 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
             {chip("Add Funds",()=>select("Add Funds",["Add Cash","Receive"],push))}
           </> : <div className={s.welcome}>
             <button aria-label="View portfolio" onClick={()=>legacy("Home")}><WelcomeArt/></button>
-            <h2>Welcome to Orbitveil</h2><p>Add cash or crypto to start trading</p>
+            <h2>Welcome to Phantom Wallet</h2><p>Add cash or crypto to start trading</p>
             {primary("Add Funds",()=>select("Add Funds",["Add Cash","Receive"],push))}
           </div>}
           {promo&&<div className={s.promo}>
@@ -204,8 +204,8 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
           {rows(tradeRows)}{!tradeRows.length&&<p>Tap a market to add it to your watchlist.</p>}
           {expanded&&items.filter(m=>!tradeRows.includes(m.symbol)).map(row)}
           <button className={s.more} onClick={()=>expand(!expanded)}>{expanded?"Show less":"Show More"}</button>
-          {heading("Top Traders",()=>note("Top Traders","Practice leaderboard ranked by portfolio growth."))}
-          {["@HeaviestCoinBag","@shadowshadowshadow"].map((t,i)=><div key={t}>{link(t,()=>note(t,(6+i)+"K followers · Practice trader"),<b className={s.green}>+{money(i?21189.94:25190.83)}</b>)}</div>)}
+          {heading("Top Traders",()=>note("Top Traders","Leaderboard ranked by portfolio growth."))}
+          {["@HeaviestCoinBag","@shadowshadowshadow"].map((t,i)=><div key={t}>{link(t,()=>note(t,(6+i)+"K followers · Trader"),<b className={s.green}>+{money(i?21189.94:25190.83)}</b>)}</div>)}
           {prefs["Show news"]&&<>{heading("News",()=>jump("Explore"))}{news}</>}
         </>}
         {tab==="Predict"&&<>
@@ -232,13 +232,13 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
           {heading("Lists",()=>legacy("Explore"))}
           {[["Graduated","Bonding","DeFi","Hype"],["Top Gainers","Top Volume","Memes"]].map(group=><div className={s.rail} key={group[0]}>{group.map(t=><button key={t} onClick={()=>{choose(t==="Graduated"||t==="Memes"?t:"Trending");jump("Trade")}}><Rocket size={15} color="var(--accent)"/>{t}</button>)}</div>)}
           {heading("Earnings",()=>push("Earnings"))}
-          <div className={s.rail}>{["MU","TSM","INTC"].map((t,i)=><button key={t} className={s.game} onClick={()=>note(t,"Sample earnings · "+["Beat 1.11%","13 January","24 January"][i])}><i>{t[0]}</i>{t}<small>{["+0.02%","+0.05%","-0.1%"][i]}</small></button>)}</div>
+          <div className={s.rail}>{["MU","TSM","INTC"].map((t,i)=><button key={t} className={s.game} onClick={()=>note(t,"Earnings · "+["Beat 1.11%","13 January","24 January"][i])}><i>{t[0]}</i>{t}<small>{["+0.02%","+0.05%","-0.1%"][i]}</small></button>)}</div>
           {heading("Trending Sites",()=>note("Sites",list(sites)))}{list(sites)}
           {heading("Learn",()=>note("Learn",list(learn)))}{list(learn)}
         </>}
         </>}
       </main>
-      <footer className={s.dock}>{find("Search Orbitveil")}<button aria-label="Portfolio actions" onClick={()=>push("Actions")}><Plus size={28}/></button></footer>
+      <footer className={s.dock}>{find("Search Phantom Wallet")}<button aria-label="Portfolio actions" onClick={()=>push("Actions")}><Plus size={28}/></button></footer>
     </div>
     {active&&<button className={s.scrim} aria-label="Dismiss menu" onClick={reset}/>}
     {page==="Actions"&&<aside className={s.actions}>{shortcuts.map(([t,Icon])=><button key={t} onClick={()=>t==="Trade"?legacy("Trade"):push(t)}>{t}<i><Icon size={20}/></i></button>)}<button aria-label="Close" onClick={reset}><X/></button></aside>}
@@ -263,7 +263,7 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
       {page==="Manage Accounts"&&link("Account 1",()=>legacy("Home"),prefs["Hide balances"]?"••••":money(config.primaryValue))}
       {page==="Profile"&&<>
         <div className={s.stats}><Portrait/><span>Trade Volume<small>{money(0)}</small></span><span>Followers<small>0</small></span><span>Following<small>0</small></span></div>
-        <p>{bio}</p><div className={s.rail}>{chip("Manage Profile",()=>push("Manage Profile"))}{chip(copied?"Copied":"Share Profile",()=>clipboard("Orbitveil practice "+handle))}</div>
+        <p>{bio}</p><div className={s.rail}>{chip("Manage Profile",()=>push("Manage Profile"))}{chip(copied?"Copied":"Share Profile",()=>clipboard("Phantom Wallet practice "+handle))}</div>
         {heading("History",()=>push("History"))}{history[0]||"No activity yet"}
       </>}
       {page==="Manage Profile"&&<>
@@ -292,14 +292,14 @@ export function Orbit({tab,go,tabs,config,items,money,history,blocked,children,f
       </>}
       {page==="Receive"&&<>
         <div className={s.switch}>{["Tokens","Cash"].map((t,i)=><button key={t} aria-pressed={cash===!!i} onClick={()=>{selectCash(!!i);copy(false)}}>{t}</button>)}</div>
-        <div className={s.pattern} aria-label="Decorative practice code"><svg viewBox="0 0 304 304" aria-hidden="true">{Array.from({length:38*38},(_,i)=>Math.sin(i*478.173)>-.12?<circle key={i} cx={4+i%38*8} cy={4+Math.floor(i/38)*8} r="2.55" fill="white"/>:null)}</svg><i/><i/><i/><strong>PRACTICE</strong></div>
+        <div className={s.pattern} aria-label="Decorative access code"><svg viewBox="0 0 304 304" aria-hidden="true">{Array.from({length:38*38},(_,i)=>Math.sin(i*478.173)>-.12?<circle key={i} cx={4+i%38*8} cy={4+Math.floor(i/38)*8} r="2.55" fill="white"/>:null)}</svg><i/><i/><i/><strong>PRACTICE</strong></div>
         {link(cash?"Cash":network,()=>select("Receive",["Solana","Ethereum","Bitcoin"].filter(n=>prefs[n]),v=>{setNetwork(v);selectCash(false);copy(false)}),code.slice(0,16))}
         <div className={s.bottom}>{primary(copied?"Copied":"Copy Address",()=>clipboard(code))}{chip("Share",()=>note("Share practice address",code))}</div>
       </>}
       {(page==="Add Cash"||debiting)&&<>
         <output>{money(amountValue,amount.includes(".")?2:0)}</output>
         <div className={s.bottom}>
-          {debiting?<p>To {withdrawing?"Practice bank":recipient} · Available {money(cashCents/100)}</p>:link(bank,()=>select("Payment method",["Apple Pay","Practice debit","Practice bank"],setBank))}
+          {debiting?<p>To {withdrawing?"Linked bank":recipient} · Available {money(cashCents/100)}</p>:link(bank,()=>select("Payment method",["Apple Pay","Debit card","Linked bank"],setBank))}
           <div className={s.rail}>{(debiting?[.25,.5,1]:[50,100,500]).map(v=><span key={v}>{chip(debiting?v*100+"%":money(v,0),()=>enter(String(debiting?Math.floor(cashCents*v)/100:v)))}</span>)}</div>
           <div className={s.keys}>{["1","2","3","4","5","6","7","8","9",".","0","Backspace"].map(k=><button aria-label={k} key={k} onClick={()=>{const next=k==="Backspace"?amount.slice(0,-1):amount+k;if(/^\d{0,7}(\.\d{0,2})?$/.test(next))enter(next)}}>{k==="Backspace"?<Delete/>:k}</button>)}</div>
           {amountValue>0&&primary(insufficient?"Insufficient cash":"Review",confirm,insufficient)}

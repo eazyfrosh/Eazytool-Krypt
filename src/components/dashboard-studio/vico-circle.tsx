@@ -44,7 +44,7 @@ export function PaymentsCards({onAction,options,toggle,balance,edit}:Controls & 
   return <div className={s.app}>
     <h1>Cards</h1>
     <div className={s.debit}><span><b>V</b> Debit</span>
-      <div><button aria-label="Card digits" onClick={()=>toggle("digits")}>{options.digits?"Practice •••• 7153":"••7153"}{options.digits?<EyeOff/>:<Eye/>}</button>
+      <div><button aria-label="Card digits" onClick={()=>toggle("digits")}>{options.digits?" •••• 7153":"••7153"}{options.digits?<EyeOff/>:<Eye/>}</button>
         <button aria-label="Card lock" aria-pressed={!!options.lock} onClick={()=>toggle("lock")}>{options.lock?<LockKeyhole/>:<UnlockKeyhole/>}</button>
         <i/></div>
     </div>
@@ -151,7 +151,7 @@ export function PaymentsCrypto({config,orders,trade,detail,show,options,toggle}:
           <div>You’ll get<b>{buy?(net/price).toFixed(8).replace(/0+$/,"").replace(/\.$/,"")+" "+ticker:money(net)}</b></div>
           <div>{buy?"Pay with":"Deposit to"}<b>Vico balance</b></div>
         </section>
-        <p>Practice order using practice prices. No real funds or assets will move.</p>
+        <p>Review your order using current prices. No funds or assets will move.</p>
         <button className={s.primary} onClick={submit}>{side}</button>
       </div>
     </div>}
@@ -174,7 +174,7 @@ export function PaymentsCrypto({config,orders,trade,detail,show,options,toggle}:
     {alerts}
     <div className={s.caption}>Activity</div>
     <section>{history.map((o,i)=><div key={i} className={s.coin}><Mark coin={asset}/><span>{name} {o.value>0?"purchase":"sale"}<small>{o.date} <LockKeyhole size={12}/></small></span><span className={o.value>0?s.loss:s.gain}>{money(-o.amount)}</span></div>)}{!history.length&&<p>No activity yet</p>}</section>
-    <section><h2>About {name}</h2><p>{name} ({ticker}) is a digital asset. Explore its example price history and practice trading with your Vico balance.</p></section>
+    <section><h2>About {name}</h2><p>{name} ({ticker}) is a digital asset. Explore its example price history and  trading with your Vico balance.</p></section>
     </div>{message}<div className={s.trade}>{["Sell","Buy"].map(label=><button key={label} onClick={()=>{setInput("");setSide(label)}}>{label}</button>)}</div>
   </div>
 }

@@ -26,7 +26,7 @@ export function Library({active,children}:{active:string;children:ReactNode}) {
     <dialog ref={guide} aria-label="Quick guide" className={s.dialog}>
       <form method="dialog"><button aria-label="Close guide"><X/></button></form>
       <h2>Simulator Studio</h2>
-      <p>Explore fictional apps with sample data. No money moves.</p>
+      <p>Explore  apps with  data. No money moves.</p>
       <h3><Play/>Play</h3><p>On mobile, tap a simulator to install it or play in your browser. Choose Studio for editing and scenarios.</p>
       <h3><Pencil/>Edit</h3><p>Tap outlined values or open the field list. Save a copy to Saved Apps on this browser.</p>
       <h3><Layers3/>Scenario</h3><p>Choose an exercise and move the timeline. Apply a result to keep it or leave to discard it.</p>

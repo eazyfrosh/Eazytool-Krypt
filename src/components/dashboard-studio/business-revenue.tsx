@@ -5,6 +5,7 @@ import { PrismOrderReview } from "./prism-order-review";
 import type { OrderMode } from "./prism-order";
 import { PrismSend } from "./prism-send";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight, BatteryFull, Bell, ChartLine, ChevronDown, ChevronRight, ChevronsUpDown, CreditCard, Delete, Ellipsis, House, Plus, Search, Shield, Signal, Star, UserRound, Wallet, Wifi, X } from "lucide-react";
 import type { DashboardConfig, DashboardItem, DashboardTemplate, EditTarget, TokenTarget } from "@/templates/dashboard-studio/types";
 import { portfolioItems } from "@/templates/dashboard-studio/portfolio";
@@ -81,7 +82,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField, saveC
     "data-editable":editMode, onClick:editMode ? ()=>onEditField?.(target) : fallback,
   });
   const menu = [
-    {icon:CreditCard,name:"Prismbay Wallet",note:config.prismPreferences?.flags?.lock?"Frozen":"Card controls and alerts",page:"Card settings"},
+    {icon:CreditCard,name:"CoinBase Wallet",note:config.prismPreferences?.flags?.lock?"Frozen":"Card controls and alerts",page:"Card settings"},
     {icon:Star,name:"Rewards",note:config.prismPreferences?.flags?.rewards?"Enrolled":"Earn up to 5.1% APY on USDC",page:"Rewards"},
     {icon:Shield,name:"Security",note:"Card controls and transfer confirmation",page:"Security"},
     {icon:UserRound,name:"Profile & settings",note:"Personal details, payment methods and limits",page:"Settings"},
@@ -194,7 +195,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField, saveC
         {menu.map(({icon:Icon,name,note,page})=>
         <button key={name} onClick={()=>panel(page)}><span><Icon/></span><div>{name}<small>{note}</small></div><ChevronRight/></button>)}</div>}
     </div>
-    <nav inert={!!sheet} aria-label="Prismbay sections">{template.navigation.map((name,i)=>{
+    <nav inert={!!sheet} aria-label="CoinBase sections">{template.navigation.map((name,i)=>{
       const Icon=icons[i];
       return <button key={name} aria-label={name} aria-current={tab===i?"page":undefined} onClick={()=>i===2?trade("Buy"):go(i)}>
         <span><Icon/></span>{i!==2 && name}</button>;
@@ -206,7 +207,7 @@ export function BusinessRevenue({ template, config, editMode, onEditField, saveC
 }
 
 export function RevenueThumbnail({template}:{template:DashboardTemplate}) {
-  return <div className={s.thumbnail}><span className={s.avatar}>AK</span>Your balance<strong>$15,960.69</strong>
+  return <div className={s.thumbnail}><span className={s.avatar}><Image src="/assets/brands/coinbase.svg" alt="" width={24} height={24} /></span>Your balance<strong>$15,960.69</strong>
     <b>▲ $342.18 (+2.19%)</b><Chart large data={template.defaultConfig.chartData.map(p=>p.value)}/>
     {template.items.slice(0,2).map(a=><div key={a.symbol}><Coin item={a}/>{a.name}<b>+{a.change}%</b></div>)}</div>;
 }

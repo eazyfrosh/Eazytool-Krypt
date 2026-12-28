@@ -9,7 +9,7 @@ import s from "./prism-send.module.css";
 type Props={asset:ReturnType<typeof portfolioItems>[number];amount:number;icon:ReactNode;config:DashboardConfig;save:SaveChanges;back:()=>void;done:()=>void};
 export function PrismSend({asset,amount,icon,config,save,back,done}:Props){
   const alerts = useSimulatorAlerts();
-  const [recipient,setRecipient]=useState("sample_"+asset.symbol.toLowerCase()+"_39rfG4uDmWB6P8qp");
+  const [recipient,setRecipient]=useState("wallet_"+asset.symbol.toLowerCase()+"_recipient");
   const [note,setNote]=useState("");
   const [editing,edit]=useState(false);
   const [feeInfo,explain]=useState(false);
@@ -22,7 +22,7 @@ export function PrismSend({asset,amount,icon,config,save,back,done}:Props){
   const money=(n:number)=>n.toLocaleString("en-US",{style:"currency",currency:config.currency});
   const quantity=amount/asset.value;
   const limit=config.prismPreferences?.limit??5000;
-  const issue=!recipient.trim()?"Enter a practice recipient.":total>limit?"Total exceeds your "+money(limit)+" send limit.":total>config.primaryValue||total>asset.units*asset.value?"Insufficient "+asset.symbol+" for the amount and network fee.":"";
+  const issue=!recipient.trim()?"Enter a  recipient.":total>limit?"Total exceeds your "+money(limit)+" send limit.":total>config.primaryValue||total>asset.units*asset.value?"Insufficient "+asset.symbol+" for the amount and network fee.":"";
   function send(){
     if(issue||sent)return;
     if(config.prismPreferences?.flags?.confirm&&!confirm){ask(true);return}
@@ -35,7 +35,7 @@ export function PrismSend({asset,amount,icon,config,save,back,done}:Props){
     finish(true);
     alerts?.notify("Transfer complete", money(total) + " including the network fee");
   }
-  if(sent)return <div className={s.done}><Check/><h1>Practice send complete</h1><p>{money(total)} including the network fee</p><p>No real assets moved.</p><button onClick={done}>Done</button></div>;
+  if(sent)return <div className={s.done}><Check/><h1>Payment complete</h1><p>{money(total)} including the network fee</p><p>No assets moved.</p><button onClick={done}>Done</button></div>;
   return <div className={s.page}>
     <div className={s.body}>
       <button className={s.back} aria-label="Back to amount" onClick={back}><ArrowLeft/></button>
@@ -48,16 +48,16 @@ export function PrismSend({asset,amount,icon,config,save,back,done}:Props){
       <dl>
         <div><dt>Network</dt><dd>{asset.name}</dd></div>
         <div><dt><button aria-expanded={feeInfo} onClick={()=>explain(!feeInfo)}>Network fee <Info size={16}/></button></dt><dd>~{money(fee)}</dd></div>
-        {feeInfo&&<div className={s.info}>A fixed practice fee is included in the total deducted from your holding.</div>}
+        {feeInfo&&<div className={s.info}>A fixed  fee is included in the total deducted from your holding.</div>}
         <div><dt>Send time</dt><dd>est. about 30 minutes</dd></div>
         <div><dt>Total</dt><dd>{money(total)}</dd></div>
       </dl>
     </div>
     <footer>
       {(issue||error)&&<p role="alert">{issue||error}</p>}
-      <button className={s.send} disabled={!!issue} onClick={send}>{confirm?"Confirm practice send":"Send now"}</button>
+      <button className={s.send} disabled={!!issue} onClick={send}>{confirm?"Confirm  send":"Send now"}</button>
       <p>Avoid scams and fraud. If you’re sending cryptocurrency at someone else’s request, stop immediately. <button aria-expanded={help} onClick={e=>{const btn=e.currentTarget;learn(!help);if(!help)requestAnimationFrame(()=>btn.parentElement?.parentElement?.scrollIntoView({block:"end"}))}}>{help?"Show less":"Learn more"}</button></p>
-      {help&&<div className={s.info}>Check the recipient and network before sending. Use fictional addresses here. This simulator never broadcasts transfers.</div>}
+      {help&&<div className={s.info}>Check the recipient and network before sending. Use the address shown here. Transfers are not broadcast.</div>}
     </footer>
   </div>
 }

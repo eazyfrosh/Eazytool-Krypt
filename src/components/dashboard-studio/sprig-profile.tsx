@@ -78,13 +78,13 @@ export function SprigProfile({name,reward,account,update,onClose,editName,photo,
         <label>Cashtag<input autoFocus autoCapitalize="none" value={handle} onChange={e=>setHandle(e.target.value.replace(/^\$/, ""))}/></label>
         <p>Saved on this device.</p><button>Save</button>
       </form> : panel==="Linked apps & businesses" ? <>
-        <p>{account.app?"Vico Circle linked":"No apps linked"}</p>
-        <button onClick={()=>update({...account,app:!account.app})}>{account.app?"Unlink":"Link"} Vico Circle</button>
+        <p>{account.app?"Venmo linked":"No apps linked"}</p>
+        <button onClick={()=>update({...account,app:!account.app})}>{account.app?"Unlink":"Link"} Venmo</button>
       </> : panel==="Security & privacy" ? <>
-        <p>Hide your handle in the practice sharing preview.</p>
+        <p>Hide your handle in the  sharing preview.</p>
         <button aria-pressed={!!account.privateMode} onClick={()=>update({...account,privateMode:!account.privateMode})}>Private profile · {account.privateMode?"On":"Off"}</button>
       </> : panel==="Family" ? <>
-        <p>{account.family?"Maya Lane · Practice family member":"No family members added"}</p>
+        <p>{account.family?"Maya Lane ·  family member":"No family members added"}</p>
         <button onClick={()=>update({...account,family:!account.family})}>{account.family?"Remove":"Add"} Maya Lane</button>
       </> : panel==="Share profile" && account.privateMode ? <p>Your profile is private. Change this in Security &amp; privacy.</p> :
       panel==="Edit profile" ? <form onSubmit={e=>{
@@ -122,17 +122,17 @@ export function SprigProfile({name,reward,account,update,onClose,editName,photo,
       </> : panel==="Favorites" ? contacts.map(c=><button key={c.tag} aria-pressed={favorites.includes(c.tag)} onClick={()=>update({...account,favorites:favorites.includes(c.tag)?favorites.filter(t=>t!==c.tag):[...favorites,c.tag]})}>
         {c.name}<Star size={18} fill={favorites.includes(c.tag)?"currentColor":"none"}/>
       </button>) : panel==="Linked banks" ? <>
-        <p>{account.linked?"Practice Bank •• 1247":"No banks linked"}</p>
-        <button onClick={()=>update({...account,linked:!account.linked})}>{account.linked?"Unlink":"Link practice bank"}</button>
+        <p>{account.linked?" Bank •• 1247":"No banks linked"}</p>
+        <button onClick={()=>update({...account,linked:!account.linked})}>{account.linked?"Unlink":"Link  bank"}</button>
       </> : <>
         {panel==="Profile code" && <QrCode size={92}/>}
         <strong>{name}</strong><p>{tag}</p>
         {panel==="Personal" ? <button onClick={edit}>Edit profile</button> : <>
-          {panel==="Invite friends" && <p>Practice invitation only. No reward will be issued.</p>}
+          {panel==="Invite friends" && <p> invitation only. No reward will be issued.</p>}
           <button onClick={async()=>{
-            try {await navigator.clipboard.writeText("SprigPay practice · "+tag);setMessage("Practice handle copied.")}
+            try {await navigator.clipboard.writeText("CashApp  · "+tag);setMessage(" handle copied.")}
             catch {setMessage("Select the handle above to copy it.")}
-          }}>Copy practice handle</button>
+          }}>Copy  handle</button>
         </>}
       </>}
       <p role="status">{message}</p>
