@@ -16,12 +16,13 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   const template=getDashboardTemplate(templateId);
   if(!template) notFound();
   const base="/apps/"+templateId;
+  const iconVersion="brand-v2";
   return {
     title: {absolute:template.name+" Simulator"},
     description: "Install the "+template.name+" simulator with  data from EazyTool.",
     manifest: base+"/manifest.webmanifest",
     appleWebApp: {capable:true,title:template.name,statusBarStyle:"default"},
-    icons: {apple:[{url:base+"/180.png",sizes:"180x180"}],icon:base+"/192.png"},
+    icons: {apple:[{url:base+"/180.png?v="+iconVersion,sizes:"180x180"}],icon:base+"/192.png?v="+iconVersion},
   };
 }
 

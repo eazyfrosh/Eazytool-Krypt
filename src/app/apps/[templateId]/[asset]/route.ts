@@ -7,6 +7,7 @@ import { dashboardTemplates, getDashboardTemplate } from "@/templates/dashboard-
 export const dynamic = "force-static";
 export const dynamicParams = false;
 const sizes = [180,192,512];
+const iconVersion="brand-v2";
 const brandIconFiles: Record<string,string> = {
   "crypto-wallet": "cashapp.svg",
   "digital-banking": "paypal.png",
@@ -37,7 +38,7 @@ export async function GET(_request:Request,{params}:{params:Promise<{templateId:
       name:template.name+" Simulator",short_name:template.name,
       description:"An interactive EazyTool app with  data.",
       display:"standalone",theme_color:"#181226",background_color:"#0c0b10",
-      icons:[192,512].map(size=>({src:base+"/"+size+".png",sizes:size+"x"+size,type:"image/png",purpose:"any maskable"}))
+      icons:[192,512].map(size=>({src:base+"/"+size+".png?v="+iconVersion,sizes:size+"x"+size,type:"image/png",purpose:"any maskable"}))
     },{headers:{"Content-Type":"application/manifest+json"}});
   }
   const size=sizes.find(n=>asset===n+".png");
