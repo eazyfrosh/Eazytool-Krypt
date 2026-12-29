@@ -135,10 +135,7 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
 
   if(!config) return <div className={s.loading}><Mark color={color} size={64}/></div>;
   if(standalone || playing) return <div className={s.play}>
-    <div className={s.banner}> data
-      {!standalone && <button onClick={()=>setPlaying(false)}>Back</button>}
-      <button aria-label="Activity notifications" onClick={()=>setAlertSettings(value=>!value)}><Bell size={15}/></button>
-    </div>
+    {!standalone && <button className={s.backButton} onClick={()=>setPlaying(false)}>Back</button>}
     {alertSettings && <section className={s.alertPanel} aria-label="Notification settings">
       <p>Receive device alerts for completed  activity.</p>
       {ios && !standalone

@@ -4,7 +4,7 @@ import { useSimulatorActivity } from "./simulator-activity";
 import { orbitActivitySchema } from "@/schemas/simulator-activity";
 import { useSimulatorAlerts } from "./simulator-alerts";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowDown, BadgeCheck, Banknote, BatteryMedium, ChevronDown, ChevronRight, Moon, Plus, Search, Signal, Wifi, X } from "lucide-react";
+import { ArrowDown, BadgeCheck, Banknote, ChevronDown, ChevronRight, Plus, Search, X } from "lucide-react";
 import type { DashboardConfig, DashboardItem, DashboardTemplate, EditableField, EditTarget, TokenTarget } from "@/templates/dashboard-studio/types";
 import { portfolioItems } from "@/templates/dashboard-studio/portfolio";
 import "@fontsource-variable/inter";
@@ -147,9 +147,6 @@ export function StockPortfolio({ template, config, editMode, onEditField }: Prop
       {tab === "Explore" && <Explore items={items} money={money} details={details} editToken={editToken}/>}
   </>;
   return <div className={s.app} style={{ "--accent": config.accentColor, background: config.backgroundColor } as CSSProperties}>
-    <div className={s.status}><b>19:54 <Moon size={12} fill="#ccc" stroke="none" /></b>
-      <span><Signal size={17} strokeWidth={3}/><Wifi size={14}/><BatteryMedium size={24}/></span>
-    </div>
     {editMode ? <>
     {start}
     <div ref={scroller} className={s.scroll} key={tab} inert={!!sheet}>{legacy}</div>

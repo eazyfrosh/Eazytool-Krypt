@@ -10,7 +10,7 @@ import { ExchangeHome } from "./asterfold";
 import { VicoWallet } from "./vico-wallet";
 import { PaymentsHome, PaymentsCards, PaymentsCrypto, paymentFeed } from "./vico-circle";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
-import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BadgeDollarSign, Banknote, BatteryMedium, Bell, Bitcoin, Building2, Check, CheckCircle2, ChevronRight, CircleDollarSign, Clock3, Copy, CreditCard, EyeOff, FileText, HelpCircle, House, Smile, Landmark, LockKeyhole, LogOut, MoreHorizontal, Moon, Pencil, PiggyBank, Plus, QrCode, Search, Send, Settings, ShieldCheck, Signal, SlidersHorizontal, Smartphone, TrendingUp, Trophy, UserRound, WalletCards, Wifi, Zap } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, BadgeDollarSign, Banknote, Bell, Bitcoin, Building2, Check, CheckCircle2, ChevronRight, CircleDollarSign, Clock3, Copy, CreditCard, EyeOff, FileText, HelpCircle, House, Smile, Landmark, LockKeyhole, LogOut, MoreHorizontal, Moon, Pencil, PiggyBank, Plus, QrCode, Search, Send, Settings, ShieldCheck, SlidersHorizontal, Smartphone, TrendingUp, Trophy, UserRound, WalletCards, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { PaymentsProfile, paymentInitials } from "./payments-profile";
 import { StockPortfolio, StockThumbnail } from "./stock-portfolio";
@@ -193,8 +193,7 @@ export function DashboardRenderer({ template, config, editMode = false, onEditFi
   const fullCrypto=isPayments && active==="Crypto" && detail;
   const isProfile = isPayments && active === "Me" && !actionPage;
   return <div className={`relative h-full overflow-hidden font-sans ${isLight ? "text-[#202124]" : "text-white"}`} style={{ background: appBackground, colorScheme: isLight ? "light" : "dark", "--sim-color":config.accentColor } as React.CSSProperties}>
-    <div className="sticky top-0 z-20 flex h-11 items-center justify-between px-6 pt-1 text-[11px] font-semibold backdrop-blur-xl" style={{ background: `${appBackground}ee` }}><span className="min-w-14 text-center">{isPayments?"8:40":"9:41"}</span>{isPayments&&<span className="absolute left-1/2 top-2 h-8 w-[42%] max-w-40 -translate-x-1/2 rounded-full bg-black"><span className="absolute left-2.5 top-2.5 size-3 rounded-full bg-red-500"/></span>}<span className="flex min-w-16 items-center justify-end gap-1"><Signal className="size-3.5" strokeWidth={2.5} /><Wifi className="size-3.5" strokeWidth={2.5} /><BatteryMedium className="size-4" strokeWidth={2.5} /></span></div>
-    <div key={actionPage ?? active} className={`sim-screen h-[calc(100%-2.75rem)] min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scrollbar-none ${actionPage ? "pb-10" : fullCrypto ? "relative !overflow-hidden" : isPayments ? "pb-[106px]" : "pb-24"}`} style={isProfile ? { backgroundColor: "white" } : undefined}>
+    <div key={actionPage ?? active} className={`sim-screen h-full min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scrollbar-none ${actionPage ? "pb-10" : fullCrypto ? "relative !overflow-hidden" : isPayments ? "pb-[106px]" : "pb-24"}`} style={isProfile ? { backgroundColor: "white" } : undefined}>
       {isBanking && actionPage && (tideActions.includes(actionPage)||actionPage.startsWith("Source ")) ?
         <TideFlow config={config} title={actionPage} onAction={setActionPage} linked={tideSources}
           link={index=>setTideSources(old=>old.includes(index)?old:[...old,index])}

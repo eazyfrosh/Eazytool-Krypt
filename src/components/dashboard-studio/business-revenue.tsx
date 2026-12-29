@@ -6,7 +6,7 @@ import type { OrderMode } from "./prism-order";
 import { PrismSend } from "./prism-send";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, BatteryFull, Bell, ChartLine, ChevronDown, ChevronRight, ChevronsUpDown, CreditCard, Delete, Ellipsis, House, Plus, Search, Shield, Signal, Star, UserRound, Wallet, Wifi, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, ChartLine, ChevronDown, ChevronRight, ChevronsUpDown, CreditCard, Delete, Ellipsis, House, Plus, Search, Shield, Star, UserRound, Wallet, X } from "lucide-react";
 import type { DashboardConfig, DashboardItem, DashboardTemplate, EditTarget, TokenTarget } from "@/templates/dashboard-studio/types";
 import { portfolioItems } from "@/templates/dashboard-studio/portfolio";
 import "@fontsource-variable/inter";
@@ -131,14 +131,12 @@ export function BusinessRevenue({ template, config, editMode, onEditField, saveC
   const lineData = period===2 ? config.chartData.map(p=>p.value) : trends[period];
   if(settings)return <PrismSettings config={config} save={save} start={settings} close={()=>panel("")}/>;
   if(review)return <div className={s.app} style={{"--blue":config.accentColor} as CSSProperties}>
-    <div className={s.status}>9:41 <Signal size={17} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={25}/></div>
     {mode==="Send"?<PrismSend asset={selected} amount={Number(amount)} config={config} icon={<Coin item={selected}/>} save={save}
       back={()=>setReview(false)} done={()=>{setReview(false);setAmount("0");go(3)}}/>:
     <PrismOrderReview mode={mode} asset={selected} amount={Number(amount)} config={config} icon={<Coin item={selected}/>} save={save}
       back={()=>setReview(false)} done={()=>{setReview(false);setAmount("0");go(3)}}/>}
   </div>;
   return <div className={s.app} style={{"--blue":config.accentColor,background:config.backgroundColor} as CSSProperties}>
-    <div className={s.status}>9:41 <Signal size={17} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={25}/></div>
     <header inert={!!sheet}>
       <button className={s.avatar} style={avatarStyle(config)} aria-label="Profile" {...field("profileName",profile)}>{!config.prismPreferences?.photo&&initials}</button>
       <button aria-label="Search" onClick={()=>{go(1);setFilter("Top");requestAnimationFrame(()=>search.current?.focus());}}><Search/></button>

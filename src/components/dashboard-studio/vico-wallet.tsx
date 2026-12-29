@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowUpRight, BatteryMedium, Bike, Bitcoin, ChartPie, Check, ChevronRight, CircleUserRound, CreditCard, DollarSign, Globe, Headphones, Heart, Landmark, List, LockKeyhole, Menu, MessageCircle, Plane, Plus, QrCode, Share, Signal, Store, Users, Wifi, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Bike, Bitcoin, ChartPie, Check, ChevronRight, CircleUserRound, CreditCard, DollarSign, Globe, Headphones, Heart, Landmark, List, LockKeyhole, Menu, MessageCircle, Plane, Plus, QrCode, Share, Store, Users, X } from "lucide-react";
 import type { DashboardConfig } from "@/templates/dashboard-studio/types";
 import s from "./vico-wallet.module.css";
 
@@ -78,7 +78,6 @@ export function VicoWallet({config,feed,history,record,navigate,action,edit}:Pro
   const option=(label:string,fn:()=>void,icon?:ReactNode)=><button className={s.option} onClick={fn}>{icon}{label}<ChevronRight/></button>;
   const merchant=page==="shop"||page==="success";
   return <div className={s.shell} data-page={page}>
-    <div className={s.status}>{merchant?"3:28":"9:00"}<Signal/><Wifi/><BatteryMedium/></div>
     <div className={s.main} key={page} inert={!!sheet}>
       {page==="wallet"&&<>
         <div className={s.toolbar}>

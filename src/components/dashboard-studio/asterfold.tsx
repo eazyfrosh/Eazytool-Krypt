@@ -4,7 +4,7 @@ import { useSimulatorActivity } from "./simulator-activity";
 import { bankPaymentsSchema } from "@/schemas/simulator-activity";
 import { useSimulatorAlerts } from "./simulator-alerts";
 import {useEffect,useState,type ReactNode,type CSSProperties} from "react";
-import {BatteryLow,BriefcaseBusiness,ChartNoAxesCombined,Check,ChevronDown,ChevronLeft,ChevronRight,CircleDollarSign,CircleEllipsis,CircleUserRound,CreditCard,Ellipsis,Info,Landmark,MessagesSquare,NotebookPen,PiggyBank,Plus,Receipt,ScanFace,Signal,Wallet,WalletCards,X} from "lucide-react";
+import {BriefcaseBusiness,ChartNoAxesCombined,Check,ChevronDown,ChevronLeft,ChevronRight,CircleDollarSign,CircleEllipsis,CircleUserRound,CreditCard,Ellipsis,Info,Landmark,MessagesSquare,NotebookPen,PiggyBank,Plus,Receipt,ScanFace,Wallet,WalletCards,X} from "lucide-react";
 import type {DashboardConfig, EditTarget} from "@/templates/dashboard-studio/types";
 import {Review,NewSale} from "./asterfold-sales";
 import {Confirmation,type Payment} from "./asterfold-confirmation";
@@ -120,7 +120,6 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
     {profile}
   </div>;
   return <div className={s.app} lang="en" style={{"--blue":config.accentColor,"--paper":config.backgroundColor} as CSSProperties}>
-    {!success&&screen!=="review"&&<div style={screen==="sale"?{background:"#0059a5",color:"white"}:undefined} className={s.status} data-intro={showIntro}><b>6:12</b><Signal size={18} strokeWidth={3}/> LTE <BatteryLow size={23}/></div>}
     {showIntro?<div className={s.intro} data-login={intro===2}>
       <button aria-label="Entrar a Chase Bank" onClick={()=>stage(0)}>CHASE BANK <Landmark/></button>
       {intro===2&&<>

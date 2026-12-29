@@ -4,7 +4,7 @@ import { useSimulatorActivity } from "./simulator-activity";
 import { emberActivitySchema } from "@/schemas/simulator-activity";
 import { useState, type CSSProperties } from "react";
 import Image from "next/image";
-import { BatteryFull, BusFront, ChevronLeft, ChevronRight, DollarSign, Ellipsis, Film, Nfc, ShoppingBag, ShoppingCart, Signal, Search, Utensils, Wifi, X } from "lucide-react";
+import { BusFront, ChevronLeft, ChevronRight, DollarSign, Ellipsis, Film, Nfc, ShoppingBag, ShoppingCart, Search, Utensils, X } from "lucide-react";
 import type { DashboardConfig, DashboardTemplate, EditableField, EditTarget } from "@/templates/dashboard-studio/types";
 import "@fontsource-variable/inter";
 import {EmberCash,CashRows} from "./ember-cash";
@@ -88,7 +88,6 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
     {home && <button className={s.all} onClick={()=>go("Transactions")}>See All<ChevronRight/></button>}
   </section>;
   return <div className={s.app} style={{"--blue":config.accentColor,background:config.theme==="dark"?"#f2f2f7":config.backgroundColor} as CSSProperties}>
-    <div className={s.status}>9:41<Signal size={17} strokeWidth={3}/><Wifi size={14}/><BatteryFull size={25}/></div>
     <header>{home&&<><strong className={s.walletTitle}>Wallet</strong><button aria-label="Search transactions" onClick={()=>go("Transactions")}><Search size={18}/></button></>}
       {!home && <><button onClick={()=>go("Wallet")}><ChevronLeft size={20}/>Wallet</button><h1>{page}</h1></>}
       <button className={s.more} aria-label="Wallet menu" onClick={()=>setMenu(true)}><Ellipsis size={15} strokeWidth={3}/></button>
