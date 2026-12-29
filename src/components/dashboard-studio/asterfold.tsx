@@ -16,20 +16,20 @@ type Props={
   render:(page:Page,config:DashboardConfig,action:(title:string)=>void,other:string,back:()=>void,adjust:(value:number)=>boolean)=>ReactNode;
 };
 const exchangeNavigation=[
-  ["Dashboard","Cuentas",Wallet],["PayTransfer","Paga y transfiere",CircleDollarSign],
-  ["Plan","Planifica y monitorea",NotebookPen],["Investments","Investments",ChartNoAxesCombined]
+  ["Dashboard","Accounts",Wallet],["PayTransfer","Pay & transfer",CircleDollarSign],
+  ["Plan","Plan & track",NotebookPen],["Investments","Investments",ChartNoAxesCombined]
 ] as const;
 const products=[
-  ["Tarjetas de crédito",CreditCard,"Consulta tu tarjeta y tus recompensas."],
-  ["Cuenta de cheques",WalletCards,"Administra pagos y depósitos desde tu cuenta."],
-  ["Cuentas de ahorro y CD",PiggyBank,"Planifica tus ahorros y revisa tus metas."],
-  ["Negocio",BriefcaseBusiness,"Explora las herramientas para negocios de Chase Bank."]
+  ["Credit cards",CreditCard,"Review your card and rewards."],
+  ["Checking account",WalletCards,"Manage payments and deposits from your account."],
+  ["Savings and CDs",PiggyBank,"Plan your savings and review your goals."],
+  ["Business",BriefcaseBusiness,"Explore Chase Bank business tools."]
 ] as const;
 const names=["TOTAL CHECKING (...5051)","CHASE BANK SECURE BANKING (...6350)"];
 const payees=["Visa 5816","Jordan","Sam","Morgan","Taylor","Casey"];
 const samples=[
-  [["PAGO A LUNA ·  6017",45],["PAGO A LUNA ·  7958",60],["PAGO A TÍO PACO ·  3341",30],["CAFÉ NORTE ·  2031",4]],
-  [["PAGO A MAR ·  5440",12],["LIBRERÍA ·  4320",8]]
+  [["PAYMENT TO LUNA ·  6017",45],["PAYMENT TO LUNA ·  7958",60],["PAYMENT TO UNCLE PACO ·  3341",30],["NORTH CAFE ·  2031",4]],
+  [["PAYMENT TO MAR ·  5440",12],["BOOKSTORE ·  4320",8]]
 ] as const;
 type Screen="review"|"sale"|"home"|"account"|"payment"|"success";
 export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Props){
@@ -86,7 +86,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
     const deposit = value > 0;
     const item: Payment = {
       deposit, source: 0, amount: Math.abs(value), memo: "",
-      payee: deposit ? "Depósito" : "Retiro",
+      payee: deposit ? "Deposit" : "Withdrawal",
       date: new Date().toLocaleDateString(),
       reference: "ASTER-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
     };
@@ -104,9 +104,9 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
     complete(item);
   }
   const balance=(i:number)=><button className={s.amount} data-editable={editMode} onClick={()=>editMode?onEditField?.(i?"secondaryValue":"primaryValue"):openAccount(i)}>
-    {money(balances[i])}<small>Saldo disponible</small></button>;
+    {money(balances[i])}<small>Available balance</small></button>;
   const row=(label:string,click:()=>void)=><button className={s.row} onClick={click}>{label}<ChevronRight size={16}/></button>;
-  const profile=<button aria-label="Perfil" className={s.profile} onClick={()=>go("Menu")}><CircleUserRound/></button>;
+  const profile=<button aria-label="Profile" className={s.profile} onClick={()=>go("Menu")}><CircleUserRound/></button>;
   const history=payments.filter(p=>p.source===index||p.destination===index);
   const showIntro=!!intro&&!skipIntro;
   const success=screen==="success"&&receipt;
@@ -115,21 +115,21 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
   const tabs=screen==="home"&&!other;
   const back=()=>{if(other)setOther("");else if(screen==="payment"&&selected!==null)setScreen("account");else go("Dashboard")};
   const header=<div className={s.toolbar}>
-    {home?<><button aria-label="Mensajes" onClick={()=>show("Mensajes")}><MessagesSquare/></button><button aria-label="Agregar producto" onClick={()=>show("Productos")}><WalletCards/><Plus size={12}/></button></>:
-      <button aria-label="Volver" onClick={back}><ChevronLeft/></button>}
+    {home?<><button aria-label="Messages" onClick={()=>show("Messages")}><MessagesSquare/></button><button aria-label="Add product" onClick={()=>show("Products")}><WalletCards/><Plus size={12}/></button></>:
+      <button aria-label="Back" onClick={back}><ChevronLeft/></button>}
     {profile}
   </div>;
-  return <div className={s.app} lang="es" style={{"--blue":config.accentColor,"--paper":config.backgroundColor} as CSSProperties}>
+  return <div className={s.app} lang="en" style={{"--blue":config.accentColor,"--paper":config.backgroundColor} as CSSProperties}>
     {!success&&screen!=="review"&&<div style={screen==="sale"?{background:"#0059a5",color:"white"}:undefined} className={s.status} data-intro={showIntro}><b>6:12</b><Signal size={18} strokeWidth={3}/> LTE <BatteryLow size={23}/></div>}
     {showIntro?<div className={s.intro} data-login={intro===2}>
       <button aria-label="Entrar a Chase Bank" onClick={()=>stage(0)}>CHASE BANK <Landmark/></button>
       {intro===2&&<>
-        <section><small>Usuario de práctica</small><p>{config.profileName}</p><small>Acceso de muestra</small><p>•••••••• <ScanFace/></p>
-          <div>Recuérdame <Check size={15}/> <span>Usar identificador</span></div>
-          <button onClick={()=>stage(0)}>Ingresar</button>
-          <small>Simulación · Sin credenciales reales</small>
+        <section><small>Practice user</small><p>{config.profileName}</p><small>Sample access</small><p>•••••••• <ScanFace/></p>
+          <div>Remember me <Check size={15}/> <span>Use identifier</span></div>
+          <button onClick={()=>stage(0)}>Sign in</button>
+          <small>Simulation · No real credentials</small>
         </section>
-        <aside><ScanFace size={40}/>Acceso de práctica</aside>
+        <aside><ScanFace size={40}/>Practice access</aside>
       </>}
     </div>:<>
       <div className={s.content} inert={!!sheet}>
@@ -145,63 +145,63 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
             sender={config.profileName} amount={money(amount)} from={names[source]} memo={memo} date={date}
             back={()=>setScreen("payment")} cancel={()=>go("Dashboard")} send={pay} valid={valid}/>:
           screen==="payment"?<form className={s.form} onSubmit={e=>{e.preventDefault();if(valid){setDate(new Date());setScreen("review")}}}>
-            <h1>{target==="internal"?"Transferir":"Pagar"}</h1>
-            <label>Desde<select value={source} onChange={e=>setSource(Number(e.target.value))}>{names.map((n,i)=><option value={i} key={n}>{n}</option>)}</select></label>
-            <p>Saldo disponible · {money(balances[source])}</p>
-            <label>Para<select value={target} onChange={e=>setTarget(e.target.value)}>{payees.map(n=><option key={n}>{n}</option>)}<option value="internal">{names[1-source]}</option></select></label>
-            <label>Monto ({config.currency})<input required placeholder="0.00" inputMode="decimal" value={input} onChange={e=>setInput(e.target.value.replace(",","."))}/></label>
-            {input&&!valid&&<p role="alert">{amount>balances[source]?"Saldo insuficiente":"Ingresa un monto válido"}</p>}
-            <label>Memo<input maxLength={80} value={memo} placeholder="Opcional" onChange={e=>setMemo(e.target.value)}/></label>
+            <h1>{target==="internal"?"Transfer money":"Make a payment"}</h1>
+            <label>From<select value={source} onChange={e=>setSource(Number(e.target.value))}>{names.map((n,i)=><option value={i} key={n}>{n}</option>)}</select></label>
+            <p>Available balance · {money(balances[source])}</p>
+            <label>To<select value={target} onChange={e=>setTarget(e.target.value)}>{payees.map(n=><option key={n}>{n}</option>)}<option value="internal">{names[1-source]}</option></select></label>
+            <label >Amount ({config.currency})<input required placeholder="0.00" inputMode="decimal" value={input} onChange={e=>setInput(e.target.value.replace(",","."))}/></label>
+            {input&&!valid&&<p role="alert">{amount>balances[source]?"Insufficient balance":"Enter a valid amount"}</p>}
+            <label>Memo<input maxLength={80} value={memo} placeholder="Optional" onChange={e=>setMemo(e.target.value)}/></label>
             <button disabled={!valid}>Review</button>
           </form>:other?render(tab,currentConfig,action,other,back,adjust):account?<div className={s.detail}>
             <h1>{names[index]}</h1>
             <section><strong>{names[index]}</strong>{balance(index)}
-              <div><button onClick={()=>action("Pay a bill")}>Pagar</button><button onClick={()=>action("Transfer between accounts")}>Transferir</button><button aria-label="Más" onClick={()=>show("Opciones")}><Ellipsis size={18}/></button></div>
+              <div><button onClick={()=>action("Pay a bill")} >Pay</button><button onClick={()=>action("Transfer between accounts")} >Transfer</button><button aria-label="More" onClick={()=>show("Options")}><Ellipsis size={18}/></button></div>
             </section>
-            <article><h2>Detalles de cuenta</h2>
-              {["Saldo disponible","Saldo presente"].map(label=><button key={label} className={s.info} onClick={()=>show(label)}>{label}<Info size={14}/><b>{money(balances[index])}</b></button>)}
-              {expanded&&<p>Titular · {config.profileName}<br/>Cuenta · {index?"6350":"5051"}<br/>Moneda · {config.currency}</p>}
-              <button className={s.more} aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?"Ocultar":"Mostrar"} detalles <ChevronDown size={17}/></button>
+            <article><h2>Account details</h2>
+              {["Available balance","Current balance"].map(label=><button key={label} className={s.info} onClick={()=>show(label)}>{label}<Info size={14}/><b>{money(balances[index])}</b></button>)}
+              {expanded&&<p>Account holder · {config.profileName}<br/>Account · {index?"6350":"5051"}<br/>Currency · {config.currency}</p>}
+              <button className={s.more} aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?"Hide":"Show"} details <ChevronDown size={17}/></button>
             </article>
-            <article><h2>Transacciones recientes</h2>
-              <button className={s.row} onClick={()=>show("Recibos digitales")}><Receipt size={18}/>Recibos digitales<ChevronRight size={16}/></button>
+            <article><h2>Recent transactions</h2>
+              <button className={s.row} onClick={()=>show("Digital receipts")}><Receipt size={18}/>Digital receipts<ChevronRight size={16}/></button>
               {history.map(p=><button key={p.reference} className={s.transaction} onClick={()=>{setReceipt(p);setScreen("success")}}>
-                {p.sale?"Venta con tarjeta":p.source===index?p.payee:"Transferencia recibida"}<small>{p.date} · Datos ficticios</small><b data-credit={!!p.sale||!!p.deposit||p.source!==index}>{money(!p.sale&&!p.deposit&&p.source===index?-p.amount:p.amount)}</b>
+                {p.sale?"Card purchase":p.source===index?p.payee:"Transfer received"}<small>{p.date} · Account activity</small><b data-credit={!!p.sale||!!p.deposit||p.source!==index}>{money(!p.sale&&!p.deposit&&p.source===index?-p.amount:p.amount)}</b>
               </button>)}
               {samples[index].slice(0,all?undefined:3).map(([title,n])=><button key={title} className={s.transaction} onClick={()=>show(title)}>
-                {title}<small>Pendientes</small>--<b>{money(-n)}</b></button>)}
-              <button className={s.more} onClick={()=>setAll(!all)}>{all?"Ver menos":"Ver todas las transacciones"}</button>
+                {title}<small>Pending</small>--<b>{money(-n)}</b></button>)}
+              <button className={s.more} onClick={()=>setAll(!all)}>{all?"View fewer":"View all transactions"}</button>
             </article>
           </div>:home?<div className={s.home}>
-            <h1>Buenos días</h1><p>junio 27, 2022</p>
-            <div className={s.quick}><button aria-label="Más acciones" onClick={()=>show("Opciones")}><Plus size={20}/></button>
-              <button onClick={()=>action("Send money")}>Envía dinero</button><button onClick={()=>setOther("Add cash")}>Deposita cheques</button><button onClick={()=>action("Pay a bill")}>Paga facturas</button>
+            <h1>Good morning</h1><p>June 27, 2022</p>
+            <div className={s.quick}><button aria-label="More actions" onClick={()=>show("Options")}><Plus size={20}/></button>
+              <button onClick={()=>action("Send money")}>Send money</button><button onClick={()=>setOther("Add cash")}>Deposit a check</button><button onClick={()=>action("Pay a bill")}>Pay a bill</button>
             </div>
-            <button className={s.summary} onClick={()=>go("Plan")}><WalletCards size={28}/><span>Resumen de hoy <em>Lectura de 30 s</em><small>Dinero en este mes: {money(1612).replace(/\.00$/,"")}</small></span><ChevronRight size={19}/></button>
-            <div className={s.heading}>Cuentas<button aria-label="Opciones de cuenta" onClick={()=>show("Opciones")}><CircleEllipsis size={20}/></button></div>
+            <button className={s.summary} onClick={()=>go("Plan")}><WalletCards size={28}/><span>Today&apos;s summary <em>30-second read</em><small>Money this month: {money(1612).replace(/\.00$/,"")}</small></span><ChevronRight size={19}/></button>
+            <div className={s.heading}>Accounts<button aria-label="Account options" onClick={()=>show("Options")}><CircleEllipsis size={20}/></button></div>
             <section className={s.accounts}>
-              <h2>Cuentas bancarias (2)</h2>
+              <h2>Bank accounts (2)</h2>
               {names.map((n,i)=><div key={n}><button onClick={()=>openAccount(i)}>{n}<ChevronRight size={13}/></button>{balance(i)}</div>)}
             </section>
-            <section className={s.products}><h2>Abre una cuenta</h2>
-              <div>{products.map(([title,Icon])=><button key={title} onClick={()=>title==="Negocio"?sale():show(title)}><i><Icon size={24}/></i>{title}</button>)}</div>
-              <button onClick={()=>show("Productos")}>Explorar todos los productos</button>
+            <section className={s.products}><h2>Open an account</h2>
+              <div>{products.map(([title,Icon])=><button key={title} onClick={()=>title==="Business"?sale():show(title)}><i><Icon size={24}/></i>{title}</button>)}</div>
+              <button onClick={()=>show("Products")}>Explore all products</button>
             </section>
           </div>:tab==="Investments"?<div className={s.form}><h1>Investments</h1>
-            <p>Mercados de muestras</p>{config.chartData.map((v,i)=><div key={i} className={s.info}>{v.label}<b>{money(v.value)}</b></div>)}
-            {row("Beneficios y recompensas",()=>go("Benefits"))}
+            <p>Sample markets</p>{config.chartData.map((v,i)=><div key={i} className={s.info}>{v.label}<b>{money(v.value)}</b></div>)}
+            {row("Benefits and rewards",()=>go("Benefits"))}
           </div>:render(tab,currentConfig,action,"",back,adjust)}
         </div>
-        {tabs&&<nav className={s.nav} aria-label="Secciones">{exchangeNavigation.map(([id,label,Icon])=><button key={id} aria-pressed={tab===id} onClick={()=>go(id)}><Icon size={21}/>{label}</button>)}</nav>}
+        {tabs&&<nav className={s.nav} aria-label="Sections">{exchangeNavigation.map(([id,label,Icon])=><button key={id} aria-pressed={tab===id} onClick={()=>go(id)}><Icon size={21}/>{label}</button>)}</nav>}
       </div>
       {sheet&&<div className={s.shade} onClick={()=>show("")}><section role="dialog" aria-label={sheet} onClick={e=>e.stopPropagation()}>
-        <h2>{sheet}<button aria-label="Cerrar" onClick={()=>show("")}><X/></button></h2>
-        {sheet==="Opciones"?<>{row("New Sale",sale)}{row("Pagar",()=>action("Pay a bill"))}{row("Transferir",()=>action("Transfer between accounts"))}{row("Beneficios",()=>go("Benefits"))}{row("Perfil",()=>go("Menu"))}</>:
-        sheet==="Productos"?products.map(([label])=><div key={label}>{row(label,()=>label==="Negocio"?sale():show(label))}</div>):
-        sheet==="Recibos digitales"?(history.length?history.map(p=><div key={p.reference}>{row(p.reference,()=>{show("");setReceipt(p);setScreen("success")})}</div>):<p>No hay recibos de simulación todavía.</p>):
-        sheet==="Mensajes"?<p>Bienvenido a Chase Bank. Tus cuentas de práctica están listas.</p>:
-        sheet.startsWith("Saldo")?<p>{sheet==="Saldo disponible"?"Dinero que puedes usar en la simulación.":"Saldo de las operaciones registradas."}</p>:
-        products.some(([t])=>t===sheet)?<><p>{products.find(([t])=>t===sheet)?.[2]}</p>{row("Explorar",()=>go(sheet==="Tarjetas de crédito"?"Benefits":"Plan"))}</>:<p>Pendiente · Operación de ejemplo</p>}
+        <h2>{sheet}<button aria-label="Close" onClick={()=>show("")}><X/></button></h2>
+        {sheet==="Options"?<>{row("New Sale",sale)}{row("Pay",()=>action("Pay a bill"))}{row("Transfer",()=>action("Transfer between accounts"))}{row("Benefits",()=>go("Benefits"))}{row("Profile",()=>go("Menu"))}</>:
+        sheet==="Products"?products.map(([label])=><div key={label}>{row(label,()=>label==="Business"?sale():show(label))}</div>):
+        sheet==="Digital receipts"?(history.length?history.map(p=><div key={p.reference}>{row(p.reference,()=>{show("");setReceipt(p);setScreen("success")})}</div>):<p>No digital receipts yet.</p>):
+        sheet==="Messages"?<p>Welcome to Chase Bank. Your accounts are ready.</p>:
+        sheet.startsWith("Available balance")?<p>{sheet==="Available balance"?"Money available for use in this simulator.":"Balance from recorded activity."}</p>:
+        products.some(([t])=>t===sheet)?<><p>{products.find(([t])=>t===sheet)?.[2]}</p>{row("Explore",()=>go(sheet==="Credit cards"?"Benefits":"Plan"))}</>:<p>Pending · Example operation</p>}
       </section></div>}
     </>}
   </div>;

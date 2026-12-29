@@ -229,7 +229,7 @@ test("crypto exchange includes five mobile financial screens", async () => {
   const accounts=await readFile(new URL("./asterfold.tsx",rendererPath),"utf8");
   assert.match(accounts,/function ExchangeHome/);
   assert.match(accounts,/exchangeNavigation/);
-  assert.match(accounts,/Recibos digitales/);
+  assert.match(accounts,/Digital receipts/);
   assert.match(accounts,/<Confirmation payment=/);
   assert.match(renderer, /Pay & transfer/);
   assert.match(renderer, /Benefits & rewards/);
@@ -247,7 +247,7 @@ test("all mobile navbars share responsive icon and label rules", async () => {
   assert.match(styles, /\.payments-primary .payments-icon/);
   assert.match(styles, /font-size: clamp\([^)]*cqw/);
   const renderer = await readFile(rendererPath, "utf8");
-  assert.match(await readFile(new URL("./asterfold.tsx",rendererPath),"utf8"), /Paga y transfiere/);
+  assert.match(await readFile(new URL("./asterfold.tsx",rendererPath),"utf8"), /Pay & transfer/);
   assert.match(renderer, /label: "Pay\/Request"/);
 });
 
