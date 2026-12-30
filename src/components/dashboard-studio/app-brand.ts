@@ -18,6 +18,16 @@ export const brands: Record<string, [string,string,string]> = {
   ecommerce: ["flame","Banking","#eba478"],
 };
 
+export const brandIconSrc: Record<string, string> = {
+  "crypto-wallet": "/assets/brands/cashapp.svg",
+  "digital-banking": "/assets/brands/paypal.png",
+  "digital-payments": "/assets/brands/venmo.svg",
+  "crypto-exchange": "/assets/brands/chase.svg",
+  "stock-portfolio": "/assets/brands/phantom.svg",
+  "business-revenue": "/assets/brands/coinbase.svg",
+  ecommerce: "/assets/brands/apple-logo.svg",
+};
+
 
 export function appMark(id:string) {
   const [asset,,color] = brands[id];

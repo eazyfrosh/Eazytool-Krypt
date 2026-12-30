@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight, Heart, Play, Download, SlidersHorizontal } from "lucide-react";
 import type { CSSProperties } from "react";
 import { DashboardRenderer } from "./dashboard-renderer";
 import { useDashboardPreferences } from "@/stores/dashboard-preferences-store";
 import type { DashboardTemplate } from "@/templates/dashboard-studio/types";
-import { brands, appMark } from "./app-brand";
+import { brands, brandIconSrc, appMark } from "./app-brand";
 import s from "./library.module.css";
 
 export function AppIcon({id}:{id:string}) {
   const {Mark,color}=appMark(id);
-  return <span className={s.tile} style={{color, background:color+"1f",border:"1px solid "+color+"36"}}><Mark size={23}/></span>;
+  const src=brandIconSrc[id];
+  return <span className={s.tile} style={{color, background:color+"1f",border:"1px solid "+color+"36"}}>{src ? <Image src={src} alt="" width={23} height={23} style={{objectFit:"contain"}} /> : <Mark size={23}/>}</span>;
 }
 
 export function TemplateCard({ template }: { template: DashboardTemplate }) {
