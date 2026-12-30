@@ -17,9 +17,9 @@ export function Library({active,children}:{active:string;children:ReactNode}) {
   const guide = useRef<HTMLDialogElement>(null);
   return <div className={s.library}>
     <header className={s.top}><div className={s.inner}>
-      <Link href="/collection"><Image priority src="/assets/eazytool.svg" width={72} height={51} alt="EazyTool"/></Link>
+      <Link prefetch={false} href="/collection"><Image priority src="/assets/eazytool.svg" width={72} height={51} alt="EazyTool"/></Link>
       <nav aria-label="Workspace">{links.map(([href,title,Icon])=>
-        <Link key={href} href={href} aria-current={href===active?"page":undefined}><Icon/>{title}</Link>)}</nav>
+        <Link prefetch={false} key={href} href={href} aria-current={href===active?"page":undefined}><Icon/>{title}</Link>)}</nav>
       <button className={s.guide} onClick={()=>guide.current?.showModal()}><BookOpen/>Quick guide</button>
     </div></header>
     <div className={s.content}>{children}</div>
