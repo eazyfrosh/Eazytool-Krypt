@@ -48,10 +48,9 @@ test("registry contains seven unique dashboard templates", async () => {
   assert.deepEqual((await import("../src/templates/dashboard-studio/registry.ts")).dashboardTemplates.map(t=>t.name),["CashApp","PayPal","Venmo","Chase Bank","Phantom Wallet","CoinBase","Apple Pay"]);
 });
 
-test("the studio identifies account data outside the hideable controls", async () => {
+test("the studio preview does not expose an account-data strip", async () => {
   const source=await readFile(new URL("./preview-studio.tsx",rendererPath),"utf8");
-  assert.match(source,/Account data/);
-  assert.ok(source.indexOf("Account data") > source.indexOf("</header>"));
+  assert.doesNotMatch(source,/Account data/);
 });
 
 test("versioned local persistence validates drafts and saved configurations", async () => {

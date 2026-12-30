@@ -17,7 +17,7 @@
 .toolbar button[aria-pressed=true],.status button {color:#e2d3ff;background:#9a69ff32}
 .toolbar .save,.run button:last-child {background:#b79afa;color:#180f28;font-weight:650;padding-inline:16px}
 .toolbar button:disabled,.run button:disabled {opacity:.35;cursor:default}
-.status {justify-content:center;flex:none;padding:7px 12px;background:#1c152b;color:#d6bdff;font-size:11px;text-transform:uppercase;letter-spacing:.11em;min-height:34px}
+.status {position:absolute;top:64px;right:12px;z-index:3;justify-content:flex-end;flex:none;padding:0;color:#d6bdff;font-size:11px;text-transform:uppercase;letter-spacing:.11em;min-height:0}
 .status strong {display:flex;align-items:center;gap:9px;font-weight:670}
 .status strong:before {content:"";width:6px;height:6px;border-radius:50%;background:#b895ff;box-shadow:0 0 10px #b895ff}
 .status button {min-height:30px;padding:5px 12px;font-size:12px;letter-spacing:0}
@@ -28,8 +28,9 @@
 .studio [data-session] {animation:enter-sim .3s ease-out}
 @keyframes enter-sim {from{opacity:.4}to{opacity:1}}
 .stage {min-height:0;min-width:0;flex:1;position:relative;overflow:auto;padding:16px;display:grid;place-items:center}
-.stage>[aria-label] {width:min(390px,calc((100dvh - 144px) * .484));min-width:310px}
-.studio[data-present=true] .stage>[aria-label] {max-width:550px;width:min(550px,calc((100dvh - 76px) * .484))}
+.stage>[aria-label] {width:min(390px,calc((100dvh - 110px) * .484));min-width:310px}
+.studio[data-present=true] .status {top:12px}
+.studio[data-present=true] .stage>[aria-label] {max-width:550px;width:min(550px,calc((100dvh - 42px) * .484))}
 .studio[data-present=true] {background:#050506}
 .scenario {width:350px;padding:24px;overflow:auto;display:flex;flex-direction:column;gap:20px;background:#131219;border-left:1px solid #ffffff14;color:#bbb6c9;font-size:13px}
 .scenario>* {flex:none}
@@ -53,7 +54,8 @@
  .toolbar svg {width:15px;height:15px}
  .stage {padding:0;display:block;overflow:hidden}
  .stage>[aria-label],.studio[data-present=true] .stage>[aria-label] {width:100%;height:100%;max-width:none;min-width:0}
- .status {font-size:10px}
+ .status {top:48px;right:10px;font-size:10px}
+ .studio[data-present=true] .status {top:10px}
  .scenario {width:100%;max-height:42dvh;padding:10px 16px;gap:10px;border-top:1px solid #ffffff16}
  .scenario select,.scenario input[type=number] {padding:7px}
  .scenario p {display:none}

@@ -117,8 +117,7 @@ export function PreviewStudio({ template }: { template: DashboardTemplate }) {
         <button disabled={!!frame} onClick={()=>setSaveOpen(true)} className={s.save} aria-label="Save" title={frame?"Apply the scenario before saving":"Save app"}><Save/><span>Save</span></button>
       </div>
     </header>}
-    <div className={s.status}>
-      <strong>Account data</strong>
+    <div className={s.status} aria-label="Preview controls">
       {expanded && <button onClick={()=>switchMode("Play")} aria-label="Exit presentation"><Minimize2/> Exit</button>}
       {editing && <button onClick={()=>setSelectedField("all")}>All fields</button>}
     </div>
