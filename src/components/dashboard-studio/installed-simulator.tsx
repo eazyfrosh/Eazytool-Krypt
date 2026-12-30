@@ -24,9 +24,6 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
   const [installed,setInstalled]=useState(false);
   const [instructions,setInstructions]=useState(false);
   const [busy,setBusy]=useState(false);
-  const [alertSettings,setAlertSettings]=useState(false);
-  const [alertStatus,setAlertStatus]=useState("");
-  const [testingAlert,setTestingAlert]=useState(false);
   const [activityNotice,setActivityNotice]=useState("");
   const [saveError,setSaveError]=useState(false);
   const [permissionPending,setPermissionPending]=useState(false);
@@ -96,35 +93,10 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
     }finally{setBusy(false);}
   }
 
-  async function testNotification() {
-    if (!("Notification" in window) || !("serviceWorker" in navigator)) {
-      setAlertStatus("This device does not offer system alerts for this app. Activity still appears in the app.");
-      return;
-    }
-    setTestingAlert(true);
-    try {
-      const permission = Notification.permission === "default"
-        ? await Notification.requestPermission()
-        : Notification.permission;
-      setPermissionPending(permission === "default");
-      if (permission !== "granted") {
-        setAlertStatus(permission === "denied"
-          ? "Allow notifications for this app in your phone or browser settings, then try again."
-          : "Allow the permission prompt to receive device alerts.");
-        return;
-      }
-      const result = await showSimulatorAlert(template.id, template.appName, "Test alert", "Activity alerts are enabled");
-      setAlertStatus({
-        sent: "Test alert sent. Check Notification Center. If it’s missing, check this app’s notifications and Focus settings.",
-        permission: "Notification permission changed. Allow alerts for this app in device settings and try again.",
-        worker: "The app’s notification service could not start. Reopen the app while online and try again.",
-        delivery: "Your device declined the alert. Check that notifications are allowed for this app in device settings.",
-      }[result]);
-    } catch {
-      setAlertStatus("Could not enable device alerts. Activity still appears in the app.");
-    } finally {
-      setTestingAlert(false);
-    }
+  async function requestNotificationPermission() {
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
+    const permission = await Notification.requestPermission();
+    setPermissionPending(permission === "default");
   }
 
   function notify(title: string, detail: string) {
@@ -136,18 +108,11 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
   if(!config) return <div className={s.loading}><Mark color={color} size={64}/></div>;
   if(standalone || playing) return <div className={s.play}>
     {!standalone && <button className={s.backButton} onClick={()=>setPlaying(false)}>Back</button>}
-    {alertSettings && <section className={s.alertPanel} aria-label="Notification settings">
-      <p>Receive device alerts for completed  activity.</p>
-      {ios && !standalone
-        ? <p>On iPhone, open this page in Safari, tap Share → Add to Home Screen, and turn on Open as Web App if shown. Open it from that icon to enable alerts on iOS 16.4 or later.</p>
-        : <button disabled={testingAlert} onClick={testNotification}>Enable or test notifications</button>}
-      <p role="status">{alertStatus}</p>
-    </section>}
     {activityNotice && <div className={s.activityNotice}><span role="status">{activityNotice}</span>
       <button aria-label="Dismiss activity alert" onClick={()=>setActivityNotice("")}><X size={16}/></button></div>}
     {saveError && <div className={s.activityNotice}><span role="alert">Activity couldn’t be saved. Check your device storage and try again.</span>
       <button aria-label="Dismiss storage message" onClick={()=>setSaveError(false)}><X size={16}/></button></div>}
-    <div className={s.screen}><SimulatorActivity.Provider value={()=>setSaveError(true)}><SimulatorAlerts.Provider value={{ notify, openSettings: () => setAlertSettings(true) }}>
+    <div className={s.screen}><SimulatorActivity.Provider value={()=>setSaveError(true)}><SimulatorAlerts.Provider value={{ notify, openSettings: () => setPermissionOfferDismissed(false) }}>
       <DashboardRenderer template={template} config={config} saveChanges={patch=>{
       const next={...config,...patch};
       if(!localStudioStorage.saveDraft(template.id,next)) {
@@ -166,10 +131,9 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
       <div className={s.permissionActions}>
         <button onClick={()=>{
           setPermissionOfferDismissed(true);
-          setAlertSettings(true);
-          void testNotification();
+          void requestNotificationPermission();
         }}>Allow notifications</button>
-        <button onClick={()=>setPermissionOfferDismissed(true)}>Not now</button>
+        <button onClick={()=>setPermissionOfferDismissed(true)}>Deny</button>
       </div>
     </dialog>}
   </div>;
@@ -191,7 +155,6 @@ export function InstalledSimulator({template}:{template:DashboardTemplate}){
         </div>}
       </>}
       <button className={s.try} onClick={()=>setPlaying(true)}><Play size={16}/>Play in browser</button>
-      <button className={s.try} onClick={()=>{setPlaying(true);setAlertSettings(true)}}><Bell size={16}/>Activity notifications</button>
       <small> data only. No real accounts or payments.</small>
     </section>
   </div>;
