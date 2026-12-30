@@ -61,7 +61,6 @@ export function Confirmation({payment,amount,from,done}:{
     });
     ctx.textAlign="center";
     ctx.font="bold 14px sans-serif";
-    ctx.fillText("Account activity • Not proof of payment",200,700);
     const link=document.createElement("a");
     link.href=canvas.toDataURL("image/png");
     link.download="Chase Bank-"+payment.reference+".png";
@@ -75,7 +74,6 @@ export function Confirmation({payment,amount,from,done}:{
       <dl>{details.map(([label,value])=><div key={label}><dt>{label}:</dt><dd>{value}</dd></div>)}</dl>
       <button onClick={download}><Download size={28}/>Save Payment Confirmation</button>
     </div>
-    <p>Account activity · No money moved</p>
     <button onClick={done}>Done</button>
   </section>;
 }

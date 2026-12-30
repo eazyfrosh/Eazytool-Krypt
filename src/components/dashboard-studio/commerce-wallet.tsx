@@ -142,7 +142,6 @@ export function CommerceWallet({ template, config, editMode, onEditField }: Prop
         <div className={s.actions}><button disabled={!(Number(amount)>0 && Number(amount)<=balance)} onClick={()=>preview?go("Wallet"):setPreview(true)}>{preview?"Done":"Preview payment"}</button></div>
       </section>}
     </main>
-    <footer>Account activity only · No funds move</footer>
     {(menu || purchase) && <div className={s.overlay} onClick={()=>{setMenu(false);setPurchase(null);}}>
       <section role="dialog" aria-label="Wallet details" className={s.panel} onClick={e=>e.stopPropagation()}>
         <button className={s.close} aria-label="Close" onClick={()=>{setMenu(false);setPurchase(null);}}><X size={18}/></button>

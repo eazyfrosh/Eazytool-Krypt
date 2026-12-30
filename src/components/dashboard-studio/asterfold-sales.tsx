@@ -75,7 +75,6 @@ export function NewSale({money,exit,finish}:{money:(value:number)=>string;exit:(
       <div className={s.card}>CHASE BANK <Landmark/> <small> •••• 5816</small></div>
       <button onClick={()=>finish(total/100,count+" items")} aria-label="Tap  card"><Nfc size={60}/><Check size={22}/></button>
       <p>Tap the reader to try a card payment.</p>
-      <small>Account activity only · No card data collected</small>
     </section>:<section className={s.list}>
       {view==="items"&&<><h2>Products</h2>{catalog.map(([label,cents])=>
         <button className={s.line} key={label} disabled={count>=50} onClick={()=>add({label,cents})}>{label}<span>{money(cents/100)}</span><Plus size={17}/></button>)}</>}

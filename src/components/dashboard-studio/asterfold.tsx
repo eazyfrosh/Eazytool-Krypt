@@ -165,7 +165,7 @@ export function ExchangeHome({config,editMode,onEditField,skipIntro,render}:Prop
             <article><h2>Recent transactions</h2>
               <button className={s.row} onClick={()=>show("Digital receipts")}><Receipt size={18}/>Digital receipts<ChevronRight size={16}/></button>
               {history.map(p=><button key={p.reference} className={s.transaction} onClick={()=>{setReceipt(p);setScreen("success")}}>
-                {p.sale?"Card purchase":p.source===index?p.payee:"Transfer received"}<small>{p.date} · Account activity</small><b data-credit={!!p.sale||!!p.deposit||p.source!==index}>{money(!p.sale&&!p.deposit&&p.source===index?-p.amount:p.amount)}</b>
+                {p.sale?"Card purchase":p.source===index?p.payee:"Transfer received"}<small>{p.date}</small><b data-credit={!!p.sale||!!p.deposit||p.source!==index}>{money(!p.sale&&!p.deposit&&p.source===index?-p.amount:p.amount)}</b>
               </button>)}
               {samples[index].slice(0,all?undefined:3).map(([title,n])=><button key={title} className={s.transaction} onClick={()=>show(title)}>
                 {title}<small>Pending</small>--<b>{money(-n)}</b></button>)}

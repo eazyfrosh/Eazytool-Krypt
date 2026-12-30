@@ -53,7 +53,6 @@ export function PrismOrderReview({mode,asset,amount,icon,config,save,back,done}:
     <footer>
       {(issue||error)&&<p role="alert">{issue||error}</p>}
       <button className={s.send} disabled={!!issue} onClick={submit}>{receive?"Confirm receipt":"Confirm "+mode.toLowerCase()}</button>
-      <p>Account activity only. No funds move and no trading fees apply.</p>
     </footer>
   </div>
 }
