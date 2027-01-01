@@ -31,7 +31,7 @@ export function CollectionClient({ favoritesOnly = false }: { favoritesOnly?: bo
       </div>
     </div>
     {templates.length ? <section aria-label="Application Simulators" className={list?s.list:s.grid}>
-      {templates.map(template=><TemplateCard key={template.id} template={template}/>)}
+      {templates.map((template,index)=><TemplateCard key={template.id} template={template} priority={!list && index===0}/>)}
     </section> : favoritesOnly && !hydrated ? null : favoritesOnly && !favorites.length ?
       <EmptyState title="No favorites yet"/> :
       <EmptyState title="No matching simulators" clear={()=>{setQuery("");setCategory("All apps");}}/>}

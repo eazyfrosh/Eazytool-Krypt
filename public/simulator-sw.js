@@ -41,15 +41,38 @@ self.addEventListener("notificationclick", event => {
   })());
 });
 
+async function launch(request) {
+  const cached = await caches.open(cacheName)
+    .then(cache => cache.match(start.href, { ignoreVary: true }))
+    .catch(() => undefined);
+  if (!cached) return fetch(request);
+
+  const controller = new AbortController();
+  let timeout;
+  const deadline = new Promise(resolve => {
+    timeout = setTimeout(() => {
+      resolve(cached);
+      controller.abort();
+    }, 2000);
+  });
+  try {
+    return await Promise.race([
+      fetch(request, { signal: controller.signal }).then(response => response.status >= 500 ? cached : response),
+      deadline,
+    ]);
+  } catch {
+    return cached;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 self.addEventListener("fetch",event=>{
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (request.mode==="navigate" && url.origin===start.origin && url.pathname===start.pathname) {
-    event.respondWith(fetch(request).catch(async()=>{
-      const cache=await caches.open(cacheName);
-      return await cache.match(start.href,{ignoreVary:true}) || Response.error();
-    }));
+    event.respondWith(launch(request));
   } else if (staticAsset(url)) {
     event.respondWith((async()=>{
       const cache=await caches.open(cacheName);

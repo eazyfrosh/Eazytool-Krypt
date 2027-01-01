@@ -2,17 +2,12 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import { ArrowUpRight, Heart, Play, Download, SlidersHorizontal } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { useDashboardPreferences } from "@/stores/dashboard-preferences-store";
 import type { DashboardTemplate } from "@/templates/dashboard-studio/types";
 import { brands, brandIconSrc, appMark } from "./app-brand";
 import s from "./library.module.css";
-
-const CardPreview = dynamic(() => import("./dashboard-renderer").then(module => module.DashboardRenderer), {
-  ssr: false,
-});
 
 export function AppIcon({id}:{id:string}) {
   const {Mark,color}=appMark(id);
@@ -20,32 +15,15 @@ export function AppIcon({id}:{id:string}) {
   return <span className={s.tile} style={{color, background:color+"1f",border:"1px solid "+color+"36"}}>{src ? <Image src={src} alt="" width={23} height={23} style={{objectFit:"contain"}} /> : <Mark size={23}/>}</span>;
 }
 
-export function TemplateCard({ template }: { template: DashboardTemplate }) {
+export function TemplateCard({ template, priority = false }: { template: DashboardTemplate; priority?: boolean }) {
   const {favorites,toggleFavorite}=useDashboardPreferences();
   const favorite=favorites.includes(template.id);
   const [,group,tone]=brands[template.id];
-  const scene = useRef<HTMLDivElement>(null);
-  const [showPreview, setShowPreview] = useState(false);
-
-  useEffect(() => {
-    const element = scene.current;
-    if (!element) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setShowPreview(true);
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      setShowPreview(true);
-      observer.disconnect();
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
   return <article className={s.card} style={{"--tone":tone} as CSSProperties}>
-    <span className={s.badge}>Data</span><div ref={scene} className={s.scene} aria-hidden="true" inert>
-      <div className={s.phone} data-simulator={template.id}>{showPreview && <CardPreview template={template} config={template.defaultConfig}/>}</div>
+    <span className={s.badge}>Data</span><div className={s.scene} aria-hidden="true" inert>
+      <div className={s.phone} data-simulator={template.id}>
+        <Image unoptimized priority={priority} src={`/assets/previews/${template.id}.webp`} alt="" width={374} height={450} />
+      </div>
     </div>
     <button className={s.heart} aria-label={favorite?"Remove from favorites":"Add to favorites"} aria-pressed={favorite}
       onClick={()=>toggleFavorite(template.id)}><Heart/></button>

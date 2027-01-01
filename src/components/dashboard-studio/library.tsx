@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Heart, LayoutGrid, Layers3, X, Play, Pencil, Maximize2, Search } from "lucide-react";
@@ -37,9 +37,25 @@ export function Library({active,children}:{active:string;children:ReactNode}) {
 
 export function LibraryTitle({title,query,setQuery}:{title:string;query:string;setQuery:(value:string)=>void}) {
   const input = useRef<HTMLInputElement>(null);
+  const previousQuery = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    const field = input.current;
+    if (!field || previousQuery.current === query) return;
+    const firstRender = previousQuery.current === undefined;
+    previousQuery.current = query;
+    if (field.value === query) return;
+    if (firstRender) {
+      // The browser can accept input before the collection finishes hydrating.
+      setQuery(field.value);
+    } else {
+      field.value = query;
+    }
+  }, [query, setQuery]);
+
   return <div className={s.heading}>
     <h1>{title}</h1>
-    <label><Search/><input ref={input} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search simulators" aria-label="Search simulators"/>
+    <label><Search/><input ref={input} type="search" defaultValue={query} onChange={e=>setQuery(e.target.value)} placeholder="Search simulators" aria-label="Search simulators"/>
       {query && <button aria-label="Clear search" onClick={()=>{setQuery("");input.current?.focus();}}><X/></button>}
     </label>
   </div>;
